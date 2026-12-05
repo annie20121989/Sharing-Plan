@@ -1125,6 +1125,37 @@ input.fs-in,select.fs-in{height:48px!important;min-height:48px!important}
  .sumtbl td.bal{grid-column:1/-1!important;background:var(--soft)!important;border-radius:10px;padding:8px 10px!important}
  .sumtbl td .sm{font-weight:600;font-size:12px;color:var(--mute);line-height:1.45;margin-top:3px}
 }
+
+/* v14 今天・排序・交通・外幣 */
+.pl-leg{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 22px;font-size:12.5px;font-weight:700;color:var(--haze-dark);background:#FBFAFC;border-bottom:1px solid #F1EAEE}
+.pl-legl{width:2px;height:14px;border-left:2px dotted #B9C3D2}
+.pl-mv{display:inline-flex;gap:6px}.pl-mv button{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:10px}
+.pl-mv .i{width:18px;height:18px}.i.dn{transform:rotate(180deg)}
+.plrow.sorting{cursor:default;background:#FFFCF6}
+.pd-sort{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;font-size:13px;min-height:34px}.pd-sort .i{width:15px;height:15px}
+.pd-sort.on{background:var(--plum);border-color:var(--plum);color:#fff}
+.pd-sortbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#FFF8EA;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ochre-ink)}.pd-sortbar .sp{flex:1}.pd-sortbar button{font-size:13px;padding:6px 10px;min-height:34px}
+.today-c{border:1.5px solid #CDBBD3;border-radius:16px;background:linear-gradient(180deg,#F6F0F8,#fff);margin:0 0 12px;overflow:hidden}
+.today-c.pre{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:700;color:var(--plum)}.today-c.pre .sp{flex:1}.today-c.pre small{color:var(--mute);font-weight:700}.today-c.pre b{font-size:18px}
+.tc-h{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #E7DDEA}.tc-h .sp{flex:1}.tc-h .pd-no{background:var(--rose)}
+.tc-n{display:grid;grid-template-columns:auto 50px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;cursor:pointer}
+.tc-k{font-size:12px;font-weight:800;color:#fff;background:var(--sage-dark);border-radius:8px;padding:3px 7px}
+.tc-t{font-weight:800;color:var(--plum);font-variant-numeric:tabular-nums}
+.tc-x{min-width:0}.tc-x b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tc-x small{display:block;color:var(--mute);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-nav{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:#fff;background:var(--haze-dark);border-radius:10px;padding:8px 11px;text-decoration:none;white-space:nowrap}.pd-nav .i{width:15px;height:15px;background:#fff}
+.tc-e{padding:12px;color:var(--mute);font-weight:700}
+.tm-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tm-c{min-height:44px;padding:0 4px;justify-content:center;font-size:15px}.tm-c.on{background:var(--sage-tint);border-color:var(--sage);color:var(--sage-dark)}
+.tm-min{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:8px}.tm-min span{font-weight:700;color:var(--mute)}
+.ccy-c{border:1px solid var(--line);border-radius:14px;padding:4px 12px 12px;margin:0 0 12px;background:#fff}
+.ccy-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.ccy-row:not(:has(.ccy-rate)){grid-template-columns:minmax(0,1fr)}
+.ccy-rate{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;font-weight:700;color:var(--mute);font-size:13px}
+.ccy-row #ccyFetch{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+@media (max-width:680px){ .ccy-row{grid-template-columns:minmax(0,1fr) auto}.ccy-row #ccySel{grid-column:1/-1}.ccy-row:not(:has(.ccy-rate)) #ccySel{grid-column:auto}.ccy-row #ccyFetch{padding:0 12px} }
+@media (max-width:680px){ .fs-f4{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.fs-f4 .sp{display:none}.fs-f4 .fs-del{order:3}.fs-f4 .fs-ok{order:4}.fs-f4 button{justify-content:center;min-height:46px;margin:0!important;width:100%} }
+.xnt{font-style:normal;font-size:.85em;color:var(--mute);font-weight:700;margin-left:6px}
+.kpi small{display:block}
 </style>
 </head>
 <body>
@@ -1214,6 +1245,7 @@ input.fs-in,select.fs-in{height:48px!important;min-height:48px!important}
 <section class="card summary sec-sum" id="sec-sum" data-tab="sum">
   <h2><span class="n">4</span>結算<span class="sp"></span><span class="h2acts"><button class="noprint" data-allimg><i class="i i-image"></i>一張圖總整理</button><button class="noprint" id="bCopyImg"><i class="i i-image"></i>存成圖片</button><button class="pri noprint" id="bCopy">複製結算文字</button></span></h2>
   <div id="sumTodo"></div>
+  <div id="ccyBar"></div>
   <div class="kpis" id="kpis"></div>
   <div class="tbl mcw"><table class="mc sumtbl">
     <thead><tr><th class="sum-name" style="width:14%">成員</th><th class="r c-lodge" style="width:30%">住宿應攤</th><th class="r c-food">餐費應攤</th><th class="r">應分攤合計</th><th class="r">已代墊</th><th class="r">結餘</th></tr></thead>
@@ -1319,7 +1351,7 @@ const PAYT=['押金','尾款','全額','其他'];
 
 // ---------- state ----------
 let S=blank();
-function blank(){return {title:'分帳',kidF:0.5,babyF:0,kidL:0.5,babyL:0.5,done:{},members:[],nights:[],rooms:[],pays:[],cats:[],items:[],plans:[]}}
+function blank(){return {title:'分帳',kidF:0.5,babyF:0,kidL:0.5,babyL:0.5,done:{},pso:{},ccy:'',rate:0,members:[],nights:[],rooms:[],pays:[],cats:[],items:[],plans:[]}}
 let MODE='init';
 let openMap={}; try{openMap=JSON.parse(localStorage.getItem(KEY+'-open')||'{}')}catch(e){}
 const isOpen=id=>openMap[id]!==false;
@@ -1334,7 +1366,7 @@ function evalFee(s){
 // accepts template / older exports / current exports
 function convert(d){
   const out=blank();
-  out.title=d.title||'分帳'; out.done=d.done||{};
+  out.title=d.title||'分帳'; out.done=d.done||{}; out.pso=d.pso||{}; out.ccy=d.ccy||''; out.rate=+d.rate||0;
   out.kidF=d.kidF??d.kid??0.5; out.babyF=d.babyF??0; out.kidL=d.kidL??d.kid??0.5; out.babyL=d.babyL??out.kidL;
   const byName={};
   (d.members||[]).forEach((m,i)=>{const id=m.id||nid(); byName[m.n]=id; out.members.push({id,n:m.n??'',pay:m.pay??'',a:m.a??'',k:m.k??'',b:m.b??0,w:(m.w===''||m.w===undefined)?null:m.w,lw:(m.lw===''||m.lw===undefined)?null:m.lw,o:m.o??i})});
@@ -1349,7 +1381,7 @@ function convert(d){
   (d.nights||[]).forEach((g,gi)=>{const gid=g.id||nid(); out.nights.push({id:gid,name:g.name??'',d:g.d??'',o:g.o??gi}); (g.rooms||[]).forEach((r,ri)=>out.rooms.push(room(r,gid,ri)))});
   (d.rooms||[]).forEach((r,ri)=>out.rooms.push(room(r,r.g,ri)));
   (d.pays||[]).forEach((x,i)=>out.pays.push({id:x.id||nid(),t:x.t||'全額',f:x.f??'',p:pid(x.p),d:x.d??'',r:x.r??'',o:x.o??i}));
-  (d.plans||[]).forEach((p,i)=>out.plans.push({id:p.id||nid(),d:p.d??'',t:p.t??'',n:p.n??'',loc:p.loc??'',r:p.r??'',o:p.o??i}));
+  (d.plans||[]).forEach((p,i)=>out.plans.push({id:p.id||nid(),d:p.d??'',t:p.t??'',n:p.n??'',loc:p.loc??'',r:p.r??'',tm:p.tm??'',tmin:p.tmin??'',o:p.o??i}));
   return out;
 }
 const byO=(a,b)=>(num(a.o)-num(b.o))||String(a.id).localeCompare(String(b.id));
@@ -1400,7 +1432,7 @@ function schedFlush(ms){clearTimeout(flushT); flushT=setTimeout(flushAll,ms)}
 function fullDoc(g){
   if(g.startsWith('events/')){ const e=EVENTS.find(x=>x.id===g.split('/')[1]); return e?{name:e.name||'',d:e.d||'',o:e.o||0}:null }
   const s=g.split('/'); const col=s[1], id=s[2];
-  if(col==='meta') return {kidF:S.kidF,babyF:S.babyF,kidL:S.kidL,babyL:S.babyL,done:S.done||{}};
+  if(col==='meta') return {kidF:S.kidF,babyF:S.babyF,kidL:S.kidL,babyL:S.babyL,done:S.done||{},pso:S.pso||{},ccy:S.ccy||'',rate:S.rate||0};
   const o=(S[col]||[]).find(x=>x.id===id); if(!o) return null;
   const d=strip(o); for(const k in d) if(d[k]===undefined) d[k]=null; return d;
 }
@@ -1451,7 +1483,7 @@ function applyDocs(docs){
     if(!g.startsWith(pre)) return;
     const [col,id]=g.slice(pre.length).split('/');
     const mine=!!(d.be&&ME&&d.be===ME);
-    if(col==='meta'){ if(d.data){ for(const k of ['kidF','babyF','kidL','babyL','done']) if(d.data[k]!==undefined) S[k]=d.data[k]; if(d.data.kid!==undefined&&d.data.kidF===undefined){S.kidF=d.data.kid} changed++ } return }
+    if(col==='meta'){ if(d.data){ for(const k of ['kidF','babyF','kidL','babyL','done','pso','ccy','rate']) if(d.data[k]!==undefined&&d.data[k]!==null) S[k]=d.data[k]; if(d.data.kid!==undefined&&d.data.kidF===undefined){S.kidF=d.data.kid} changed++ } return }
     const arr=S[col]; if(!arr) return; const k=arr.findIndex(x=>x.id===id);
     const nd=d.data?{id,...d.data}:null;
     if(!initialLoad&&!mine&&nd) FLASH[id]=Date.now();
@@ -1556,7 +1588,7 @@ function buyClose(){ const p=$('#buyPop'); if(p) p.classList.remove('on'); const
 function buyOpen(btn){ const it=S.items.find(x=>x.id===btn.dataset.buy); if(!it) return;
   let pop=$('#buyPop'); if(!pop){ pop=document.createElement('div'); pop.id='buyPop'; pop.className='buy-pop'; const bg=document.createElement('div'); bg.id='buyBg'; bg.className='buy-bg'; bg.onclick=buyClose; document.body.appendChild(bg); document.body.appendChild(pop) }
   BUYP=it.id; const ms=members(), f=num(it.f);
-  pop.innerHTML=`<div class="bp-h"><div class="bp-t"><b>${esc(it.n||'這個品項')}</b><small>${f?'$'+fmt(f):'還沒填金額'}</small></div><button type="button" class="bp-x" data-bpx aria-label="關閉"><i class="i i-x"></i></button></div>
+  pop.innerHTML=`<div class="bp-h"><div class="bp-t"><b>${esc(it.n||'這個品項')}</b><small>${f?CS()+fmt(f):'還沒填金額'}</small></div><button type="button" class="bp-x" data-bpx aria-label="關閉"><i class="i i-x"></i></button></div>
     <div class="bp-q">買好了嗎？點選誰付的錢</div>
     <div class="bp-ms">${ms.length?ms.map(m=>`<button type="button" data-bpv="${m.id}" class="${it.p===m.id?'on':''}"><i class="i i-check"></i><span>${esc(m.n||'(未命名)')}</span></button>`).join(''):'<div class="lbl">還沒有成員，先到「成員」新增</div>'}</div>
     <div class="bp-alt"><button type="button" data-bpv="" class="${!it.p?'on':''}"><i class="i i-cart"></i>還沒買</button><button type="button" data-bpv="__free" class="${it.p==='__free'?'on':''}"><i class="i i-gift"></i>贊助・不計</button></div>`;
@@ -1636,7 +1668,7 @@ const balCell=b=>`<td class="bal ${b>0?'pay':b<0?'get':'zero'}">${b>0?'<span cla
 function memberOvl(C){
   const hc=headCount(); const tot=C.rows.reduce((a,r)=>a+r.lodge+r.food,0); const D=S.done||{}; const X=transfers(C.rows);
   const xdone=X.filter(x=>D[x.from+'>'+x.to]===x.v).length; const lwT=C.rows.reduce((a,r)=>a+r.lw,0); const me=getMe();
-  let h=`<div class="ostats">${stat('人數總計',hc.t+' 人','s-rose',`${hc.g} 組・大人 ${hc.a}・小孩 ${hc.k}・幼兒 ${hc.b}`)}${stat('計費人數',r2(C.totFW)+' 人','s-plum',`吃飯 ${r2(C.totFW)}・住宿 ${r2(lwT)}`)}${stat('全部花費','$'+fmt(tot),'s-haze',`餐費 $${fmt(C.foodPool)}・住宿 $${fmt(C.lodgeTotal)}`)}${stat('轉帳進度',X.length?xdone+'/'+X.length+' 筆':'—',!X.length?'':xdone===X.length?'s-sage':'s-warn',X.length?(xdone===X.length?'全部完成 <i class="i i-check"></i>':'還有 '+(X.length-xdone)+' 筆沒轉'):'不需要轉帳')}</div>`;
+  let h=`<div class="ostats">${stat('人數總計',hc.t+' 人','s-rose',`${hc.g} 組・大人 ${hc.a}・小孩 ${hc.k}・幼兒 ${hc.b}`)}${stat('計費人數',r2(C.totFW)+' 人','s-plum',`吃飯 ${r2(C.totFW)}・住宿 ${r2(lwT)}`)}${stat('全部花費',CS()+fmt(tot),'s-haze',`餐費 ${CS()}${fmt(C.foodPool)}・住宿 ${CS()}${fmt(C.lodgeTotal)}`)}${stat('轉帳進度',X.length?xdone+'/'+X.length+' 筆':'—',!X.length?'':xdone===X.length?'s-sage':'s-warn',X.length?(xdone===X.length?'全部完成 <i class="i i-check"></i>':'還有 '+(X.length-xdone)+' 筆沒轉'):'不需要轉帳')}</div>`;
   if(!C.rows.length) return h+`<div class="oempty">還沒有成員。到「成員」新增大家吧！</div>`;
   const R=C.rows;
   h+=xsec('人數與計費人數',`吃飯：小孩 ×${esc(S.kidF)}、幼兒 ×${esc(S.babyF)}　住宿：每人算 1`,xtable(
@@ -1647,7 +1679,7 @@ function memberOvl(C){
     `<th class="xn">成員</th><th>餐費</th><th>住宿</th><th>應攤合計</th><th>已付</th><th>結餘</th>`,
     R.map((r,i)=>`<tr class="${sepAt(R,i)} ${r.m.id===me?'me':''}" data-mdid="${r.m.id}"><td class="xn">${esc(r.m.n||'(未命名)')}</td><td>${mz(r.food)}</td><td>${mz(r.lodge)}</td><td><b>${mz(r.food+r.lodge)}</b></td><td>${mz(r.pd)}</td>${balCell(Math.round(r.bal))}</tr>`).join(''),
     `<td class="xn">合計</td><td>${fmt(R.reduce((a,r)=>a+r.food,0))}</td><td>${fmt(R.reduce((a,r)=>a+r.lodge,0))}</td><td>${fmt(tot)}</td><td>${fmt(R.reduce((a,r)=>a+r.pd,0))}</td><td>${fmt(R.reduce((a,r)=>a+r.bal,0))}</td>`));
-  if(X.length) h+=xsec('轉帳清單','點一下打勾',`<div class="xfer">${X.map(x=>{const k=x.from+'>'+x.to, ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${esc(x.from)} → ${esc(x.to)}　<b>$${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')}</div>`);
+  if(X.length) h+=xsec('轉帳清單','點一下打勾',`<div class="xfer">${X.map(x=>{const k=x.from+'>'+x.to, ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${esc(x.from)} → ${esc(x.to)}　<b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')}</div>`);
   return h;
 }
 const catShare=(C,c,mid)=>{ const s=c.s||'all'; if(s==='own') return itemsOf(c.id).filter(i=>i.who===mid&&i.p&&S.members.some(m=>m.id===i.p)).reduce((a,i)=>a+(evalFee(i.f).v||0),0); const inf=C.catInfo[c.id]; return inf&&inf.share?(inf.share[mid]||0):0 };
@@ -1655,12 +1687,12 @@ function foodOvl(C){
   const sP=FOV!=='todo', sB=FOV!=='done';
   const cs=cats(); let all=0,done=0,todoN=0; const st=isBought; let est=0;
   S.items.forEach(i=>{ if(!S.cats.some(c=>c.id===i.c)) return; all++; if(st(i)) done++; else { todoN++; est+=evalFee(i.f).v||0 } });
-  let h=`<div class="ostats">${stat('餐費總額','$'+fmt(C.foodPool),'s-plum')}${stat('已買',done+' 項','s-sage')}${stat('待買',todoN+' 項',todoN?'s-warn':'s-sage',est?'預估 $'+fmt(est):'')}${stat('分組',cs.length+' 組','s-rose',`共 ${all} 項`)}</div>`;
+  let h=`<div class="ostats">${stat('餐費總額',CS()+fmt(C.foodPool),'s-plum')}${stat('已買',done+' 項','s-sage')}${stat('待買',todoN+' 項',todoN?'s-warn':'s-sage',est?'預估 $'+fmt(est):'')}${stat('分組',cs.length+' 組','s-rose',`共 ${all} 項`)}</div>`;
   if(!cs.length) return h+`<div class="oempty">還沒有餐費資料。到「餐費」按「＋ 記一筆」開始。</div>`;
   let body='', shown=0;
   cs.forEach(c=>{ const allIts=itemsOf(c.id); const its=allIts.filter(i=>FOV==='all'||(FOV==='done'?st(i):!st(i))); const dn=allIts.filter(st).length; const s=c.s||'all';
     if(FOV!=='all'&&!its.length) return;
-    body+=`<tr class="grp"><td colspan="${4+sP+sB}"><div class="grp-in">${dchip(c.d)}<b>${esc(c.name||'未命名')}</b><span class="mode-pill m-${s}">${esc(FMODE_TXT(c))}</span><span class="lbl">${dn}/${allIts.length} 已買</span><span class="sp"></span><b>$${fmt(C.catTot[c.id]||0)}</b></div></td></tr>`;
+    body+=`<tr class="grp"><td colspan="${4+sP+sB}"><div class="grp-in">${dchip(c.d)}<b>${esc(c.name||'未命名')}</b><span class="mode-pill m-${s}">${esc(FMODE_TXT(c))}</span><span class="lbl">${dn}/${allIts.length} 已買</span><span class="sp"></span><b>${CS()}${fmt(C.catTot[c.id]||0)}</b></div></td></tr>`;
     body+=its.map(i=>{ shown++; const ok=st(i), v=evalFee(i.f).v, qty=[i.q,i.u].filter(Boolean).join(' ');
       return `<tr class="${ok?'ok':'todo'}" data-jump="item" data-id="${i.id}"><td class="xn"><span class="st">${ok?(i.p==='__free'?'<i class="i i-gift"></i>':'<i class="i i-check"></i>'):''}</span>${i.n?esc(i.n):'<span class="z">(未命名)</span>'}</td><td class="mh">${esc(qty)}</td><td class="r">${ok?fmt(v):(v?'<span class="est">預估 '+fmt(v)+'</span>':'<span class="z">—</span>')}</td>${sP?`<td>${ok?(i.p==='__free'?(i.sp&&mName(i.sp)?'<span class="z">'+esc(mName(i.sp))+' 贊助</span>':'<span class="z">贊助</span>'):esc(mName(i.p))):'<span class="tdo">還沒買</span>'}${s==='own'&&i.who?`<small>給 ${esc(mName(i.who))}</small>`:''}</td>`:''}${sB?`<td>${ok?'<span class="z">—</span>':i.pb&&mName(i.pb)?`<b class="pbn">${esc(mName(i.pb))}</b>`:'<span class="z">未定</span>'}</td>`:''}<td class="l mh">${[i.s,i.r].filter(Boolean).map(esc).join('・')}</td></tr>` }).join('')||`<tr><td colspan="${4+sP+sB}" class="z" style="text-align:left">這組還沒有品項</td></tr>`; });
   h+=xsec(FOV==='todo'?'待買清單':FOV==='done'?'已買清單':'品項清單','點一列可以直接修改',body?xtable(`<th class="xn">品名</th><th class="mh">數量</th><th>金額</th>${sP?'<th>誰付的</th>':''}${sB?'<th>預計誰買</th>':''}<th class="l mh">地點／備註</th>`,body,FOV==='all'?`<td class="xn">已買合計</td><td class="mh"></td><td class="r">${fmt(C.foodPool)}</td>${sP?'<td></td>':''}${sB?'<td></td>':''}<td class="mh"></td>`:'','xt-items'):'<div class="oempty">沒有符合的品項</div>');
@@ -1673,11 +1705,11 @@ function foodOvl(C){
 function lodgeOvl(C){
   const ms=members(); const gs=nights(); const ld=C.lodgeTotal-C.lodgePaid; const nm=id=>mName(id)||'?';
   const occN=new Set(S.rooms.flatMap(r=>r.m||[])).size, ppl=ms.filter(m=>S.rooms.some(r=>(r.m||[]).includes(m.id))).reduce((a,m)=>a+lodgeW(m),0);
-  let h=`<div class="ostats">${stat('總房費','$'+fmt(C.lodgeTotal),'s-haze')}${stat('已付款','$'+fmt(C.lodgePaid),'s-sage')}${!C.lodgeTotal?stat('付款狀態','尚未填房價',''):stat(Math.abs(ld)<0.5?'付款狀態':ld>0?'還沒付':'多付了',Math.abs(ld)<0.5?'已付清 <i class="i i-check"></i>':'$'+fmt(Math.abs(ld)),Math.abs(ld)<0.5?'s-sage':'s-warn')}${stat('房間',S.rooms.length+' 間','s-rose',`${gs.length} 晚・住 ${occN} 組 ${r2(ppl)} 人`)}</div>`;
+  let h=`<div class="ostats">${stat('總房費',CS()+fmt(C.lodgeTotal),'s-haze')}${stat('已付款',CS()+fmt(C.lodgePaid),'s-sage')}${!C.lodgeTotal?stat('付款狀態','尚未填房價',''):stat(Math.abs(ld)<0.5?'付款狀態':ld>0?'還沒付':'多付了',Math.abs(ld)<0.5?'已付清 <i class="i i-check"></i>':CS()+fmt(Math.abs(ld)),Math.abs(ld)<0.5?'s-sage':'s-warn')}${stat('房間',S.rooms.length+' 間','s-rose',`${gs.length} 晚・住 ${occN} 組 ${r2(ppl)} 人`)}</div>`;
   if(!gs.length) return h+`<div class="oempty">還沒有住宿資料。到「住宿」按「＋ 新增一晚」開始。</div>`;
   let body='';
   gs.forEach(g=>{ const rs=roomsOf(g.id);
-    body+=`<tr class="grp"><td colspan="4"><div class="grp-in">${g.d&&fmtD(g.d)!==g.name?dchip(g.d):''}<b>${esc(g.name||'未命名')}</b><span class="lbl">${rs.length} 間</span><span class="sp"></span><b>$${fmt(C.nightTot[g.id]||0)}</b></div></td></tr>`;
+    body+=`<tr class="grp"><td colspan="4"><div class="grp-in">${g.d&&fmtD(g.d)!==g.name?dchip(g.d):''}<b>${esc(g.name||'未命名')}</b><span class="lbl">${rs.length} 間</span><span class="sp"></span><b>${CS()}${fmt(C.nightTot[g.id]||0)}</b></div></td></tr>`;
     body+=rs.map(r=>{ const i=C.roomInfo[r.id]||{share:{},cost:0}; const occ=ms.filter(m=>(r.m||[]).includes(m.id)); const md=occ.length<=1?(occ.length?'整間負擔':''):({head:'照人數分',group:'照家庭分',custom:'自己填金額'})[r.s||'head'];
       return `<tr data-jump="room" data-id="${r.id}"><td class="xn">${r.n?esc(r.n):'<span class="z">(未命名房間)</span>'}</td><td class="r">${String(r.f||'').trim()?fmt(i.cost):'<span class="tdo">未填</span>'}</td><td class="l wrap">${occ.length?occ.map(m=>`<span class="ocp">${esc(m.n||'')}${i.share&&i.share[m.id]?` <em>${fmt(i.share[m.id])}</em>`:''}</span>`).join(''):'<span class="tdo">還沒選住的人</span>'}</td><td>${md}</td></tr>` }).join('')||`<tr><td colspan="4" class="z" style="text-align:left">這晚還沒有房間</td></tr>`; });
   h+=xsec('房間','點一列可以直接修改',xtable(`<th class="xn">房間</th><th>房價</th><th class="l">住的人（各負擔）</th><th>分法</th>`,body,`<td class="xn">合計</td><td class="r">${fmt(C.lodgeTotal)}</td><td></td><td></td>`,'xt-rooms'));
@@ -1696,7 +1728,7 @@ function lodgeOvl(C){
 // ===== v11: 餐費（清單＋編輯視窗） =====
 const FMODE_TXT=c=>{const s=c.s||'all'; if(s==='all') return '全員分攤'; if(s==='own') return '各付各的'; const n=(c.m||[]).filter(id=>S.members.some(m=>m.id===id)); return n.length?n.map(mName).join('、')+' 分':'還沒選誰要分'};
 function frow(i){ const v=evalFee(i.f), ok=isBought(i); const meta=[[i.q,i.u].filter(Boolean).join(' '),i.s,i.r].filter(Boolean).map(esc).join('・');
-  return `<div class="frow ${itemCls(i)}" data-iid="${i.id}" data-iedit role="button" tabindex="0"><span class="fr-ck">${ok?(i.p==='__free'?'<i class="i i-gift"></i>':'<i class="i i-check"></i>'):''}</span><span class="fr-n"><b>${i.n?esc(i.n):'<span class="z">(未命名品項)</span>'}</b>${meta?`<small>${meta}</small>`:''}</span><span class="fr-amt">${!v.ok?'<span class="bad">算式錯</span>':v.v?'$'+fmt(v.v):'<span class="z">$ —</span>'}</span>${buyBtn(i)}</div>` }
+  return `<div class="frow ${itemCls(i)}" data-iid="${i.id}" data-iedit role="button" tabindex="0"><span class="fr-ck">${ok?(i.p==='__free'?'<i class="i i-gift"></i>':'<i class="i i-check"></i>'):''}</span><span class="fr-n"><b>${i.n?esc(i.n):'<span class="z">(未命名品項)</span>'}</b>${meta?`<small>${meta}</small>`:''}</span><span class="fr-amt">${!v.ok?'<span class="bad">算式錯</span>':v.v?CS()+fmt(v.v):'<span class="z">$ —</span>'}</span>${buyBtn(i)}</div>` }
 function renderCats(){
   $('#cats').innerHTML=cats().map(c=>{ const its=itemsOf(c.id), op=isOpen(c.id), s=c.s||'all', warn=s==='some'&&!(c.m||[]).filter(id=>S.members.some(m=>m.id===id)).length;
     return `<div class="cat fcard ${op?'':'closed'}" data-cid="${c.id}">
@@ -1740,7 +1772,7 @@ function itemSheet(){ const i=S.items.find(x=>x.id===FS.id); if(!i) return ''; c
   <div class="fs-body">
     <label class="fs-l">買了什麼</label>
     <input class="fs-in big" data-it="n" ${k('n')} value="${esc(i.n)}" placeholder="例：烤肉肉片、海鮮晚餐" data-autofocus enterkeyhint="next" autocomplete="off">
-    <div class="fs-grid"><div class="fs-amt"><label class="fs-l">金額</label><div class="fs-money"><span>$</span><input class="fs-in num" data-it="f" ${k('f')} value="${esc(i.f)}" inputmode="decimal" placeholder="0" enterkeyhint="done" autocomplete="off"></div>${CALCBAR}<div class="calc fs-calc ${r.ok?'':'bad'}" data-calc>${calcTxt(r)}</div></div>
+    <div class="fs-grid"><div class="fs-amt"><label class="fs-l">金額</label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-it="f" ${k('f')} value="${esc(i.f)}" inputmode="decimal" placeholder="0" enterkeyhint="done" autocomplete="off"></div>${CALCBAR}<div class="calc fs-calc ${r.ok?'':'bad'}" data-calc>${calcTxt(r)}</div></div>
       <div><label class="fs-l">數量</label><input class="fs-in" data-it="q" ${k('q')} value="${esc(i.q)}" placeholder="例：2" autocomplete="off"></div>
       <div><label class="fs-l">單位</label><input class="fs-in" data-it="u" ${k('u')} value="${esc(i.u)}" placeholder="例：包" autocomplete="off"></div></div>
     <label class="fs-l">買了嗎？誰付的錢<span class="lbl">還沒買的不會算進分攤</span></label>
@@ -1842,9 +1874,9 @@ document.addEventListener('click',e=>{ const c=e.target.closest('[data-medit]');
 // ===== v11.2: 住宿（清單＋編輯視窗） =====
 const RMODE_TXT={head:'照人數分',group:'照家庭分',custom:'自己填金額'};
 function rrow(r,C){ const i=(C&&C.roomInfo[r.id])||{share:{},cost:0}; const occ=members().filter(m=>(r.m||[]).includes(m.id)); const has=String(r.f||'').trim()!=='';
-  const who=occ.length?occ.map(m=>esc(m.n||'')+(has&&i.share[m.id]?` <em>$${fmt(i.share[m.id])}</em>`:'')).join('、'):'<span class="tdo">還沒選住的人</span>';
+  const who=occ.length?occ.map(m=>esc(m.n||'')+(has&&i.share[m.id]?` <em>${CS()}${fmt(i.share[m.id])}</em>`:'')).join('、'):'<span class="tdo">還沒選住的人</span>';
   const md=occ.length>1?RMODE_TXT[r.s||'head']:occ.length?'整間負擔':'';
-  return `<div class="frow rrow ${occ.length&&has?'bought':'plan'}" data-rid="${r.id}" data-redit role="button" tabindex="0"><span class="rr-ic"><i class="i i-bed"></i></span><span class="fr-n"><b>${r.n?esc(r.n):'<span class="z">(未命名房間)</span>'}</b><small>${who}${md?`<span class="rr-md">${md}</span>`:''}</small></span><span class="fr-amt">${has?'$'+fmt(i.cost):'<span class="tdo">未填房價</span>'}</span></div>` }
+  return `<div class="frow rrow ${occ.length&&has?'bought':'plan'}" data-rid="${r.id}" data-redit role="button" tabindex="0"><span class="rr-ic"><i class="i i-bed"></i></span><span class="fr-n"><b>${r.n?esc(r.n):'<span class="z">(未命名房間)</span>'}</b><small>${who}${md?`<span class="rr-md">${md}</span>`:''}</small></span><span class="fr-amt">${has?CS()+fmt(i.cost):'<span class="tdo">未填房價</span>'}</span></div>` }
 function renderNights(){ const C=compute();
   $('#nights').innerHTML=nights().map(g=>{const rs=roomsOf(g.id); const op=isOpen(g.id); return `
   <div class="cat fcard night ${op?'':'closed'}" data-gid="${g.id}">
@@ -1861,7 +1893,7 @@ function roomSheet(){ const r=S.rooms.find(x=>x.id===FS.id); if(!r) return ''; c
   return `<div data-gid="${r.g}"><div class="room" data-rid="${r.id}"><div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'加一間房':'編輯房間'}</b><small>${esc(g.name||'')}</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
     <label class="fs-l">房間／房型</label><input class="fs-in big" data-rr="n" ${k('n')} value="${esc(r.n)}" placeholder="例：家庭房、四人房 A" data-autofocus autocomplete="off" enterkeyhint="next">
-    <label class="fs-l">這間多少錢</label><div class="fs-money"><span>$</span><input class="fs-in num" data-rr="f" ${k('f')} value="${esc(r.f)}" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done"></div>${CALCBAR}<div class="calc fs-calc ${fr.ok?'':'bad'}" data-calc>${calcTxt(fr)}</div>
+    <label class="fs-l">這間多少錢</label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-rr="f" ${k('f')} value="${esc(r.f)}" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done"></div>${CALCBAR}<div class="calc fs-calc ${fr.ok?'':'bad'}" data-calc>${calcTxt(fr)}</div>
     <label class="fs-l">誰住這間？<span class="lbl">點名字選，可以選好幾組</span></label>
     <div class="chips">${chipsHtml(r)}</div>
     ${splitHtml(r)}
@@ -1869,14 +1901,14 @@ function roomSheet(){ const r=S.rooms.find(x=>x.id===FS.id); if(!r) return ''; c
   </div>
   <div class="fs-f"><button type="button" class="fs-del" data-rrdel><i class="i i-x"></i>刪除</button><span class="sp"></span><button type="button" class="fs-next" data-rnext><i class="i i-plus"></i>再加一間</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div></div></div>` }
 function nightSheet(){ const g=S.nights.find(x=>x.id===FS.id); if(!g) return ''; const rs=roomsOf(g.id); const C=compute();
-  return `<div data-gid="${g.id}"><div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'新增一晚':'這一晚的設定'}</b><small>${rs.length} 間房・$${fmt(C.nightTot[g.id]||0)}</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
+  return `<div data-gid="${g.id}"><div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'新增一晚':'這一晚的設定'}</b><small>${rs.length} 間房・${CS()}${fmt(C.nightTot[g.id]||0)}</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
     <label class="fs-l">這晚的名稱</label><input class="fs-in big" data-ng="name" data-key="nights/${g.id}|name" value="${esc(g.name)}" placeholder="例：10/24（六）、第 1 晚" data-autofocus autocomplete="off" enterkeyhint="done">
     <label class="fs-l">日期<span class="lbl">入住那天；選了會自動排序，也會出現在行程</span></label><input class="fs-in" type="date" data-nd data-key="nights/${g.id}|d" value="${esc(g.d||'')}">
     ${FS.isNew?'<div class="lbl" style="margin-top:10px">取好名字後，按「下一步：加房間」。</div>':`<div class="nacts"><button type="button" class="nact" data-gcopy><i class="i i-copy"></i><span><b>複製這一晚</b><small>房間和住的人一起複製，適合每晚都一樣的情況</small></span></button>${nights().indexOf(g)>0?'<button type="button" class="nact" data-gup><i class="i i-up"></i><span><b>往前移</b><small>調整晚的順序</small></span></button>':''}</div>`}
   </div>
   <div class="fs-f"><button type="button" class="fs-del" data-gdel><i class="i i-x"></i>刪除這一晚</button><span class="sp"></span>${FS.isNew?'<button type="button" class="pri fs-ok" data-nnext>下一步：加房間</button>':'<button type="button" class="pri fs-ok" data-fsx>完成</button>'}</div></div>` }
-function payrow(x){ const v=evalFee(x.f); return `<div class="frow prow ${x.p&&v.v?'bought':'plan'}" data-pid="${x.id}" data-pyedit role="button" tabindex="0"><span class="ptag">${esc(x.t||'')}</span><span class="fr-n"><b>${x.p?esc(mName(x.p)||'（已刪除的成員）')+' 付':'<span class="tdo">還沒選誰付</span>'}</b>${x.d||x.r?`<small>${[x.d,x.r].filter(Boolean).map(esc).join('・')}</small>`:''}</span><span class="fr-amt">${!v.ok?'<span class="bad">算式錯</span>':v.v?'$'+fmt(v.v):'<span class="tdo">未填</span>'}</span></div>` }
+function payrow(x){ const v=evalFee(x.f); return `<div class="frow prow ${x.p&&v.v?'bought':'plan'}" data-pid="${x.id}" data-pyedit role="button" tabindex="0"><span class="ptag">${esc(x.t||'')}</span><span class="fr-n"><b>${x.p?esc(mName(x.p)||'（已刪除的成員）')+' 付':'<span class="tdo">還沒選誰付</span>'}</b>${x.d||x.r?`<small>${[x.d,x.r].filter(Boolean).map(esc).join('・')}</small>`:''}</span><span class="fr-amt">${!v.ok?'<span class="bad">算式錯</span>':v.v?CS()+fmt(v.v):'<span class="tdo">未填</span>'}</span></div>` }
 function renderPays(){ const ps=pays();
   $('#pays').innerHTML=`<div class="pay-h"><span class="pay-t">住宿付款紀錄</span><span class="lbl">押金、尾款或全額，誰付了多少</span><span class="sp"></span><button class="noprint" id="addPay"><i class="i i-plus"></i>記一筆付款</button></div>
   ${ps.length?`<div class="fcard"><div class="flist">${ps.map(payrow).join('')}</div></div>`:`<div class="empty" style="margin:0">還沒有付款紀錄。誰付了押金、尾款或全額，按「記一筆付款」記下來。</div>`}
@@ -1886,7 +1918,7 @@ function paySheet(){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return ''; con
   return `<div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'記一筆住宿付款':'編輯付款'}</b><small>押金、尾款或全額</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
     <label class="fs-l">付了什麼</label>${chipRow('pt',PAYT.map(t=>[t,t]),x.t)}
-    <label class="fs-l">金額</label><div class="fs-money"><span>$</span><input class="fs-in num" data-pp="f" ${k('f')} value="${esc(x.f)}" inputmode="decimal" placeholder="0" data-autofocus autocomplete="off" enterkeyhint="done"></div>${CALCBAR}<div class="calc fs-calc ${v.ok?'':'bad'}" data-calc>${calcTxt(v)}</div>
+    <label class="fs-l">金額</label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-pp="f" ${k('f')} value="${esc(x.f)}" inputmode="decimal" placeholder="0" data-autofocus autocomplete="off" enterkeyhint="done"></div>${CALCBAR}<div class="calc fs-calc ${v.ok?'':'bad'}" data-calc>${calcTxt(v)}</div>
     <label class="fs-l">誰付的</label>${ms.length?chipRow('ppay',ms.map(m=>[m.id,esc(m.n||'(未命名)')]),x.p||''):'<div class="lbl">先到「成員」新增大家</div>'}
     <div class="fs-grid2"><div><label class="fs-l">日期</label><input class="fs-in" data-pp="d" ${k('d')} value="${esc(x.d)}" placeholder="例：10/1" autocomplete="off"></div><div><label class="fs-l">備註</label><input class="fs-in" data-pp="r" ${k('r')} value="${esc(x.r)}" placeholder="例：轉帳給民宿" autocomplete="off"></div></div>
   </div>
@@ -1931,7 +1963,7 @@ function drawTable(spec){
   spec.blocks.forEach(b=>{ if(b.type!=='table') return;
     b.need=b.cols.map((c,i)=>{ let w=mw(b.head[i],12.5,1); b.rows.forEach(r=>{ if(r.cls==='grp') return; const cl=r.cells[i]; const bold=cl&&typeof cl==='object'&&cl.b!==undefined?cl.b:(i===0||r.cls==='foot'); w=Math.max(w,mw(cellT(cl),13.5,bold)+(i===0&&r.mark?32:0)) }); w+=22; return c.f?Math.min(w,c.max||240):w });
     const g=b.rows.filter(r=>r.cls==='grp').reduce((a,r)=>Math.max(a,mw(r.cells[0],13.5,1)+mw(r.cells[1]||'',13.5,1)+50),0);
-    W=Math.max(W,Math.min(1200,b.need.reduce((a,x)=>a+x,0)+2*pad),Math.min(1200,g+2*pad)) });
+    W=Math.max(W,Math.min(1200,b.need.reduce((a,x)=>a+x,0)+2*pad),Math.min(720,g+2*pad)) });
   const tw=W-2*pad;
   spec.blocks.forEach(b=>{ if(b.type!=='table') return; const tot=b.need.reduce((a,x)=>a+x,0); const extra=Math.max(0,tw-tot); const fl=b.cols.map((c,i)=>c.f?i:-1).filter(i=>i>=0);
     b.cw=b.need.map((n,i)=>fl.length?(fl.includes(i)?n+extra/fl.length:n):n+extra*n/tot);
@@ -1985,7 +2017,7 @@ function ovlImageSpec(C,K){
   if(K==='food'){ const st=isBought, want=FOV; const showP=want!=='todo', showB=want!=='done';
     const cols=[{w:3.2,a:'l',f:1,max:260},{w:1.1,a:'c'},{w:1.4,a:'r'}]; const head=['品名','數量','金額']; if(showP){cols.push({w:1.6,a:'c'}); head.push('誰付的')} if(showB){cols.push({w:1.6,a:'c'}); head.push('預計誰買')}
     const rows=[]; const by={}; let n=0;
-    cats().forEach(c=>{ const its=itemsOf(c.id).filter(i=>want==='all'||(want==='done'?st(i):!st(i))); if(!its.length) return; rows.push({cls:'grp',cells:[`${c.d?fmtD(c.d)+'　':''}${c.name||'未命名'}（${FMODE_TXT(c)}）`,want==='todo'?'':'$'+fmt(C.catTot[c.id]||0)]});
+    cats().forEach(c=>{ const its=itemsOf(c.id).filter(i=>want==='all'||(want==='done'?st(i):!st(i))); if(!its.length) return; rows.push({cls:'grp',cells:[`${c.d?fmtD(c.d)+'　':''}${c.name||'未命名'}（${FMODE_TXT(c)}）`,want==='todo'?'':CS()+fmt(C.catTot[c.id]||0)]});
       its.forEach(i=>{ n++; const ok=st(i), v=evalFee(i.f).v; const cells=[i.n||'(未命名)',[i.q,i.u].filter(Boolean).join(' '),ok?(v?fmt(v):{t:'—',c:'#B3A6AC'}):(v?{t:'約 '+fmt(v),c:'#9A7430',b:false}:'—')];
         if(showP) cells.push(ok?(i.p==='__free'?{t:(i.sp&&mName(i.sp)?mName(i.sp)+' ':'')+'贊助',c:'#9C9096'}:mName(i.p)):{t:'還沒買',c:'#9A7430',b:true});
         if(showB) cells.push(ok?'':(i.pb?{t:mName(i.pb)||'?',c:'#5B4466',b:true}:{t:'未定',c:'#B3A6AC'}));
@@ -1993,14 +2025,14 @@ function ovlImageSpec(C,K){
         rows.push({cls:ok?'':'todo',mark:ok?'ok':'todo',cells}) }) });
     const blocks=[{type:'table',cols,head,rows}];
     if(showB&&Object.keys(by).length) blocks.push({type:'text',title:'誰去買',lines:Object.entries(by).sort((a,b)=>a[0]==='未定'?1:b[0]==='未定'?-1:0).map(([k,v])=>`${k}：${v.join('、')}`)});
-    return {title:`${title}｜${want==='todo'?'待買清單':want==='done'?'已買清單':'餐費清單'}`,sub:want==='todo'?`共 ${n} 項還沒買`:`已買合計 $${fmt(C.foodPool)}`,blocks} }
-  if(K==='lodge'){ const rows=[]; nights().forEach(g=>{ rows.push({cls:'grp',cells:[(g.d&&fmtD(g.d)!==g.name?fmtD(g.d)+'　':'')+(g.name||'未命名'),'$'+fmt(C.nightTot[g.id]||0)]}); roomsOf(g.id).forEach(r=>{ const i=C.roomInfo[r.id]||{share:{}}; const occ=members().filter(m=>(r.m||[]).includes(m.id)); rows.push({cells:[r.n||'(未命名房間)',occ.map(m=>m.n+(i.share[m.id]?' '+fmt(i.share[m.id]):'')).join('、')||{t:'還沒選人',c:'#9A7430'},String(r.f||'').trim()?fmt(i.cost):{t:'未填',c:'#9A7430'}]}) }) });
+    return {title:`${title}｜${want==='todo'?'待買清單':want==='done'?'已買清單':'餐費清單'}`,sub:want==='todo'?`共 ${n} 項還沒買`:`已買合計 ${CS()}${fmt(C.foodPool)}`,blocks} }
+  if(K==='lodge'){ const rows=[]; nights().forEach(g=>{ rows.push({cls:'grp',cells:[(g.d&&fmtD(g.d)!==g.name?fmtD(g.d)+'　':'')+(g.name||'未命名'),CS()+fmt(C.nightTot[g.id]||0)]}); roomsOf(g.id).forEach(r=>{ const i=C.roomInfo[r.id]||{share:{}}; const occ=members().filter(m=>(r.m||[]).includes(m.id)); rows.push({cells:[r.n||'(未命名房間)',occ.map(m=>m.n+(i.share[m.id]?' '+fmt(i.share[m.id]):'')).join('、')||{t:'還沒選人',c:'#9A7430'},String(r.f||'').trim()?fmt(i.cost):{t:'未填',c:'#9A7430'}]}) }) });
     rows.push({cls:'foot',cells:['合計','',fmt(C.lodgeTotal)]});
-    const R=C.rows; return {title:`${title}｜住宿`,sub:`總房費 $${fmt(C.lodgeTotal)}・已付 $${fmt(C.lodgePaid)}`,blocks:[{type:'table',cols:[{w:2,a:'l'},{w:4.2,a:'l',f:1,max:420},{w:1.4,a:'r'}],head:['房間','住的人（各負擔）','房價'],rows},{type:'table',cols:[{w:2,a:'l'},{w:.8,a:'c'},{w:.8,a:'c'},{w:.8,a:'c'},{w:.9,a:'c'},{w:1.2,a:'c'},{w:1.6,a:'r'},{w:1.6,a:'r'}],head:['成員','大人','小孩','幼兒','人數','住宿計費','應攤','已付'],rows:[...R.map(r=>({cells:[r.m.n||'(未命名)',...pplCells(r.m),r2(r.lw),fmt(r.lodge),fmt(r.pdL)]})),{cls:'foot',cells:['合計',...pplFoot(),r2(R.reduce((a,r)=>a+r.lw,0)),fmt(R.reduce((a,r)=>a+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.pdL,0))]}]}]} }
+    const R=C.rows; return {title:`${title}｜住宿`,sub:`總房費 ${CS()}${fmt(C.lodgeTotal)}・已付 ${CS()}${fmt(C.lodgePaid)}`,blocks:[{type:'table',cols:[{w:2,a:'l'},{w:4.2,a:'l',f:1,max:420},{w:1.4,a:'r'}],head:['房間','住的人（各負擔）','房價'],rows},{type:'table',cols:[{w:2,a:'l'},{w:.8,a:'c'},{w:.8,a:'c'},{w:.8,a:'c'},{w:.9,a:'c'},{w:1.2,a:'c'},{w:1.6,a:'r'},{w:1.6,a:'r'}],head:['成員','大人','小孩','幼兒','人數','住宿計費','應攤','已付'],rows:[...R.map(r=>({cells:[r.m.n||'(未命名)',...pplCells(r.m),r2(r.lw),fmt(r.lodge),fmt(r.pdL)]})),{cls:'foot',cells:['合計',...pplFoot(),r2(R.reduce((a,r)=>a+r.lw,0)),fmt(R.reduce((a,r)=>a+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.pdL,0))]}]}]} }
   const R=C.rows, X=transfers(R), D=S.done||{};
-  return {title:`${title}｜結算`,sub:`${R.length} 組・${pplSum()}・全部花費 $${fmt(R.reduce((a,r)=>a+r.lodge+r.food,0))}`,w:660,blocks:[{type:'table',cols:[{w:2,a:'l'},{w:.8,a:'c'},{w:.8,a:'c'},{w:.8,a:'c'},{w:.9,a:'c'},{w:1.4,a:'r'},{w:1.4,a:'r'},{w:1.5,a:'r'},{w:1.5,a:'r'},{w:2,a:'r'}],head:['成員','大人','小孩','幼兒','人數','餐費','住宿','應攤','已付','結餘'],
+  return {title:`${title}｜結算`,sub:`${R.length} 組・${pplSum()}・全部花費 ${CS()}${fmt(R.reduce((a,r)=>a+r.lodge+r.food,0))}`,w:660,blocks:[{type:'table',cols:[{w:2,a:'l'},{w:.8,a:'c'},{w:.8,a:'c'},{w:.8,a:'c'},{w:.9,a:'c'},{w:1.4,a:'r'},{w:1.4,a:'r'},{w:1.5,a:'r'},{w:1.5,a:'r'},{w:2,a:'r'}],head:['成員','大人','小孩','幼兒','人數','餐費','住宿','應攤','已付','結餘'],
     rows:[...R.map(r=>{const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',...pplCells(r.m),fmt(r.food),fmt(r.lodge),{t:fmt(r.food+r.lodge),b:true},fmt(r.pd),b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:'已結清',c:'#8A7D83'}]}}),{cls:'foot',cells:['合計',...pplFoot(),fmt(R.reduce((a,r)=>a+r.food,0)),fmt(R.reduce((a,r)=>a+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.food+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']}]},
-    ...(X.length?[{type:'text',title:'轉帳清單',lines:X.map(t=>`${D[t.from+'>'+t.to]===t.v?'✓ ':''}${t.from} → ${t.to}　$${fmt(t.v)}${payOf(t.to)&&D[t.from+'>'+t.to]!==t.v?'　（'+t.to+'收款：'+payOf(t.to)+'）':''}`)}]:[])]} }
+    ...(X.length?[{type:'text',title:'轉帳清單',lines:X.map(t=>`${D[t.from+'>'+t.to]===t.v?'✓ ':''}${t.from} → ${t.to}　${CS()}${fmt(t.v)}${payOf(t.to)&&D[t.from+'>'+t.to]!==t.v?'　（'+t.to+'收款：'+payOf(t.to)+'）':''}`)}]:[])]} }
 let IMGBLOB=null,IMGNAME='';
 function openImg(K,CV,NAME){ const {C}=renderSummary(); const cv=CV||drawTable((K||OVL)==='plan'?planImageSpec():(K||OVL)==='all'?allImageSpec(C):ovlImageSpec(C,K||OVL)); const url=cv.toDataURL('image/png');
   let m=$('#imgModal'); if(!m){ m=document.createElement('div'); m.id='imgModal'; m.className='img-modal'; document.body.appendChild(m);
@@ -2018,22 +2050,23 @@ const WK='日一二三四五六';
 const fmtD=d=>{ if(!d) return ''; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d); if(!m) return d; const dt=new Date(+m[1],+m[2]-1,+m[3]); return `${+m[2]}/${+m[3]}（${WK[dt.getDay()]}）` };
 const byDate=(a,b)=>((a.d?0:1)-(b.d?0:1))||String(a.d||'').localeCompare(String(b.d||''))||byO(a,b);
 const dchip=d=>d?`<span class="dchip"><i class="i i-cal"></i>${fmtD(d)}</span>`:'';
-const plansAll=()=>(S.plans||[]).slice().sort((a,b)=>((a.d?0:1)-(b.d?0:1))||String(a.d||'').localeCompare(String(b.d||''))||((a.t?0:1)-(b.t?0:1))||String(a.t||'').localeCompare(String(b.t||''))||byO(a,b));
+const plansAll=()=>(S.plans||[]).slice().sort((a,b)=>((a.d?0:1)-(b.d?0:1))||String(a.d||'').localeCompare(String(b.d||''))||((S.pso||{})[a.d||'_']?0:(((a.t?0:1)-(b.t?0:1))||String(a.t||'').localeCompare(String(b.t||''))))||byO(a,b));
 const tripDays=()=>{ const s=new Set(); (S.plans||[]).forEach(p=>p.d&&s.add(p.d)); S.nights.forEach(g=>g.d&&s.add(g.d)); S.cats.forEach(c=>c.d&&s.add(c.d)); return [...s].sort() };
 const dayNo=d=>{ const ds=tripDays(); if(!ds.length||!d) return 0; const a=new Date(ds[0]+'T00:00'), b=new Date(d+'T00:00'); return Math.round((b-a)/864e5)+1 };
 const isDefNight=n=>!String(n||'').trim()||/^第\s*\d+\s*晚$/.test(String(n).trim())||/^\d{1,2}\/\d{1,2}（.）$/.test(String(n).trim());
 const mapUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 let LASTPD='';
 const lodgeLbl=g=>{ const rs=roomsOf(g.id).map(r=>r.n||'').filter(Boolean).join('、'); return isDefNight(g.name)?(rs||'還沒排房間'):(g.name+(rs?'・'+rs:'')) };
-function plrow(p){ const meta=[p.loc,p.r].filter(Boolean);
-  return `<div class="frow plrow" data-plid="${p.id}" role="button" tabindex="0"><span class="pl-t ${p.t?'':'none'}">${p.t?esc(p.t):'—'}</span><span class="fr-n"><b>${p.n?esc(p.n):'<span class="z">(未命名行程)</span>'}</b>${meta.length?`<small>${p.loc?`<i class="i i-pin"></i>${esc(p.loc)}`:''}${p.loc&&p.r?'・':''}${esc(p.r||'')}</small>`:''}</span>${p.loc?`<a class="pl-map noprint" href="${mapUrl(p.loc)}" target="_blank" rel="noopener" title="在 Google 地圖打開"><i class="i i-map"></i><span>看地圖</span></a>`:'<span></span>'}</div>` }
+function plrow(p,sorting,first){ const meta=[p.loc,p.r].filter(Boolean);
+  return `${!first&&hasLeg(p)?`<div class="pl-leg"><span class="pl-legl"></span>${esc(legTxt(p))}</div>`:''}<div class="frow plrow${sorting?' sorting':''}" data-plid="${p.id}" role="button" tabindex="0"><span class="pl-t ${p.t?'':'none'}">${p.t?esc(p.t):'—'}</span><span class="fr-n"><b>${p.n?esc(p.n):'<span class="z">(未命名行程)</span>'}</b>${meta.length?`<small>${p.loc?`<i class="i i-pin"></i>${esc(p.loc)}`:''}${p.loc&&p.r?'・':''}${esc(p.r||'')}</small>`:''}</span>${sorting?`<span class="pl-mv noprint"><button type="button" data-plmv="-1" aria-label="往上"><i class="i i-up"></i></button><button type="button" data-plmv="1" aria-label="往下"><i class="i i-up dn"></i></button></span>`:p.loc?`<a class="pl-map noprint" href="${mapUrl(p.loc)}" target="_blank" rel="noopener" title="在 Google 地圖打開"><i class="i i-map"></i><span>看地圖</span></a>`:'<span></span>'}</div>` }
 function renderPlans(){ const box=$('#plans'); if(!box) return; const days=tripDays(), ps=plansAll(), und=ps.filter(p=>!p.d);
   const dayCard=d=>{ const its=ps.filter(p=>p.d===d); const ng=nights().filter(g=>g.d===d), cs=cats().filter(c=>c.d===d); const n=dayNo(d);
-    return `<div class="fcard pday"><div class="fc-h"><span class="pd-no">${d?'Day '+n:'?'}</span><b class="pd-d">${d?fmtD(d):'還沒排日期'}</b><span class="sp"></span>${d?`<span class="lbl">${its.length} 個行程</span>`:''}</div>
+    return `<div class="fcard pday"><div class="fc-h"><span class="pd-no">${d?'Day '+n:'?'}</span><b class="pd-d">${d?fmtD(d):'還沒排日期'}</b><span class="sp"></span>${d?`<span class="lbl">${its.length} 個行程</span>`:''}${d&&its.length>1?`<button type="button" class="pd-sort noprint ${PSORT===d?'on':''}" data-plsort="${d}"><i class="i i-swap"></i>${PSORT===d?'完成':'排序'}</button>`:''}</div>
+      ${PSORT===d?`<div class="pd-sortbar noprint"><span>按 ↑↓ 調整順序</span><span class="sp"></span>${(S.pso||{})[d]?`<button type="button" data-plbytime="${d}">改回照時間排</button>`:''}</div>`:''}
       ${ng.length||cs.length?`<div class="pd-meta">${ng.map(g=>`<button type="button" class="pdm pdm-l" data-golodge><i class="i i-bed"></i>住：${esc(lodgeLbl(g))}</button>`).join('')}${cs.map(c=>`<button type="button" class="pdm pdm-f" data-gofood><i class="i i-fork"></i>吃：${esc(c.name||'')}</button>`).join('')}</div>`:''}
-      <div class="flist">${its.map(plrow).join('')||'<div class="fempty">這天還沒有行程</div>'}</div>
+      <div class="flist">${its.map((p,i)=>plrow(p,PSORT===d&&!!d,i===0)).join('')||'<div class="fempty">這天還沒有行程</div>'}</div>
       <button type="button" class="fadd noprint" data-pladd="${d||''}"><i class="i i-plus"></i>在${d?fmtD(d):'這裡'}加行程</button></div>` };
-  box.innerHTML=(days.map(dayCard).join('')+(und.length?dayCard(''):''))||`<div class="fwelcome"><div class="fw-ic"><i class="i i-cal"></i></div><b>還沒有行程</b><div>按上面的「<i class="i i-plus"></i>新增行程」，選日期、時間，寫下要去哪裡</div><small>住宿每晚和餐費分組設定日期後，也會自動出現在當天</small></div>`;
+  box.innerHTML=todayCard()+(days.map(dayCard).join('')+(und.length?dayCard(''):''))||`<div class="fwelcome"><div class="fw-ic"><i class="i i-cal"></i></div><b>還沒有行程</b><div>按上面的「<i class="i i-plus"></i>新增行程」，選日期、時間，寫下要去哪裡</div><small>住宿每晚和餐費分組設定日期後，也會自動出現在當天</small></div>`;
   try{ renderPlanMap() }catch(e){ console.error(e) }
   refreshSheet() }
 function planSheet(){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return ''; const k=f=>`data-key="plans/${p.id}|${f}"`;
@@ -2042,24 +2075,31 @@ function planSheet(){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return
     <div class="fs-grid2"><div><label class="fs-l">日期</label><input class="fs-in" type="date" data-pl="d" ${k('d')} value="${esc(p.d)}"></div><div><label class="fs-l">時間<span class="lbl">可不填</span></label><input class="fs-in" type="time" data-pl="t" ${k('t')} value="${esc(p.t)}"></div></div>
     <label class="fs-l">要做什麼</label><input class="fs-in big" data-pl="n" ${k('n')} value="${esc(p.n)}" placeholder="例：出發、午餐、太魯閣健行" data-autofocus autocomplete="off" enterkeyhint="next">
     <label class="fs-l">地點<span class="lbl">地址或店名都可以</span></label><input class="fs-in" data-pl="loc" ${k('loc')} value="${esc(p.loc)}" placeholder="例：花蓮東大門夜市、花蓮市中山路 1 號" autocomplete="off"><a class="loc-prev ${p.loc?'':'off'}" data-locprev href="${p.loc?mapUrl(p.loc):'#'}" target="_blank" rel="noopener"><i class="i i-map"></i><span>${p.loc?'確認位置：在 Google 地圖打開「'+esc(p.loc)+'」':'填好地點後，可以在這裡先確認位置'}</span><i class="i i-chev-r"></i></a>
+    <label class="fs-l">怎麼過去<span class="lbl">從前一個行程出發，可不填</span></label><div class="tm-chips" data-tmchips>${tmChips(p)}</div><div class="tm-min"><input class="fs-in" data-pl="tmin" ${k('tmin')} value="${esc(p.tmin)}" inputmode="numeric" placeholder="大約幾分鐘" autocomplete="off"><span>分鐘</span></div>
     <label class="fs-l">備註</label><input class="fs-in" data-pl="r" ${k('r')} value="${esc(p.r)}" placeholder="例：記得帶泳衣、要先訂位" autocomplete="off">
     <div class="cal-row" data-calrow>${calRow(p)}</div>
   </div>
-  <div class="fs-f"><button type="button" class="fs-del" data-pldel><i class="i i-x"></i>刪除</button><span class="sp"></span><button type="button" class="fs-next" data-plnext><i class="i i-plus"></i>再加一個</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
+  <div class="fs-f fs-f4"><button type="button" class="fs-del" data-pldel><i class="i i-x"></i>刪除</button><span class="sp"></span><button type="button" class="fs-next" data-pldup><i class="i i-copy"></i>複製一份</button><button type="button" class="fs-next" data-plnext><i class="i i-plus"></i>再加一個</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
 function newPlan(d){ if(d===undefined) d=LASTPD||tripDays()[0]||''; const p={id:nid(),d,t:'',n:'',loc:'',r:'',o:maxO(S.plans||[])}; S.plans=S.plans||[]; S.plans.push(p); put('plans/'+p.id,{},true); renderPlans(); openSheet('plan',p.id,true) }
 function bindSheet3(s){
   const onIn=e=>{ if(!FS) return; const t=e.target;
-    if(t.dataset.pl&&FS.k==='plan'){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return; const f=t.dataset.pl; if(p[f]===t.value) return; p[f]=t.value; if(f==='d') LASTPD=p.d; put('plans/'+p.id,{[f]:p[f]}); renderPlans(); if(f==='d'||f==='t'||f==='n'){ const cr=s.querySelector('[data-calrow]'); if(cr) cr.innerHTML=calRow(p) } if(f==='loc'){ const a=s.querySelector('[data-locprev]'); if(a){ a.classList.toggle('off',!p.loc); a.href=p.loc?mapUrl(p.loc):'#'; a.querySelector('span').textContent=p.loc?'確認位置：在 Google 地圖打開「'+p.loc+'」':'填好地點後，可以在這裡先確認位置' } } if(f==='d'){ const sm=s.querySelector('.fs-tt small'); if(sm) sm.textContent=p.d?fmtD(p.d)+(dayNo(p.d)?'・Day '+dayNo(p.d):''):'還沒選日期' } return }
+    if(t.dataset.pl&&FS.k==='plan'){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return; const f=t.dataset.pl; if(p[f]===t.value) return; p[f]=t.value; if(f==='d') LASTPD=p.d; put('plans/'+p.id,{[f]:p[f]}); if((f==='t'||f==='d')&&(S.pso||{})[p.d]) placeByTime(p); renderPlans(); if(f==='d'||f==='t'||f==='n'){ const cr=s.querySelector('[data-calrow]'); if(cr) cr.innerHTML=calRow(p) } if(f==='loc'){ const a=s.querySelector('[data-locprev]'); if(a){ a.classList.toggle('off',!p.loc); a.href=p.loc?mapUrl(p.loc):'#'; a.querySelector('span').textContent=p.loc?'確認位置：在 Google 地圖打開「'+p.loc+'」':'填好地點後，可以在這裡先確認位置' } } if(f==='d'){ const sm=s.querySelector('.fs-tt small'); if(sm) sm.textContent=p.d?fmtD(p.d)+(dayNo(p.d)?'・Day '+dayNo(p.d):''):'還沒選日期' } return }
     if(t.dataset.nd!==undefined&&FS.k==='night'){ const g=S.nights.find(x=>x.id===FS.id); if(!g||g.d===t.value) return; g.d=t.value; const up={d:g.d}; if(g.d&&isDefNight(g.name)){ g.name=fmtD(g.d); up.name=g.name; const ni=s.querySelector('[data-ng]'); if(ni) ni.value=g.name } put('nights/'+g.id,up); renderNights(); renderSummary(); renderPlans(); return }
     if(t.dataset.cd!==undefined&&FS.k==='group'){ const c=S.cats.find(x=>x.id===FS.id); if(!c||c.d===t.value) return; c.d=t.value; put('cats/'+c.id,{d:c.d}); renderCats(); renderSummary(); renderPlans(); return } };
   s.addEventListener('input',onIn); s.addEventListener('change',onIn);
   s.addEventListener('click',e=>{ if(!FS||FS.k!=='plan') return; const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return;
     if(e.target.closest('[data-pldel]')){ offerUndo(`行程「${p.n||''}」`,[snap('plans',p)]); S.plans=S.plans.filter(x=>x!==p); remove('plans/'+p.id); FS=null; fsHide(); renderAll(); return }
-    if(e.target.closest('[data-plnext]')){ const d=p.d; closeSheet(); newPlan(d); return } });
+    if(e.target.closest('[data-plnext]')){ const d=p.d; closeSheet(); newPlan(d); return }
+    const tc=e.target.closest('[data-pltm]'); if(tc){ p.tm=p.tm===tc.dataset.pltm?'':tc.dataset.pltm; put('plans/'+p.id,{tm:p.tm}); const c=s.querySelector('[data-tmchips]'); if(c) c.innerHTML=tmChips(p); renderPlans(); return }
+    if(e.target.closest('[data-pldup]')){ const q={id:nid(),d:p.d,t:p.t,n:p.n,loc:p.loc,r:p.r,tm:p.tm||'',tmin:p.tmin||'',o:num(p.o)+0.01}; S.plans.push(q); put('plans/'+q.id,{},true); closeSheet(); renderPlans(); openSheet('plan',q.id,true); toast('已複製一份，可以改日期或時間'); return } });
 }
 document.addEventListener('click',e=>{ if(e.target.closest('#fsheet')) return;
   if(e.target.closest('.pl-map')) return;
-  const r=e.target.closest('#plans [data-plid]'); if(r){ openSheet('plan',r.dataset.plid); return }
+  const mv=e.target.closest('#plans [data-plmv]'); if(mv){ movePlan(mv.closest('[data-plid]').dataset.plid,+mv.dataset.plmv); return }
+  const so=e.target.closest('#plans [data-plsort]'); if(so){ PSORT=PSORT===so.dataset.plsort?'':so.dataset.plsort; renderPlans(); return }
+  const bt=e.target.closest('#plans [data-plbytime]'); if(bt){ const P={...(S.pso||{})}; delete P[bt.dataset.plbytime]; S.pso=P; put('meta/main',{pso:P}); renderPlans(); toast('已改回照時間排序'); return }
+  if(e.target.closest('#plans .pd-nav')) return;
+  const r=e.target.closest('#plans [data-plid]'); if(r){ if(PSORT&&r.classList.contains('sorting')) return; openSheet('plan',r.dataset.plid); return }
   const a=e.target.closest('#plans [data-pladd]'); if(a){ newPlan(a.dataset.pladd); return }
   if(e.target.closest('#plans [data-golodge]')){ setTab('lodge'); return }
   if(e.target.closest('#plans [data-gofood]')){ setTab('food'); return }
@@ -2079,9 +2119,42 @@ function qrCanvas(text){ try{ if(!window.QRCode) return null; const d=document.c
 function planText(){ const days=tripDays(), ps=plansAll(); let t=`【${S.title||'旅行'}｜行程】\n`;
   const add=d=>{ const its=ps.filter(p=>(p.d||'')===d); const ng=nights().filter(g=>g.d===d); if(!its.length&&!ng.length) return;
     t+=`\n${d?fmtD(d)+'　Day '+dayNo(d):'還沒排日期'}\n`; if(ng.length) t+=`🛏 住：${ng.map(lodgeLbl).join('、')}\n`;
-    its.forEach(p=>{ t+=`${p.t?p.t+'　':'・'}${p.n||'(未命名)'}${p.r?'（'+p.r+'）':''}\n`; if(p.loc) t+=`　　📍${p.loc}\n　　${mapUrl(p.loc)}\n` }) };
+    its.forEach((p,i)=>{ if(i&&hasLeg(p)) t+=`　　↓ ${legTxt(p)}\n`; t+=`${p.t?p.t+'　':'・'}${p.n||'(未命名)'}${p.r?'（'+p.r+'）':''}\n`; if(p.loc) t+=`　　📍${p.loc}\n　　${mapUrl(p.loc)}\n` }) };
   days.forEach(add); add(''); return t.trim()+'\n' }
 document.addEventListener('click',e=>{ if(e.target.closest('#planTxt')){ copyText(planText(),'已複製行程，地圖連結在 LINE 裡可以直接點開') } });
+
+// ===== v14: 今天、排序、交通、外幣 =====
+let PSORT='';
+const TMODES=[['walk','步行'],['train','電車'],['bus','公車'],['car','開車'],['taxi','計程車'],['scooter','機車'],['plane','飛機'],['ship','船']];
+const tmName=k=>(TMODES.find(m=>m[0]===k)||[,''])[1];
+const hasLeg=p=>!!(p&&(p.tm||num(p.tmin)));
+const legTxt=p=>[tmName(p.tm),num(p.tmin)?num(p.tmin)+' 分':''].filter(Boolean).join(' ');
+const tmChips=p=>TMODES.map(([k,n])=>`<button type="button" class="tm-c ${p.tm===k?'on':''}" data-pltm="${k}">${n}</button>`).join('');
+function dayList(d){ return plansAll().filter(p=>(p.d||'')===d) }
+function setManual(d){ if((S.pso||{})[d]) return; const list=dayList(d); S.pso={...(S.pso||{}),[d]:1}; put('meta/main',{pso:S.pso}); list.forEach((p,i)=>{ if(num(p.o)!==i+1){ p.o=i+1; put('plans/'+p.id,{o:p.o}) } }) }
+function movePlan(id,dir){ const p=(S.plans||[]).find(x=>x.id===id); if(!p) return; const d=p.d||''; setManual(d); const list=dayList(d); const i=list.indexOf(p), j=i+dir; if(j<0||j>=list.length) return;
+  list.forEach((x,k)=>x.o=k+1); const q=list[j]; [p.o,q.o]=[q.o,p.o]; list.forEach(x=>put('plans/'+x.id,{o:x.o})); renderPlans() }
+function placeByTime(p){ if(!p.t) return; const list=dayList(p.d||'').filter(x=>x!==p); let k=0; list.forEach((x,i)=>{ if(x.t&&x.t<=p.t) k=i+1 }); list.splice(k,0,p); list.forEach((x,i)=>{ if(num(x.o)!==i+1){ x.o=i+1; put('plans/'+x.id,{o:x.o}) } }) }
+const ymd=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+const navUrl=q=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
+function todayCard(){ const days=tripDays(); if(!days.length) return ''; const now=new Date(), td=ymd(now), first=days[0], last=days[days.length-1];
+  if(td<first){ const n=Math.round((new Date(first+'T00:00')-new Date(td+'T00:00'))/864e5); return n<=30?`<div class="today-c pre"><i class="i i-cal"></i><span>距離出發還有 <b>${n}</b> 天</span><span class="sp"></span><small>${fmtD(first)} 出發</small></div>`:'' }
+  if(td>last) return '';
+  const its=dayList(td); const hm=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const nx=its.find(p=>p.t&&p.t>=hm)||(its.some(p=>p.t)?null:its[0]);
+  return `<div class="today-c"><div class="tc-h"><span class="pd-no">今天</span><b>Day ${dayNo(td)}・${fmtD(td)}</b><span class="sp"></span><span class="lbl">${its.length} 個行程</span></div>
+    ${nx?`<div class="tc-n" data-plid="${nx.id}" role="button"><span class="tc-k">下一個</span><span class="tc-t">${nx.t?esc(nx.t):'—'}</span><span class="tc-x"><b>${esc(nx.n||'(未命名行程)')}</b>${nx.loc?`<small>${esc(nx.loc)}</small>`:''}</span>${nx.loc?`<a class="pd-nav noprint" href="${navUrl(nx.loc)}" target="_blank" rel="noopener"><i class="i i-map"></i>導航</a>`:''}</div>`:`<div class="tc-e">${its.length?'今天的行程都結束了，辛苦了！':'今天沒有排行程'}</div>`}</div>` }
+// 外幣
+const CCYS=[['','台幣 TWD','$'],['JPY','日圓 JPY','¥'],['KRW','韓元 KRW','₩'],['USD','美元 USD','US$'],['EUR','歐元 EUR','€'],['THB','泰銖 THB','฿'],['HKD','港幣 HKD','HK$'],['CNY','人民幣 CNY','CN¥'],['SGD','新幣 SGD','S$'],['VND','越南盾 VND','₫'],['GBP','英鎊 GBP','£'],['AUD','澳幣 AUD','A$'],['MYR','馬幣 MYR','RM'],['PHP','披索 PHP','₱']];
+const CS=()=>(CCYS.find(c=>c[0]===(S.ccy||''))||CCYS[0])[2];
+const ccyName=k=>(CCYS.find(c=>c[0]===k)||CCYS[0])[1];
+const NT=v=>S.ccy&&num(S.rate)&&v?'≈ NT$'+fmt(v*num(S.rate)):'';
+function renderCcy(){ const b=$('#ccyBar'); if(!b) return; if(b.contains(document.activeElement)) return;
+  b.innerHTML=`<div class="ccy-c"><label class="fs-l">金額幣別<span class="lbl">出國時選當地幣別，結算會換算台幣</span></label><div class="ccy-row"><select class="fs-in" id="ccySel">${CCYS.map(c=>`<option value="${c[0]}" ${c[0]===(S.ccy||'')?'selected':''}>${c[1]}</option>`).join('')}</select>${S.ccy?`<div class="ccy-rate"><span>1 ${S.ccy} ≈</span><input class="fs-in num" id="ccyRate" inputmode="decimal" value="${S.rate||''}" placeholder="匯率"><span>台幣</span></div><button type="button" id="ccyFetch"><i class="i i-swap"></i>更新匯率</button>`:''}</div></div>` }
+async function fetchRate(){ if(!S.ccy) return; try{ const j=await fetch('https://open.er-api.com/v6/latest/'+S.ccy).then(r=>r.json()); const v=j&&j.rates&&j.rates.TWD; if(!v) throw 0; S.rate=+(+v).toPrecision(4); put('meta/main',{rate:S.rate}); renderAll(); toast(`已更新：1 ${S.ccy} ≈ ${S.rate} 台幣`) }catch(e){ toast('抓不到匯率，請自己輸入') } }
+document.addEventListener('change',e=>{ if(e.target.id==='ccySel'){ S.ccy=e.target.value; S.rate=0; put('meta/main',{ccy:S.ccy,rate:0}); $('#ccyBar').innerHTML=''; renderAll(); if(S.ccy) fetchRate() }
+  if(e.target.id==='ccyRate'){ S.rate=num(e.target.value); put('meta/main',{rate:S.rate}); e.target.blur(); renderAll() } });
+document.addEventListener('click',e=>{ if(e.target.closest('#ccyFetch')) fetchRate() });
 
 // ===== v13: 路線插畫地圖 =====
 const MHX={rose:['#B0868E','#8C6870','#F6ECEE'],apricot:['#D09A80','#9A6450','#FBF0EA'],ochre:['#C9A063','#7A5A25','#FBF5EA'],moss:['#9AA77E','#5E6B45','#F2F5EB'],sage:['#86A08C','#4F6A57','#EEF4F0'],celadon:['#7FA5A3','#456E6B','#ECF4F3'],haze:['#8C9DB4','#4D5D72','#EEF2F7'],lilac:['#A497BC','#6A5A86','#F4F1F8'],plum:['#8E7392','#654F6A','#F5F0F5']};
@@ -2128,6 +2201,8 @@ function drawPlanMap(bare){
     else { const side=a.X>W/2?1:-1; x.bezierCurveTo(a.X+side*80,a.Y,b.X+side*80,b.Y,b.X,b.Y) }
     x.stroke() }
   x.setLineDash([]);
+  for(let i=1;i<stops.length;i++){ const a=stops[i-1],b=stops[i]; if(a.d!==b.d||!hasLeg(b.p)) continue; let mx,my; if(a.r===b.r){ mx=(a.X+b.X)/2; my=(a.Y+b.Y)/2-14 } else { const side=a.X>W/2?1:-1; mx=a.X+side*62; my=(a.Y+b.Y)/2 }
+    const lab=legTxt(b.p); x.font=`700 12px ${F}`; const w=x.measureText(lab).width+16; x.fillStyle='#fff'; x.strokeStyle=MHX.haze[0]; x.lineWidth=1.2; rr(mx-w/2,my-10,w,20,10); x.fill(); x.stroke(); x.fillStyle=MHX.haze[1]; x.textAlign='center'; x.textBaseline='middle'; x.fillText(lab,mx,my+.5) }
   const wrap=(s,max,font,maxL)=>{ x.font=font; const out=[]; let c=''; for(const ch of s){ if(c&&x.measureText(c+ch).width>max){ out.push(c); c=ch; if(out.length===maxL) break } else c+=ch } if(out.length<maxL&&c) out.push(c); else if(out.join('').length<s.length) out[maxL-1]=out[maxL-1].slice(0,-1)+'…'; return out };
   // 天數標籤＋站點
   stops.forEach(s=>{ const [c,dk]=MHX[MAP_HUES[s.di%8]];
@@ -2145,7 +2220,7 @@ function drawPlanMap(bare){
 let MAPSIG='';
 function renderPlanMap(){ const box=$('#planMap'); if(!box) return; const st=mapStops();
   if(!st.length){ box.innerHTML=''; MAPSIG=''; return }
-  const sig=JSON.stringify([S.title,EID,tripDays(),st.map(s=>[s.d,s.p.t,s.p.n,s.p.loc])]); if(sig===MAPSIG&&box.firstChild) return; MAPSIG=sig;
+  const sig=JSON.stringify([S.title,EID,tripDays(),st.map(s=>[s.d,s.p.t,s.p.n,s.p.loc,s.p.tm,s.p.tmin])]); if(sig===MAPSIG&&box.firstChild) return; MAPSIG=sig;
   let url=''; try{ url=drawPlanMap(true).toDataURL('image/png') }catch(e){}
   box.innerHTML=`<div class="fcard pmap"><div class="fc-h"><span class="pd-no pm-ic"><i class="i i-map"></i></span><b>路線插畫地圖</b></div>${url?`<img class="mapimg" src="${url}" alt="路線插畫地圖">`:''}</div>` }
 
@@ -2171,8 +2246,8 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-cpacc]');
 function warnItems(C){ const L=[]; const nm=r=>r.n||'(未命名房間)';
   const ld=C.lodgeTotal-C.lodgePaid;
   S.rooms.forEach(r=>{ const g=S.nights.find(x=>x.id===r.g); const gn=g?(g.d?fmtD(g.d):g.name||''):''; if(!String(r.f||'').trim()) L.push({t:`${gn} ${nm(r)} 還沒填房價`,go:['room',r.id]}); else if(!(r.m||[]).length) L.push({t:`${gn} ${nm(r)} 還沒選誰住`,go:['room',r.id]}) });
-  if(C.lodgeTotal&&ld>=0.5) L.push({t:`住宿還有 $${fmt(ld)} 沒記到付款`,go:['tab','lodge']});
-  if(C.lodgeTotal&&ld<=-0.5) L.push({t:`住宿付款比房費多了 $${fmt(-ld)}`,go:['tab','lodge']});
+  if(C.lodgeTotal&&ld>=0.5) L.push({t:`住宿還有 ${CS()}${fmt(ld)} 沒記到付款`,go:['tab','lodge']});
+  if(C.lodgeTotal&&ld<=-0.5) L.push({t:`住宿付款比房費多了 ${CS()}${fmt(-ld)}`,go:['tab','lodge']});
   S.pays.forEach(x=>{ if(!x.p||!S.members.some(m=>m.id===x.p)) L.push({t:`一筆${x.t||'付款'} 還沒選誰付的`,go:['pay',x.id]}) });
   C.notInRoom.forEach(n=>L.push({t:`${n} 還沒排房間`,go:['tab','lodge']}));
   cats().forEach(c=>{ if((c.s||'all')==='some'&&!(c.m||[]).filter(id=>S.members.some(m=>m.id===id)).length) L.push({t:`「${c.name||'未命名'}」還沒勾誰要分`,go:['group',c.id]}) });
@@ -2273,57 +2348,58 @@ function renderSummary(){
   const C=compute();
   document.querySelectorAll('[data-cid]').forEach(el=>{const its=itemsOf(el.dataset.cid), t=its.filter(i=>!i.p).length, p=el.querySelector('[data-cprog]'); if(p) p.innerHTML=`${its.length} 項${t?`<b class="cp-todo">${t} 待買</b>`:its.length?'<b class="cp-ok">全買齊</b>':''}`});
   { const todo=S.items.filter(i=>!i.p), est=todo.reduce((a,i)=>a+(num(i.f)||0),0), done=S.items.filter(i=>i.p&&i.p!=='__free');
-    const tip=todo.length?`<button type="button" class="todobar" data-ovtodo><span class="tb-ic"><i class="i i-cart"></i></span><span class="tb-tx"><span><b>待買 ${todo.length} 項</b>${est?`・預估 $${fmt(est)}`:''}</span><small>買好了：點品項的「還沒買」→ 選誰付的錢（還沒買的不算進分攤）</small></span><span class="tb-go">待買清單<i class="i i-chev-r"></i></span></button>`:'';
-    const fb=$('#foodTodo'); if(fb) fb.innerHTML=S.items.length?`<div class="fstat">${done.length?`<span class="st-done"><i class="i i-check"></i>已買 ${done.length} 項・$${fmt(C.foodPool)}</span>`:''}${todo.length?'':'<span class="st-ok"><i class="i i-sparkle"></i>全部買齊了</span>'}</div>${tip}`:'';
+    const tip=todo.length?`<button type="button" class="todobar" data-ovtodo><span class="tb-ic"><i class="i i-cart"></i></span><span class="tb-tx"><span><b>待買 ${todo.length} 項</b>${est?`・預估 ${CS()}${fmt(est)}`:''}</span><small>買好了：點品項的「還沒買」→ 選誰付的錢（還沒買的不算進分攤）</small></span><span class="tb-go">待買清單<i class="i i-chev-r"></i></span></button>`:'';
+    const fb=$('#foodTodo'); if(fb) fb.innerHTML=S.items.length?`<div class="fstat">${done.length?`<span class="st-done"><i class="i i-check"></i>已買 ${done.length} 項・${CS()}${fmt(C.foodPool)}</span>`:''}${todo.length?'':'<span class="st-ok"><i class="i i-sparkle"></i>全部買齊了</span>'}</div>${tip}`:'';
     const sb=$('#sumTodo'); if(sb) sb.innerHTML=tip; }
-  document.querySelectorAll('[data-cid]').forEach(el=>{const ct=el.querySelector('[data-ctot]'); if(ct) ct.textContent='$'+fmt(C.catTot[el.dataset.cid]||0);
+  document.querySelectorAll('[data-cid]').forEach(el=>{const ct=el.querySelector('[data-ctot]'); if(ct) ct.textContent=CS()+fmt(C.catTot[el.dataset.cid]||0);
     const i=C.catInfo[el.dataset.cid]; if(!i||i.s==='all'||i.s==='own') return;
-    el.querySelectorAll('[data-famt]').forEach(s=>{s.textContent='$'+fmt(i.share[s.dataset.famt]||0)});
+    el.querySelectorAll('[data-famt]').forEach(s=>{s.textContent=CS()+fmt(i.share[s.dataset.famt]||0)});
     const sum=el.querySelector('[data-fsum]'); if(!sum) return;
-    sum.innerHTML=!i.tot?'<span class="lbl">在下面新增品項、填入費用後，會自動算出每人多少</span>':i.occ===1?`由 1 組全額負擔 <b>$${fmt(i.tot)}</b>`:i.sm==='custom'?(Math.abs(i.diff)<0.5?`<span class="ok"><i class="i i-check"></i> 合計 $${fmt(i.assigned)}，剛好等於這筆餐費</span>`:`<span class="bad"><i class="i i-warn"></i>合計 $${fmt(i.assigned)}，${i.diff>0?'還差':'多了'} $${fmt(Math.abs(i.diff))}（餐費共 $${fmt(i.tot)}）</span>`):i.sm==='group'?`$${fmt(i.tot)} ÷ ${i.occ} 組 ＝ <b>每組 $${fmt(i.per)}</b>`:`$${fmt(i.tot)} ÷ ${r2(i.sw)} 人 ＝ <b>每人 $${fmt(i.per)}</b>`; });
-  document.querySelectorAll('[data-gid]').forEach(el=>{const t=el.querySelector('[data-gtot]'); if(t) t.textContent='$'+fmt(C.nightTot[el.dataset.gid]||0)});
+    sum.innerHTML=!i.tot?'<span class="lbl">在下面新增品項、填入費用後，會自動算出每人多少</span>':i.occ===1?`由 1 組全額負擔 <b>${CS()}${fmt(i.tot)}</b>`:i.sm==='custom'?(Math.abs(i.diff)<0.5?`<span class="ok"><i class="i i-check"></i> 合計 ${CS()}${fmt(i.assigned)}，剛好等於這筆餐費</span>`:`<span class="bad"><i class="i i-warn"></i>合計 ${CS()}${fmt(i.assigned)}，${i.diff>0?'還差':'多了'} ${CS()}${fmt(Math.abs(i.diff))}（餐費共 ${CS()}${fmt(i.tot)}）</span>`):i.sm==='group'?`${CS()}${fmt(i.tot)} ÷ ${i.occ} 組 ＝ <b>每組 ${CS()}${fmt(i.per)}</b>`:`${CS()}${fmt(i.tot)} ÷ ${r2(i.sw)} 人 ＝ <b>每人 ${CS()}${fmt(i.per)}</b>`; });
+  document.querySelectorAll('[data-gid]').forEach(el=>{const t=el.querySelector('[data-gtot]'); if(t) t.textContent=CS()+fmt(C.nightTot[el.dataset.gid]||0)});
   document.querySelectorAll('[data-rid]').forEach(el=>{const i=C.roomInfo[el.dataset.rid]; if(!i) return;
-    el.querySelectorAll('[data-oamt]').forEach(s=>{s.textContent=i.hasFee?'$'+fmt(i.share[s.dataset.oamt]||0):'—'});
+    el.querySelectorAll('[data-oamt]').forEach(s=>{s.textContent=i.hasFee?CS()+fmt(i.share[s.dataset.oamt]||0):'—'});
     const sum=el.querySelector('[data-rsum]'); if(!sum) return;
     if(!i.hasFee){ sum.innerHTML='<span class="lbl">填入「這間多少錢」後，會自動算出每人要付多少</span>'; return }
-    sum.innerHTML=i.mode==='custom'?(Math.abs(i.diff)<0.5?`<span class="ok"><i class="i i-check"></i> 合計 $${fmt(i.assigned)}，剛好等於房費</span>`:`<span class="bad"><i class="i i-warn"></i>合計 $${fmt(i.assigned)}，${i.diff>0?'還差':'多了'} $${fmt(Math.abs(i.diff))} 才等於房費 $${fmt(i.cost)}</span>`)
-      :i.mode==='group'?`$${fmt(i.cost)} ÷ ${i.occ} 組 ＝ <b>每組 $${fmt(i.per)}</b>`
-      :`$${fmt(i.cost)} ÷ ${r2(i.sw)} 人 ＝ <b>每人 $${fmt(i.per)}</b>`;
+    sum.innerHTML=i.mode==='custom'?(Math.abs(i.diff)<0.5?`<span class="ok"><i class="i i-check"></i> 合計 ${CS()}${fmt(i.assigned)}，剛好等於房費</span>`:`<span class="bad"><i class="i i-warn"></i>合計 ${CS()}${fmt(i.assigned)}，${i.diff>0?'還差':'多了'} ${CS()}${fmt(Math.abs(i.diff))} 才等於房費 ${CS()}${fmt(i.cost)}</span>`)
+      :i.mode==='group'?`${CS()}${fmt(i.cost)} ÷ ${i.occ} 組 ＝ <b>每組 ${CS()}${fmt(i.per)}</b>`
+      :`${CS()}${fmt(i.cost)} ÷ ${r2(i.sw)} 人 ＝ <b>每人 ${CS()}${fmt(i.per)}</b>`;
   });
   // member weight placeholders
   document.querySelectorAll('#memBody tr[data-id]').forEach(tr=>{const m=S.members.find(x=>x.id===tr.dataset.id); if(!m) return; tr.querySelector('[data-f="w"]').placeholder=r2(foodW(m)); tr.querySelector('[data-f="lw"]').placeholder=r2(lodgeW(m))});
   { const hc=headCount(); $('#memTot').innerHTML=`<span class="hc">共 <b>${hc.g}</b> 組・大人 <b>${hc.a}</b>・小孩 <b>${hc.k}</b>・幼兒 <b>${hc.b}</b>・合計 <b>${hc.t}</b> 人</span><span>吃飯 <b>${r2(C.totFW)}</b> 計費人・住宿 <b>${r2(C.rows.reduce((a,r)=>a+r.lw,0))}</b> 計費人</span>`; }
   const ps=$('#paySum'); if(ps){ const ld=C.lodgeTotal-C.lodgePaid;
-    ps.innerHTML=`<div class="pchips">${PAYT.filter(t=>t!=='其他'||C.payBy[t]).map(t=>`<span class="pc"><span>${t}</span><b>$${fmt(C.payBy[t])}</b></span>`).join('')}<span class="pc tot"><span>合計已付</span><b>$${fmt(C.lodgePaid)}</b></span><span class="pc tot"><span>住宿總額</span><b>$${fmt(C.lodgeTotal)}</b></span></div>
-    <div class="pstat ${!C.lodgeTotal?'':Math.abs(ld)<0.5?'ok':ld>0?'due':'over'}">${!C.lodgeTotal?'填入房價後會自動比對':Math.abs(ld)<0.5?'<i class="i i-check"></i> 住宿費已全部付清':ld>0?`還有 $${fmt(ld)} 沒付（或還沒記錄）`:`付款比住宿總額多了 $${fmt(-ld)}`}</div>`; }
+    ps.innerHTML=`<div class="pchips">${PAYT.filter(t=>t!=='其他'||C.payBy[t]).map(t=>`<span class="pc"><span>${t}</span><b>${CS()}${fmt(C.payBy[t])}</b></span>`).join('')}<span class="pc tot"><span>合計已付</span><b>${CS()}${fmt(C.lodgePaid)}</b></span><span class="pc tot"><span>住宿總額</span><b>${CS()}${fmt(C.lodgeTotal)}</b></span></div>
+    <div class="pstat ${!C.lodgeTotal?'':Math.abs(ld)<0.5?'ok':ld>0?'due':'over'}">${!C.lodgeTotal?'填入房價後會自動比對':Math.abs(ld)<0.5?'<i class="i i-check"></i> 住宿費已全部付清':ld>0?`還有 ${CS()}${fmt(ld)} 沒付（或還沒記錄）`:`付款比住宿總額多了 ${CS()}${fmt(-ld)}`}</div>`; }
   const total=C.foodPool+C.lodgeTotal;
   $('#kpis').innerHTML=`
-    <div class="kpi k-lodge"><span>住宿總額</span><b>$${fmt(C.lodgeTotal)}</b></div>
-    <div class="kpi k-food"><span>餐費・採購總額</span><b>$${fmt(C.foodPool)}</b></div>
-    <div class="kpi k-per"><span>全員分攤・每 1 計費人</span><b>$${C.totFW?fmt(C.allPool/C.totFW):0}</b><small>共 ${r2(C.totFW)} 計費人</small></div>
-    <div class="kpi k-all"><span>全部合計</span><b>$${fmt(total)}</b></div>`;
+    <div class="kpi k-lodge"><span>住宿總額</span><b>${CS()}${fmt(C.lodgeTotal)}</b></div>
+    <div class="kpi k-food"><span>餐費・採購總額</span><b>${CS()}${fmt(C.foodPool)}</b></div>
+    <div class="kpi k-per"><span>全員分攤・每 1 計費人</span><b>${CS()}${C.totFW?fmt(C.allPool/C.totFW):0}</b><small>共 ${r2(C.totFW)} 計費人</small></div>
+    <div class="kpi k-all"><span>全部合計</span><b>${CS()}${fmt(total)}</b>${NT(total)?`<small>${NT(total)}</small>`:''}</div>`;
+  renderCcy();
   $('#sumBody').innerHTML=C.rows.map(r=>{const b=Math.round(r.bal); return `<tr data-sid="${r.m.id}"><td class="w6 sname" data-l=""><b>${esc(r.m.n)||'<span class="lbl">(未命名)</span>'}</b></td>
     <td class="r c-lodge w3" data-l="住宿應攤">${fmt(r.lodge)}${r.rooms.length?`<div class="sm">${r.rooms.map(x=>esc(x.n)+' '+fmt(x.amt)).join('<br>')}</div>`:''}</td>
     <td class="r c-food w3" data-l="餐費應攤">${fmt(r.food)}${r.foodDet.length?`<div class="sm">${r.foodDet.map(x=>esc(x.n)+' '+fmt(x.amt)).join('<br>')}</div>`:''}</td>
     <td class="r" data-l="應分攤合計"><b>${fmt(r.lodge+r.food)}</b></td>
     <td class="r" data-l="已代墊">${fmt(r.pd)}${r.pdL&&r.pdF?`<div class="sm">住宿 ${fmt(r.pdL)}・採購 ${fmt(r.pdF)}</div>`:r.pdL?`<div class="sm">住宿付款</div>`:r.pdF?`<div class="sm">餐費採購</div>`:''}</td>
-    <td class="r bal ${b>0?'pay':b<0?'get':''}" data-l="結餘">${b>0?'應付 ':b<0?'應收 ':''}${fmt(Math.abs(r.bal))}</td></tr>`}).join('')
+    <td class="r bal ${b>0?'pay':b<0?'get':''}" data-l="結餘">${b>0?'應付 ':b<0?'應收 ':''}${fmt(Math.abs(r.bal))}${b&&NT(Math.abs(r.bal))?`<div class="sm">${NT(Math.abs(r.bal))}</div>`:''}</td></tr>`}).join('')
     + `<tr class="total"><td class="w6 sname" data-l="">總計</td><td class="r w3" data-l="住宿">${fmt(C.rows.reduce((a,r)=>a+r.lodge,0))}</td><td class="r w3" data-l="餐費">${fmt(C.rows.reduce((a,r)=>a+r.food,0))}</td><td class="r" data-l="合計">${fmt(C.rows.reduce((a,r)=>a+r.lodge+r.food,0))}</td><td class="r" data-l="已代墊">${fmt(C.rows.reduce((a,r)=>a+r.pd,0))}</td><td class="r" data-l="結餘">${fmt(C.rows.reduce((a,r)=>a+r.bal,0))}</td></tr>`;
   const X=transfers(C.rows);
   const D=S.done||{}; const nDone=X.filter(x=>D[x.from+'>'+x.to]===x.v).length;
-  $('#xfer').innerHTML=X.length?X.map(x=>{const k=x.from+'>'+x.to; const ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" title="${ok?'點一下取消':'轉完帳後點一下標記'}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${esc(x.from)} → ${esc(x.to)}　<b>$${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')
+  $('#xfer').innerHTML=X.length?X.map(x=>{const k=x.from+'>'+x.to; const ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" title="${ok?'點一下取消':'轉完帳後點一下標記'}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${esc(x.from)} → ${esc(x.to)}　<b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')
     +`<div class="xf-note">${nDone===X.length?'<span class="ok"><i class="i i-check"></i> 全部都轉完了！</span>':`已完成 ${nDone}／${X.length} 筆，轉完帳點一下打勾（金額變動後勾選會自動取消）`}</div>`:'<span class="lbl">目前沒有需要轉帳的款項。</span>';
   const w=[];
   const ld=C.lodgeTotal-C.lodgePaid;
-  if(C.lodgeTotal&&Math.abs(ld)>=0.5) w.push(ld>0?`住宿總額 $${fmt(C.lodgeTotal)}，付款紀錄目前只記了 $${fmt(C.lodgePaid)}，還差 $${fmt(ld)}（還沒付或還沒記），所以大家的結餘加起來不會是 0。`:`住宿付款紀錄 $${fmt(C.lodgePaid)} 比住宿總額 $${fmt(C.lodgeTotal)} 多了 $${fmt(-ld)}，請確認房價或付款金額。`);
-  if(C.payNoPayer) w.push(`有 $${fmt(C.payNoPayer)} 的住宿付款還沒選「誰付的」（或付款人已被刪除），未計入。`);
-  if(Math.abs(C.unassigned)>=0.5) w.push(`有 $${fmt(C.unassigned)} 的房費沒有分攤出去（房間還沒選住的人，或自訂金額跟房費對不起來），所以結餘加起來不會是 0。`);
+  if(C.lodgeTotal&&Math.abs(ld)>=0.5) w.push(ld>0?`住宿總額 ${CS()}${fmt(C.lodgeTotal)}，付款紀錄目前只記了 ${CS()}${fmt(C.lodgePaid)}，還差 ${CS()}${fmt(ld)}（還沒付或還沒記），所以大家的結餘加起來不會是 0。`:`住宿付款紀錄 ${CS()}${fmt(C.lodgePaid)} 比住宿總額 ${CS()}${fmt(C.lodgeTotal)} 多了 ${CS()}${fmt(-ld)}，請確認房價或付款金額。`);
+  if(C.payNoPayer) w.push(`有 ${CS()}${fmt(C.payNoPayer)} 的住宿付款還沒選「誰付的」（或付款人已被刪除），未計入。`);
+  if(Math.abs(C.unassigned)>=0.5) w.push(`有 ${CS()}${fmt(C.unassigned)} 的房費沒有分攤出去（房間還沒選住的人，或自訂金額跟房費對不起來），所以結餘加起來不會是 0。`);
   if(C.notInRoom.length) w.push(`這些成員沒有被安排到任何房間：${C.notInRoom.map(esc).join('、')}（不住宿的話，可把住宿計費人數改成 0）。`);
-  if(Math.abs(C.foodUn)>=0.5) w.push(`有 $${fmt(C.foodUn)} 的餐費沒有分攤出去（${C.ownUnN?C.ownUnN+' 個「各付各的」品項還沒選誰的、':''}選人分攤還沒勾人，或自己填的金額對不起來），所以結餘加起來不會是 0。`);
+  if(Math.abs(C.foodUn)>=0.5) w.push(`有 ${CS()}${fmt(C.foodUn)} 的餐費沒有分攤出去（${C.ownUnN?C.ownUnN+' 個「各付各的」品項還沒選誰的、':''}選人分攤還沒勾人，或自己填的金額對不起來），所以結餘加起來不會是 0。`);
   if(C.bad) w.push(`有 ${C.bad} 筆金額算式看不懂，未計入（紅字標示）。`);
   if(C.orphan) w.push(`有 ${C.orphan} 筆品項的代墊人已被刪除，未計入。`);
   if(C.dupes.length) w.push(`成員名稱重複：${C.dupes.map(esc).join('、')}，選單會分不清楚。`);
-  if(C.excluded>0) w.push(`另有 $${fmt(C.excluded)} 屬於「贊助／不計」品項，沒有列入分攤。`);
+  if(C.excluded>0) w.push(`另有 ${CS()}${fmt(C.excluded)} 屬於「贊助／不計」品項，沒有列入分攤。`);
   $('#warns').innerHTML=w.map(t=>`<div class="warn">${t}</div>`).join('');
   renderNav(C,w.length); renderMe(C,X); renderOverview(C,X,w.length);
   if(OVL&&!renderSummary._inOvl){ renderSummary._inOvl=true; try{ const sc=$('#ovlBody').scrollTop; $('#ovlBody').innerHTML=ovlHtml(C); $('#ovlBody').scrollTop=sc }catch(e){} renderSummary._inOvl=false }
@@ -2351,15 +2427,15 @@ function renderMe(C,X){
   const mine=X.filter(x=>x.from===nm||x.to===nm); const D=S.done||{};
   const cls=b>0?'pay':b<0?'get':'zero';
   box.innerHTML=`<div class="me-top"><span class="me-hi">嗨，${esc(nm)}</span><span class="sp"></span><span class="lbl">我是</span><select id="meSel">${opts}</select></div>
-  <div class="me-main"><div class="me-big ${cls}"><span class="lbl">${b>0?'你還要付':b<0?'你可以收回':'目前'}</span><span class="v">${b===0?'已結清 <i class="i i-check"></i>':'$'+fmt(Math.abs(b))}</span>
+  <div class="me-main"><div class="me-big ${cls}"><span class="lbl">${b>0?'你還要付':b<0?'你可以收回':'目前'}</span><span class="v">${b===0?'已結清 <i class="i i-check"></i>':CS()+fmt(Math.abs(b))}</span>
     <div class="me-eq">住宿 <b>${fmt(r.lodge)}</b> ＋ 餐費 <b>${fmt(r.food)}</b> － 你已先付 <b>${fmt(r.pd)}</b>${r.rooms.length?`<br>住：${r.rooms.map(x=>esc(x.n)).join('、')}`:''}</div></div>
-    <div class="me-x">${mine.length?`<span class="t">${b>0?'請轉帳給':'會收到'}</span>`+mine.map(x=>{const k=x.from+'>'+x.to; const ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給你'}　<b>$${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')+'<span class="lbl">轉完點一下打勾，大家都看得到</span>':'<span class="lbl">目前沒有需要轉帳的款項。</span>'}</div></div>`;
+    <div class="me-x">${mine.length?`<span class="t">${b>0?'請轉帳給':'會收到'}</span>`+mine.map(x=>{const k=x.from+'>'+x.to; const ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給你'}　<b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')+'<span class="lbl">轉完點一下打勾，大家都看得到</span>':'<span class="lbl">目前沒有需要轉帳的款項。</span>'}</div></div>`;
 }
 const pplText=m=>{const a=num(m.a),k=num(m.k),b=num(m.b); return [a?a+' 大':'',k?k+' 小':'',b?b+' 幼':''].filter(Boolean).join(' ')||'0 人'};
 function renderOverview(C,X,todo){
   const g=$('#ovGrid'); if(!g) return;
   const me=getMe(), D=S.done||{};
-  $('#ovStat').textContent=S.members.length?`${S.members.length} 組・共 $${fmt(C.lodgeTotal+C.foodPool)}`:'';
+  $('#ovStat').textContent=S.members.length?`${S.members.length} 組・共 ${CS()}${fmt(C.lodgeTotal+C.foodPool)}`:'';
   renderOvTodo(C,todo);
   g.style.display='block';
   if(!C.rows.length){ g.innerHTML='<div class="empty">還沒有成員。到「成員」新增大家吧！</div>'; return }
@@ -2378,18 +2454,18 @@ function openMember(id){
   const xs=X.filter(x=>x.from===nm||x.to===nm);
   $('#mdTitle').textContent=nm+'　'+pplText(m);
   $('#mdBody').innerHTML=`
-   <div class="md-tot"><span>${b>0?'還要付':b<0?'可以收回':'目前'}</span><span class="${b>0?'pay':b<0?'get':''}">${b===0?'已結清 <i class="i i-check"></i>':'$'+fmt(Math.abs(b))}</span></div>
-   <div class="md-sec"><h5>住宿 $${fmt(r.lodge)}</h5>${r.rooms.length?r.rooms.map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>$${fmt(x.amt)}</b></div>`).join(''):'<div class="lbl">沒有排到房間</div>'}<div class="lbl">住宿算 ${r2(r.lw)} 人</div></div>
-   <div class="md-sec"><h5>餐費・採購 $${fmt(r.food)}</h5>${r.foodDet.length?r.foodDet.map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>$${fmt(x.amt)}</b></div>`).join(''):'<div class="lbl">沒有分攤到餐費</div>'}<div class="lbl">吃飯算 ${r2(r.fw)} 人</div></div>
-   <div class="md-sec"><h5>已先付 $${fmt(r.pd)}</h5>${[...ps,...its].length?[...ps,...its].map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>$${fmt(x.v)}</b></div>`).join(''):'<div class="lbl">還沒有代墊任何費用</div>'}</div>
-   <div class="md-sec"><h5>轉帳</h5>${xs.length?xs.map(x=>{const k=x.from+'>'+x.to, ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" style="margin:3px 0"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給 '+esc(nm)}　<b>$${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join(''):'<div class="lbl">不需要轉帳</div>'}</div>
+   <div class="md-tot"><span>${b>0?'還要付':b<0?'可以收回':'目前'}</span><span class="${b>0?'pay':b<0?'get':''}">${b===0?'已結清 <i class="i i-check"></i>':CS()+fmt(Math.abs(b))}</span></div>
+   <div class="md-sec"><h5>住宿 ${CS()}${fmt(r.lodge)}</h5>${r.rooms.length?r.rooms.map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>${CS()}${fmt(x.amt)}</b></div>`).join(''):'<div class="lbl">沒有排到房間</div>'}<div class="lbl">住宿算 ${r2(r.lw)} 人</div></div>
+   <div class="md-sec"><h5>餐費・採購 ${CS()}${fmt(r.food)}</h5>${r.foodDet.length?r.foodDet.map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>${CS()}${fmt(x.amt)}</b></div>`).join(''):'<div class="lbl">沒有分攤到餐費</div>'}<div class="lbl">吃飯算 ${r2(r.fw)} 人</div></div>
+   <div class="md-sec"><h5>已先付 ${CS()}${fmt(r.pd)}</h5>${[...ps,...its].length?[...ps,...its].map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>${CS()}${fmt(x.v)}</b></div>`).join(''):'<div class="lbl">還沒有代墊任何費用</div>'}</div>
+   <div class="md-sec"><h5>轉帳</h5>${xs.length?xs.map(x=>{const k=x.from+'>'+x.to, ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" style="margin:3px 0"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給 '+esc(nm)}　<b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join(''):'<div class="lbl">不需要轉帳</div>'}</div>
    ${id!==getMe()?`<button type="button" id="mdIsMe">這是我（設為「你是哪一位」）</button>`:''}`;
   $('#mdModal').dataset.mid=id; $('#mdModal').classList.add('on');
 }
 function renderNav(C,todo){
   if(!$('#nvMem')) return;
   if($('#nvPlan')) $('#nvPlan').textContent=(S.plans||[]).length||'';
-  $('#nvMem').textContent=S.members.length; $('#nvLodge').textContent='$'+fmt(C.lodgeTotal); $('#nvFood').textContent='$'+fmt(C.foodPool);
+  $('#nvMem').textContent=S.members.length; $('#nvLodge').textContent=CS()+fmt(C.lodgeTotal); $('#nvFood').textContent=CS()+fmt(C.foodPool);
   const t=$('#nvTodo'); t.style.display=todo?'':'none'; t.querySelector('b').textContent=todo; const tb=$('#tbTodo'); if(tb) tb.textContent=todo||'';
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
@@ -2542,10 +2618,10 @@ $('#bClear').onclick=()=>openModal('clear');
 $('#bSample').onclick=()=>openModal('sample');
 function summaryText(){
   const {C,X}=renderSummary();
-  let t=`【${S.title}】結算\n住宿 $${fmt(C.lodgeTotal)}＋餐費・採購 $${fmt(C.foodPool)}＝$${fmt(C.lodgeTotal+C.foodPool)}\n\n`;
+  let t=`【${S.title}】結算\n${S.ccy?`金額單位：${ccyName(S.ccy)}${S.rate?`（1 ${S.ccy} ≈ ${S.rate} 台幣）`:''}\n`:''}住宿 ${CS()}${fmt(C.lodgeTotal)}＋餐費・採購 ${CS()}${fmt(C.foodPool)}＝${CS()}${fmt(C.lodgeTotal+C.foodPool)}\n\n`;
   C.rows.forEach(r=>{const b=Math.round(r.bal); t+=`${r.m.n||'(未命名)'}：住宿 ${fmt(r.lodge)}＋餐費 ${fmt(r.food)}，已付 ${fmt(r.pd)} → ${b>0?'應付 $'+fmt(b):b<0?'應收 $'+fmt(-b):'已結清'}\n`});
-  if(C.lodgePaid) t+=`\n住宿付款：${S.pays.filter(x=>x.p).map(x=>`${mName(x.p)} ${x.t} $${fmt(evalFee(x.f).v)}`).join('、')}\n`;
-  if(X.length){t+='\n轉帳：\n'; X.forEach(x=>t+=`${(S.done||{})[x.from+'>'+x.to]===x.v?'✅':'⬜'} ${x.from} → ${x.to} $${fmt(x.v)}${payOf(x.to)?'（'+x.to+'收款：'+payOf(x.to)+'）':''}\n`)}
+  if(C.lodgePaid) t+=`\n住宿付款：${S.pays.filter(x=>x.p).map(x=>`${mName(x.p)} ${x.t} ${CS()}${fmt(evalFee(x.f).v)}`).join('、')}\n`;
+  if(X.length){t+='\n轉帳：\n'; X.forEach(x=>t+=`${(S.done||{})[x.from+'>'+x.to]===x.v?'✅':'⬜'} ${x.from} → ${x.to} ${CS()}${fmt(x.v)}${NT(x.v)?'（'+NT(x.v)+'）':''}${payOf(x.to)?'（'+x.to+'收款：'+payOf(x.to)+'）':''}\n`)}
   return t.trim();
 }
 $('#xfer').addEventListener('click',e=>{const b=e.target.closest('[data-xk]'); if(!b) return; const k=b.dataset.xk, v=+b.dataset.xv; const D={...(S.done||{})}; if(D[k]===v) delete D[k]; else D[k]=v; S.done=D; put('meta/main',{done:D}); renderSummary(); });
