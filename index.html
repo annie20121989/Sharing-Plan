@@ -1111,6 +1111,20 @@ details.tip > div{margin-top:8px}
   .ovc-bal{flex-direction:column;align-items:flex-start;gap:4px}
 }
 @media print{.noprint,.topbar,.tabbar{display:none!important}}
+
+/* v13.1 對齊修正 */
+.xt tr.grp td{white-space:normal}.xt .grp-in .pdm{white-space:normal;max-width:100%;text-align:left}
+input.fs-in,select.fs-in{height:48px!important;min-height:48px!important}
+.ms-c input.fs-in{height:44px!important;min-height:44px!important}
+@media (max-width:680px){
+ .sec-sum h2{flex-wrap:wrap}.sec-sum .h2acts{flex-basis:100%;display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+ .sec-sum .h2acts button{justify-content:center;min-height:42px}.sec-sum .h2acts #bCopy{grid-column:1/-1}
+ .sumtbl tr{grid-template-columns:1fr 1fr!important;row-gap:12px;padding:14px!important}
+ .sumtbl td{grid-column:auto!important;text-align:left!important;font-weight:800;font-size:16px}
+ .sumtbl td.w6{grid-column:1/-1!important}
+ .sumtbl td.bal{grid-column:1/-1!important;background:var(--soft)!important;border-radius:10px;padding:8px 10px!important}
+ .sumtbl td .sm{font-weight:600;font-size:12px;color:var(--mute);line-height:1.45;margin-top:3px}
+}
 </style>
 </head>
 <body>
@@ -1198,7 +1212,7 @@ details.tip > div{margin-top:8px}
   <details class="hint tip"><summary><i class="i i-info"></i>說明</summary><div>按「新增行程」選日期、時間，寫下要做什麼、去哪裡。地點打地址或店名都可以，存好後那一列右邊會出現「看地圖」按鈕。住宿每一晚、餐費分組只要設定日期，也會自動出現在那一天。按「存成圖片」可以把整份行程傳到群組。下面的「路線插畫地圖」會照每天的順序把行程畫成手繪風路線圖，圈圈裡的數字是當天第幾站；按「存成圖片」時，行程表和地圖會拼成同一張圖。</div></details>
 </section>
 <section class="card summary sec-sum" id="sec-sum" data-tab="sum">
-  <h2><span class="n">4</span>結算<span class="sp"></span><button class="noprint" data-allimg><i class="i i-image"></i>一張圖總整理</button><button class="noprint" id="bCopyImg"><i class="i i-image"></i>存成圖片</button><button class="pri noprint" id="bCopy">複製結算文字</button></h2>
+  <h2><span class="n">4</span>結算<span class="sp"></span><span class="h2acts"><button class="noprint" data-allimg><i class="i i-image"></i>一張圖總整理</button><button class="noprint" id="bCopyImg"><i class="i i-image"></i>存成圖片</button><button class="pri noprint" id="bCopy">複製結算文字</button></span></h2>
   <div id="sumTodo"></div>
   <div class="kpis" id="kpis"></div>
   <div class="tbl mcw"><table class="mc sumtbl">
