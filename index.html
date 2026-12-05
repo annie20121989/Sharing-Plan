@@ -1178,6 +1178,14 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
 @media (max-width:680px){ [data-cid]>.fc-h{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px;row-gap:0}
  [data-cid]>.fc-h .tg,[data-cid]>.fc-h .tot,[data-cid]>.fc-h .fc-set{grid-row:1/3}[data-cid]>.fc-h .fc-t{grid-column:2;grid-row:1;min-width:0;text-align:left}
  [data-cid]>.fc-h .fc-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-cid]>.fc-h .cprog{grid-column:2;grid-row:2;font-size:12.5px} }
+
+/* v15 */
+.sum-dt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}
+#sumDet{display:inline-flex;align-items:center;gap:5px;min-height:38px;font-size:13.5px}#sumDet .i{width:15px;height:15px;transition:transform .15s}#sumDet.on .i{transform:rotate(180deg)}
+.sumtbl:not(.det) td .sm:not(.nt){display:none}
+.todo-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}.todo-acts button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
+#mOk.danger{background:var(--danger);border-color:var(--danger)}
+@media (min-width:681px){ #xfer{display:grid;grid-template-columns:1fr 1fr;gap:8px}#xfer .xf-note,#xfer .xacc,#xfer>.lbl{grid-column:1/-1} }
 </style>
 </head>
 <body>
@@ -1269,6 +1277,7 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
   <div id="sumTodo"></div>
   <div id="ccyBar"></div>
   <div class="kpis" id="kpis"></div>
+  <div class="sum-dt noprint"><span class="lbl">每人應攤明細</span><button type="button" id="sumDet"><i class="i i-chev-d"></i><span>顯示細項</span></button></div>
   <div class="tbl mcw"><table class="mc sumtbl">
     <thead><tr><th class="sum-name" style="width:14%">成員</th><th class="r c-lodge" style="width:30%">住宿應攤</th><th class="r c-food">餐費應攤</th><th class="r">應分攤合計</th><th class="r">已代墊</th><th class="r">結餘</th></tr></thead>
     <tbody id="sumBody"></tbody>
@@ -2058,6 +2067,11 @@ function ovlImageSpec(C,K){
   const title=S.title||'分帳';
   if(K==='food'){ const st=isBought, want=FOV; const showP=want!=='todo', showB=want!=='done';
     const cols=[{w:3.2,a:'l',f:1,max:260},{w:1.1,a:'c'},{w:1.4,a:'r'}]; const head=['品名','數量','金額']; if(showP){cols.push({w:1.6,a:'c'}); head.push('誰付的')} if(showB){cols.push({w:1.6,a:'c'}); head.push('預計誰買')}
+    if(want==='todo'){ const its=[]; cats().forEach(c=>itemsOf(c.id).filter(i=>!st(i)).forEach(i=>its.push({i,c}))); const grp={}; its.forEach(o=>{ const k=o.i.pb&&mName(o.i.pb)?mName(o.i.pb):''; (grp[k]=grp[k]||[]).push(o) });
+      const keys=Object.keys(grp).sort((a,b)=>a===''?1:b===''?-1:grp[b].length-grp[a].length); const est=its.reduce((a,o)=>a+evalFee(o.i.f).v,0); const rows=[];
+      keys.forEach(k=>{ const g=grp[k], ge=g.reduce((a,o)=>a+evalFee(o.i.f).v,0); rows.push({cls:'grp',cells:[k?`${k} 負責（${g.length} 項）`:`還沒決定誰買（${g.length} 項）`,ge?'約 '+CS()+fmt(ge):'']});
+        g.forEach(({i,c})=>{ const v=evalFee(i.f).v; rows.push({mark:'todo',cells:[i.n||'(未命名)',[i.q,i.u].filter(Boolean).join(' ')||'—',{t:c.name||'',c:'#8A7D83',b:false},v?{t:'約 '+fmt(v),c:'#9A7430',b:false}:{t:'—',c:'#B3A6AC',b:false}]}) }) });
+      return {title:`${title}｜待買分工`,sub:`共 ${its.length} 項還沒買${est?'・預估 '+CS()+fmt(est):''}・買好後在 App 點「還沒買」選誰付的錢`,w:560,blocks:[{type:'kpi',cols:2,items:[{l:'還沒買',v:its.length+' 項',sub:est?'預估 '+CS()+fmt(est):'',bg:'#FBF5EC',bd:'#EADBC2',lc:'#7A5A25'},{l:'負責的人',v:keys.filter(Boolean).length+' 位',sub:grp['']?grp[''].length+' 項還沒決定誰買':'都有人負責了',bg:'#F4F0F6',bd:'#DDD3E2',lc:'#7E6A86'}]},{type:'gap',h:8},{type:'table',cols:[{w:3,a:'l',f:1,max:240},{w:1.2,a:'c'},{w:1.6,a:'l',f:1,max:140},{w:1.4,a:'r'}],head:['品名','數量','分組','金額'],rows}]} }
     const rows=[]; const by={}; let n=0;
     cats().forEach(c=>{ const its=itemsOf(c.id).filter(i=>want==='all'||(want==='done'?st(i):!st(i))); if(!its.length) return; rows.push({cls:'grp',cells:[`${c.d?fmtD(c.d)+'　':''}${c.name||'未命名'}（${FMODE_TXT(c)}）`,want==='todo'?'':CS()+fmt(C.catTot[c.id]||0)]});
       its.forEach(i=>{ n++; const ok=st(i), v=evalFee(i.f).v; const cells=[i.n||'(未命名)',[i.q,i.u].filter(Boolean).join(' '),ok?(v?fmt(v):{t:'—',c:'#B3A6AC'}):(v?{t:'約 '+fmt(v),c:'#9A7430',b:false}:'—')];
@@ -2198,6 +2212,14 @@ document.addEventListener('change',e=>{ if(e.target.id==='ccySel'){ S.ccy=e.targ
   if(e.target.id==='ccyRate'){ S.rate=num(e.target.value); put('meta/main',{rate:S.rate}); e.target.blur(); renderAll() } });
 document.addEventListener('click',e=>{ if(e.target.closest('#ccyFetch')) fetchRate() });
 
+
+// v15: 結算細項收合、待買分工圖
+let SUMDET=false; try{SUMDET=localStorage.getItem('split-sumdet')==='1'}catch(e){}
+function applySumDet(){ const t=document.querySelector('.sumtbl'); if(t) t.classList.toggle('det',SUMDET); const b=$('#sumDet'); if(b){ b.classList.toggle('on',SUMDET); b.querySelector('span').textContent=SUMDET?'收起細項':'顯示細項' } }
+document.addEventListener('click',e=>{ if(e.target.closest('#sumDet')){ SUMDET=!SUMDET; try{localStorage.setItem('split-sumdet',SUMDET?'1':'')}catch(_){} applySumDet() }
+  if(e.target.closest('[data-todoimg]')){ FOV='todo'; openImg('food',null,(S.title||'分帳')+'_待買分工') }
+  if(e.target.closest('[data-todotxt]')){ const f=FOV; FOV='todo'; const t=ovlCopyText(); FOV=f; copyText(t,'已複製待買清單，可以貼到群組') } });
+setTimeout(applySumDet,0);
 // ===== v13: 路線插畫地圖 =====
 const MHX={rose:['#B0868E','#8C6870','#F6ECEE'],apricot:['#D09A80','#9A6450','#FBF0EA'],ochre:['#C9A063','#7A5A25','#FBF5EA'],moss:['#9AA77E','#5E6B45','#F2F5EB'],sage:['#86A08C','#4F6A57','#EEF4F0'],celadon:['#7FA5A3','#456E6B','#ECF4F3'],haze:['#8C9DB4','#4D5D72','#EEF2F7'],lilac:['#A497BC','#6A5A86','#F4F1F8'],plum:['#8E7392','#654F6A','#F5F0F5']};
 const MAP_HUES=['rose','apricot','lilac','celadon','moss','haze','ochre','sage'];
@@ -2402,7 +2424,7 @@ function renderSummary(){
   const C=compute();
   document.querySelectorAll('[data-cid]').forEach(el=>{const its=itemsOf(el.dataset.cid), t=its.filter(i=>!i.p).length, p=el.querySelector('[data-cprog]'); if(p) p.innerHTML=`${its.length} 項${t?`<b class="cp-todo">${t} 待買</b>`:its.length?'<b class="cp-ok">全買齊</b>':''}`});
   { const todo=S.items.filter(i=>!i.p), est=todo.reduce((a,i)=>a+(num(i.f)||0),0), done=S.items.filter(i=>i.p&&i.p!=='__free');
-    const tip=todo.length?`<button type="button" class="todobar" data-ovtodo><span class="tb-ic"><i class="i i-cart"></i></span><span class="tb-tx"><span><b>待買 ${todo.length} 項</b>${est?`・預估 ${CS()}${fmt(est)}`:''}</span><small>買好了：點品項的「還沒買」→ 選誰付的錢（還沒買的不算進分攤）</small></span><span class="tb-go">待買清單<i class="i i-chev-r"></i></span></button>`:'';
+    const tip=todo.length?`<button type="button" class="todobar" data-ovtodo><span class="tb-ic"><i class="i i-cart"></i></span><span class="tb-tx"><span><b>待買 ${todo.length} 項</b>${est?`・預估 ${CS()}${fmt(est)}`:''}</span><small>買好了：點品項的「還沒買」→ 選誰付的錢（還沒買的不算進分攤）</small></span><span class="tb-go">待買清單<i class="i i-chev-r"></i></span></button><div class="todo-acts noprint"><button type="button" data-todoimg><i class="i i-image"></i>待買分工圖</button><button type="button" data-todotxt><i class="i i-copy"></i>複製待買文字</button></div>`:'';
     const fb=$('#foodTodo'); if(fb) fb.innerHTML=S.items.length?`<div class="fstat">${done.length?`<span class="st-done"><i class="i i-check"></i>已買 ${done.length} 項・${CS()}${fmt(C.foodPool)}</span>`:''}${todo.length?'':'<span class="st-ok"><i class="i i-sparkle"></i>全部買齊了</span>'}</div>${tip}`:'';
     const sb=$('#sumTodo'); if(sb) sb.innerHTML=tip; }
   document.querySelectorAll('[data-cid]').forEach(el=>{const ct=el.querySelector('[data-ctot]'); if(ct) ct.textContent=CS()+fmt(C.catTot[el.dataset.cid]||0);
@@ -2437,7 +2459,7 @@ function renderSummary(){
     <td class="r c-food w3" data-l="餐費應攤">${fmt(r.food)}${r.foodDet.length?`<div class="sm">${r.foodDet.map(x=>esc(x.n)+' '+fmt(x.amt)).join('<br>')}</div>`:''}</td>
     <td class="r" data-l="應分攤合計"><b>${fmt(r.lodge+r.food)}</b></td>
     <td class="r" data-l="已代墊">${fmt(r.pd)}${r.pdL&&r.pdF?`<div class="sm">住宿 ${fmt(r.pdL)}・採購 ${fmt(r.pdF)}</div>`:r.pdL?`<div class="sm">住宿付款</div>`:r.pdF?`<div class="sm">餐費採購</div>`:''}</td>
-    <td class="r bal ${b>0?'pay':b<0?'get':''}" data-l="結餘">${b>0?'應付 ':b<0?'應收 ':''}${fmt(Math.abs(r.bal))}${b&&NT(Math.abs(r.bal))?`<div class="sm">${NT(Math.abs(r.bal))}</div>`:''}</td></tr>`}).join('')
+    <td class="r bal ${b>0?'pay':b<0?'get':''}" data-l="結餘">${b>0?'應付 ':b<0?'應收 ':''}${fmt(Math.abs(r.bal))}${b&&NT(Math.abs(r.bal))?`<div class="sm nt">${NT(Math.abs(r.bal))}</div>`:''}</td></tr>`}).join('')
     + `<tr class="total"><td class="w6 sname" data-l="">總計</td><td class="r w3" data-l="住宿">${fmt(C.rows.reduce((a,r)=>a+r.lodge,0))}</td><td class="r w3" data-l="餐費">${fmt(C.rows.reduce((a,r)=>a+r.food,0))}</td><td class="r" data-l="合計">${fmt(C.rows.reduce((a,r)=>a+r.lodge+r.food,0))}</td><td class="r" data-l="已代墊">${fmt(C.rows.reduce((a,r)=>a+r.pd,0))}</td><td class="r" data-l="結餘">${fmt(C.rows.reduce((a,r)=>a+r.bal,0))}</td></tr>`;
   const X=transfers(C.rows);
   const D=S.done||{}; const nDone=X.filter(x=>D[x.from+'>'+x.to]===x.v).length;
@@ -2645,14 +2667,14 @@ let mMode='';
 function openModal(mode){
   mMode=mode; $('#modal').classList.add('on'); $('#mFile').style.display=mode==='import'?'':'none'; $('#mCopy').style.display=mode==='import'?'none':'';
   let top=false;try{top=window.top===window}catch(e){} $('#mDl').style.display=(mode==='export'&&top)?'':'none';
-  $('#mOk').style.display=(mode==='import'||mode==='clear'||mode==='sample')?'':'none';
+  $('#mOk').style.display=(mode==='import'||mode==='clear'||mode==='sample')?'':'none'; $('#mOk').dataset.armed=''; $('#mOk').textContent='確定'; $('#mOk').classList.toggle('danger',mode==='clear'||mode==='sample');
   $('#mText').style.display=(mode==='clear'||mode==='sample')?'none':'';
   const shared=MODE==='shared'?'（會同時改到所有人看到的資料）':'';
   if(mode==='export'){ $('#mTitle').textContent='匯出／備份'; $('#mHint').textContent=(top?'按「下載檔案」存成 .json，或':'')+'複製下面內容保存；之後用「匯入」即可還原。'; const o={title:S.title,kidF:S.kidF,babyF:S.babyF,kidL:S.kidL,babyL:S.babyL}; COLS.forEach(c=>o[c]=S[c].slice().sort(byO)); $('#mText').value=JSON.stringify(o,null,1); }
   if(mode==='import'){ $('#mTitle').textContent='匯入'; $('#mHint').textContent='貼上之前匯出的內容，或選擇 .json 檔，按確定會取代目前資料。'+shared; $('#mText').value=''; }
   if(mode==='copy'){ $('#mTitle').textContent='結算文字'; $('#mHint').textContent='可直接貼到 LINE 群組。'; $('#mText').value=summaryText(); }
   if(mode==='clear'){ $('#mTitle').textContent='全部清空？'; $('#mHint').textContent='會刪除所有成員、住宿與品項（建議先匯出備份）。'+shared; }
-  if(mode==='sample'){ $('#mTitle').textContent='載入範本？'; $('#mHint').textContent='會用預設的成員、房間與品項（金額皆為 0）取代目前內容。'+shared; }
+  if(mode==='sample'){ $('#mTitle').textContent='載入範本？'; $('#mHint').textContent='會用預設的成員、房間與品項（金額皆為 0）取代目前內容，目前的資料會全部不見。'+shared; }
 }
 $('#mClose').onclick=()=>$('#modal').classList.remove('on');
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')});
@@ -2661,6 +2683,7 @@ $('#mDl').onclick=()=>{try{const b=new Blob([$('#mText').value],{type:'applicati
 $('#mFile').onchange=e=>{const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{$('#mText').value=r.result}; r.readAsText(f)};
 $('#mOk').onclick=()=>{
   let next;
+  if((mMode==='clear'||mMode==='sample')&&!$('#mOk').dataset.armed){ $('#mOk').dataset.armed='1'; $('#mOk').textContent='再按一次，確定取代'; toast('這個動作會取代全部資料，確定的話請再按一次'); return }
   if(mMode==='import'){ try{ next=convert(JSON.parse($('#mText').value)); }catch(e){ toast('內容格式不對'); return } toast('已匯入'); }
   if(mMode==='clear'){ next=blank(); next.title='新的分帳'; next.cats=[{id:nid(),name:'餐費',o:0}]; next.nights=[{id:nid(),name:'第 1 晚',o:0}]; toast('已清空'); }
   if(mMode==='sample'){ next=convert(TEMPLATE); toast('已載入範本'); }
@@ -2889,7 +2912,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v14・2026.12.06';
+const APP_VER='v15・2026.12.06';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#insGo').style.display='' });
