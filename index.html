@@ -881,6 +881,14 @@ table.xt{min-width:0}
 .loc-prev span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.loc-prev .i{width:17px;height:17px;flex:none}
 .loc-prev.off{background:#F6F3F5;color:var(--mute);font-weight:600;pointer-events:none}.loc-prev.off .i-chev-r{display:none}
 @media (max-width:680px){ .pl-map span{display:inline!important} .pl-map{padding:6px 9px!important} }
+/* ===== v12.2 行程總表 ===== */
+.oq-plan svg{background:#8C6A7E}.oq-plan:hover{border-color:#8C6A7E;background:#F6EEF3}
+.ovl[data-kind="plan"] .ovl-ic{background:#8C6A7E}
+.ovquick{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.xt-plan td.l b{display:block}.xt-plan td.l small{display:block}
+.xt-plan .pl-tc{color:var(--plum);font-weight:800;font-variant-numeric:tabular-nums}
+.xt-plan .grp-in .pdm{cursor:default}
+@media (max-width:680px){ .ovquick{grid-template-columns:1fr!important} .xt-plan .pl-map span{display:none!important} .xt-plan .pl-map{padding:6px!important} .xt-plan .grp-in .lbl{display:none} .xt-plan td.wrap{min-width:0;white-space:normal} }
 /* ---- v10.8b ---- */
 .calc:empty{display:none}
 select.mv{width:40px!important;height:36px;color:transparent!important;background:var(--plum-tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A5C7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h15M15 4.5L19 8l-4 3.5M20 16H5M9 12.5L5 16l4 3.5'/%3E%3C/svg%3E") center/19px no-repeat!important;-webkit-appearance:none;appearance:none;padding:0!important}
@@ -1119,7 +1127,7 @@ details.tip > div{margin-top:8px}
 <div id="meCard" class="mecard" data-tab="ov" style="display:none"></div>
 <section class="card sec-ov" id="sec-ov" data-tab="ov">
   <h2><span class="n"><i class="i i-grid"></i></span>成員總覽<span class="sp"></span><span class="lbl" id="ovStat"></span></h2>
-  <div class="ovquick"><button type="button" class="oq oq-mem" data-ov="mem"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg><span><b>成員總表</b><small>人數總計、每人金額</small></span><em>›</em></button><button type="button" class="oq oq-food" data-ov="food"><svg viewBox="0 0 24 24"><path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10M17 21V3c-2 1-3 3.5-3 7h3"/></svg><span><b>餐費總表</b><small>採買清單、待買、代墊</small></span><em>›</em></button><button type="button" class="oq oq-lodge" data-ov="lodge"><svg viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></svg><span><b>住宿總表</b><small>房間、誰住哪、付款</small></span><em>›</em></button></div>
+  <div class="ovquick"><button type="button" class="oq oq-mem" data-ov="mem"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg><span><b>成員總表</b><small>人數總計、每人金額</small></span><em>›</em></button><button type="button" class="oq oq-food" data-ov="food"><svg viewBox="0 0 24 24"><path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10M17 21V3c-2 1-3 3.5-3 7h3"/></svg><span><b>餐費總表</b><small>採買清單、待買、代墊</small></span><em>›</em></button><button type="button" class="oq oq-lodge" data-ov="lodge"><svg viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></svg><span><b>住宿總表</b><small>房間、誰住哪、付款</small></span><em>›</em></button><button type="button" class="oq oq-plan" data-ov="plan"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><b>行程總表</b><small>每日行程、地點、地圖</small></span><em>›</em></button></div>
   <div class="ov-todo" id="ovTodo"></div>
   <div class="ovgrid" id="ovGrid"></div>
   <div class="lbl" style="margin-top:8px">點一列可以看這個人的完整明細：吃飯算幾人、住哪間、先付了哪些、要轉給誰。</div>
@@ -1464,16 +1472,16 @@ function closeOvl(){ const o=$('#ovl'); o.classList.remove('in'); document.body.
 const stat=(lbl,val,cls,sub)=>`<div class="ost ${cls||''}"><span>${lbl}</span><b>${val}</b>${sub?`<small>${sub}</small>`:''}</div>`;
 const ICON_LODGE='<svg viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></svg>';
 const ICON_MEM='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg>';
-const ovlHtml=C=>OVL==='lodge'?lodgeOvl(C):OVL==='mem'?memberOvl(C):foodOvl(C);
+const ovlHtml=C=>OVL==='plan'?planOvl():OVL==='lodge'?lodgeOvl(C):OVL==='mem'?memberOvl(C):foodOvl(C);
 const ICON_FOOD='<svg viewBox="0 0 24 24"><path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10M17 21V3c-2 1-3 3.5-3 7h3"/></svg>';
 function renderOvl(){
   if(!OVL) return; const {C}=renderSummary();
   $('#ovl').dataset.kind=OVL;
-  $('#ovlIc').innerHTML=OVL==='lodge'?ICON_LODGE:OVL==='mem'?ICON_MEM:ICON_FOOD;
-  $('#ovlTitle').textContent=OVL==='lodge'?'住宿總表':OVL==='mem'?'成員總表':'餐費總表';
+  $('#ovlIc').innerHTML=OVL==='plan'?ICON_PLAN:OVL==='lodge'?ICON_LODGE:OVL==='mem'?ICON_MEM:ICON_FOOD;
+  $('#ovlTitle').textContent=OVL==='plan'?'行程總表':OVL==='lodge'?'住宿總表':OVL==='mem'?'成員總表':'餐費總表';
   $('#ovlSub').textContent=S.title||'';
   $('#ovlBody').innerHTML=ovlHtml(C);
-  $('#ovlTools').innerHTML=OVL==='food'?`<div class="fseg">${[['all','全部'],['todo','待買'],['done','已買']].map(([k,t])=>`<button type="button" class="${FOV===k?'on':''}" data-fov="${k}">${t}</button>`).join('')}</div><button type="button" class="ovl-copy" data-ovcopy><i class="i i-copy"></i>複製${FOV==='done'?'已買':'待買'}文字</button><button type="button" class="ovl-copy" data-ovimg><i class="i i-image"></i>存成圖片</button>`:`<span class="sp"></span><button type="button" class="ovl-copy" data-ovimg><i class="i i-image"></i>存成圖片</button>`;
+  $('#ovlTools').innerHTML=OVL==='food'?`<div class="fseg">${[['all','全部'],['todo','待買'],['done','已買']].map(([k,t])=>`<button type="button" class="${FOV===k?'on':''}" data-fov="${k}">${t}</button>`).join('')}</div><button type="button" class="ovl-copy" data-ovcopy><i class="i i-copy"></i>複製${FOV==='done'?'已買':'待買'}文字</button><button type="button" class="ovl-copy" data-ovimg><i class="i i-image"></i>存成圖片</button>`:`<span class="sp"></span>${OVL==='plan'?'<button type="button" class="ovl-copy" id="planTxt2"><i class="i i-copy"></i>複製文字</button>':''}<button type="button" class="ovl-copy" data-ovimg><i class="i i-image"></i>存成圖片</button>`;
 }
 function ovlCopyText(){ const st=isBought; const want=FOV==='done'; let t=`【${S.title}】${want?'已買清單':'待買清單'}\n`; let n=0;
   cats().forEach(c=>{ const its=itemsOf(c.id).filter(i=>want?st(i):!st(i)); if(!its.length) return; t+=`\n▍${c.name||'未命名'}\n`; its.forEach(i=>{ n++; const qty=[i.q,i.u].filter(Boolean).join(''); t+=`${want?'✅':'⬜'} ${i.n||'(未命名)'}${qty?' ×'+qty:''}${i.s?'（'+i.s+'）':''}${want?(i.p&&i.p!=='__free'?' — '+mName(i.p)+' $'+fmt(evalFee(i.f).v):' — '+(i.sp&&mName(i.sp)?mName(i.sp):'')+'贊助'):(evalFee(i.f).v?' 預估 $'+fmt(evalFee(i.f).v):'')+(i.pb&&mName(i.pb)?' 👉 '+mName(i.pb)+'去買':'')}\n` }) });
@@ -2028,6 +2036,19 @@ function planText(){ const days=tripDays(), ps=plansAll(); let t=`【${S.title||
   days.forEach(add); add(''); return t.trim()+'\n' }
 document.addEventListener('click',e=>{ if(e.target.closest('#planTxt')){ copyText(planText(),'已複製行程，地圖連結在 LINE 裡可以直接點開') } });
 
+// ===== v12.2: 行程總表 =====
+const ICON_PLAN='<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+function planOvl(){ const days=tripDays(), ps=plansAll(), locN=new Set(ps.filter(p=>p.loc).map(p=>p.loc)).size;
+  let h=`<div class="ostats">${stat('天數',days.length?days.length+' 天':'—','s-plum',days.length?`${fmtD(days[0])} ～ ${fmtD(days[days.length-1])}`:'還沒排日期')}${stat('行程',ps.length+' 個','s-rose',ps.filter(p=>!p.d).length?ps.filter(p=>!p.d).length+' 個還沒排日期':'')}${stat('地點',locN+' 個','s-haze',locN?'點「看地圖」開 Google 地圖':'')}${stat('住宿',S.nights.length+' 晚','s-sage',S.nights.filter(g=>!g.d).length?S.nights.filter(g=>!g.d).length+' 晚沒設日期':'')}</div>`;
+  if(!ps.length&&!days.length) return h+`<div class="oempty">還沒有行程。到「行程」按「＋ 新增行程」開始。</div>`;
+  let body='';
+  const add=d=>{ const its=ps.filter(p=>(p.d||'')===d); const ng=nights().filter(g=>g.d===d), cs=cats().filter(c=>c.d===d); if(!its.length&&!ng.length&&!cs.length) return;
+    body+=`<tr class="grp"><td colspan="4"><div class="grp-in"><span class="pd-no">${d?'Day '+dayNo(d):'?'}</span><b>${d?fmtD(d):'還沒排日期'}</b>${ng.map(g=>`<span class="pdm pdm-l"><i class="i i-bed"></i>住：${esc(lodgeLbl(g))}</span>`).join('')}${cs.map(c=>`<span class="pdm pdm-f"><i class="i i-fork"></i>吃：${esc(c.name||'')}</span>`).join('')}<span class="sp"></span><span class="lbl">${its.length} 個行程</span></div></td></tr>`;
+    body+=its.map(p=>`<tr data-plj="${p.id}"><td class="xn pl-tc">${p.t?esc(p.t):'<span class="z">—</span>'}</td><td class="l"><b>${p.n?esc(p.n):'<span class="z">(未命名)</span>'}</b>${p.r?`<small>${esc(p.r)}</small>`:''}</td><td class="l wrap">${p.loc?esc(p.loc):'<span class="z">—</span>'}</td><td>${p.loc?`<a class="pl-map" href="${mapUrl(p.loc)}" target="_blank" rel="noopener"><i class="i i-map"></i><span>看地圖</span></a>`:''}</td></tr>`).join('')||`<tr><td colspan="4" class="z" style="text-align:left">這天還沒有行程</td></tr>` };
+  days.forEach(add); add('');
+  return h+xsec('每日行程','點一列可以直接修改',xtable(`<th class="xn">時間</th><th class="l">行程</th><th class="l">地點</th><th>地圖</th>`,body,'','xt-plan')) }
+document.addEventListener('click',e=>{ const r=e.target.closest('[data-plj]'); if(!r||e.target.closest('.pl-map')) return; closeOvl(); setTab('plan'); setTimeout(()=>openSheet('plan',r.dataset.plj),250) });
+
 function compute(){
   const ms=members(); const ids=new Set(ms.map(m=>m.id));
   const FW={},LW={},paid={},food={},lodge={},rooms={}; const paidF={},paidL={}; ms.forEach(m=>{FW[m.id]=foodW(m);LW[m.id]=lodgeW(m);paid[m.id]=0;paidF[m.id]=0;paidL[m.id]=0;food[m.id]=0;lodge[m.id]=0;rooms[m.id]=[]});
@@ -2572,11 +2593,11 @@ async function startShared(){
 })();
 window.__test={compute,transfers,convert,get S(){return S},get EID(){return EID},get EVENTS(){return EVENTS}};
 
-document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')) openImg(); });
+document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(OVL==='plan'){ const go=()=>openImg('plan'); (plansAll().some(p=>p.loc)?loadQR().then(go,go):go()) } else openImg() } if(e.target.closest('#planTxt2')) copyText(planText(),'已複製行程，地圖連結在 LINE 裡可以直接點開'); });
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v12.1・2026.12.05';
+const APP_VER='v12.2・2026.12.05';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#insGo').style.display='' });
