@@ -1195,7 +1195,7 @@ details.tip > div{margin-top:8px}
   <h2><span class="n"><i class="i i-cal"></i></span>行程安排<span class="sp"></span><span class="h2acts"><button class="pri noprint" id="addPlan"><i class="i i-plus"></i>新增行程</button><button class="noprint" id="planIcs"><i class="i i-cal"></i>加到行事曆</button><button class="noprint" id="planTxt"><i class="i i-copy"></i>複製文字</button><button class="noprint" id="planImg"><i class="i i-image"></i>存成圖片</button></span></h2>
   <div id="plans"></div>
   <div id="planMap"></div>
-  <details class="hint tip"><summary><i class="i i-info"></i>說明</summary><div>按「新增行程」選日期、時間，寫下要做什麼、去哪裡。地點打地址或店名都可以，存好後那一列右邊會出現「看地圖」按鈕。住宿每一晚、餐費分組只要設定日期，也會自動出現在那一天。按「存成圖片」可以把整份行程傳到群組。下面的「路線插畫地圖」會照每天的順序把行程畫成手繪風路線圖，圈圈裡的數字是當天第幾站，也可以存成圖片傳給大家。</div></details>
+  <details class="hint tip"><summary><i class="i i-info"></i>說明</summary><div>按「新增行程」選日期、時間，寫下要做什麼、去哪裡。地點打地址或店名都可以，存好後那一列右邊會出現「看地圖」按鈕。住宿每一晚、餐費分組只要設定日期，也會自動出現在那一天。按「存成圖片」可以把整份行程傳到群組。下面的「路線插畫地圖」會照每天的順序把行程畫成手繪風路線圖，圈圈裡的數字是當天第幾站；按「存成圖片」時，行程表和地圖會拼成同一張圖。</div></details>
 </section>
 <section class="card summary sec-sum" id="sec-sum" data-tab="sum">
   <h2><span class="n">4</span>結算<span class="sp"></span><button class="noprint" data-allimg><i class="i i-image"></i>一張圖總整理</button><button class="noprint" id="bCopyImg"><i class="i i-image"></i>存成圖片</button><button class="pri noprint" id="bCopy">複製結算文字</button></h2>
@@ -1925,7 +1925,7 @@ function drawTable(spec){
   // 文字區塊自動換行
   const wrap=(t,max,s)=>{ const out=[]; let cur=''; for(const ch of String(t)){ if(mw(cur+ch,s)>max&&cur){ out.push(cur); cur=ch } else cur+=ch } if(cur) out.push(cur); return out };
   spec.blocks.forEach(b=>{ if(b.type==='text'||b.type==='qr') b.wl=b.type==='qr'?[]:b.lines.flatMap(l=>wrap(l,tw-12,13.5)) });
-  const rowsH=spec.blocks.reduce((a,b)=>a+(b.type==='table'?36+b.rows.length*34+10:b.type==='qr'?32+Math.ceil(b.items.length/3)*(QRH+12)+4:b.wl.length*24+44),0);
+  const rowsH=spec.blocks.reduce((a,b)=>a+(b.type==='table'?36+b.rows.length*34+10:b.type==='qr'?32+Math.ceil(b.items.length/3)*(QRH+12)+4:b.type==='img'?32+Math.round(tw*b.cv.height/b.cv.width)+12:b.wl.length*24+44),0);
   const H=pad+30+22+18+rowsH+34;
   const cv=document.createElement('canvas'), x=cv.getContext('2d'); cv.width=W*S2; cv.height=H*S2; x.scale(S2,S2);
   x.fillStyle='#F7F3F5'; x.fillRect(0,0,W,H); x.fillStyle='#3F363A'; x.fillRect(0,0,W,6); x.textBaseline='middle';
@@ -1940,6 +1940,8 @@ function drawTable(spec){
         const q=Math.min(cw-28,118); if(it.cv) x.drawImage(it.cv,cx+(cw-q)/2,cy+12,q,q); else { x.fillStyle='#F3EDF0'; x.fillRect(cx+(cw-q)/2,cy+12,q,q); txt('地圖',cx+cw/2,cy+12+q/2,{s:12,c:'#8A7D83',a:'center'}) }
         txt(it.title,cx+cw/2,cy+q+30,{b:1,s:13.5,a:'center',max:cw-14}); txt(it.sub,cx+cw/2,cy+q+49,{s:11.5,c:'#8A7D83',a:'center',max:cw-14}) });
       y+=Math.ceil(b.items.length/n)*(ch+gap)+4; return }
+    if(b.type==='img'){ y+=8; txt(b.title,pad,y+8,{b:1,s:14.5,c:'#6E5378'}); if(b.hint) txt(b.hint,pad+tw,y+8,{s:11.5,c:'#8A7D83',a:'right'}); y+=24; const ih=Math.round(tw*b.cv.height/b.cv.width);
+      x.save(); rr(pad,y,tw,ih,12); x.clip(); x.drawImage(b.cv,pad,y,tw,ih); x.restore(); x.strokeStyle='#E7DDE2'; x.lineWidth=1; rr(pad,y,tw,ih,12); x.stroke(); y+=ih+12; return }
     if(b.type==='text'){ y+=8; txt(b.title,pad,y+8,{b:1,s:14.5,c:'#6E5378'}); y+=24; b.wl.forEach(l=>{ txt(l,pad+6,y+10,{s:13.5}); y+=24 }); y+=12; return }
     const cols=b.cols, cw=b.cw, xs=[]; let cx=pad; cw.forEach(w=>{ xs.push(cx); cx+=w });
     const th=36+b.rows.length*34;
@@ -2055,7 +2057,7 @@ function planImageSpec(){ const days=tripDays(), ps=plansAll(); const rows=[]; c
     rows.push({cls:'grp',cells:[d?`${fmtD(d)}　Day ${dayNo(d)}`:'還沒排日期',ng.length?'住：'+ng.map(lodgeLbl).join('、'):'']});
     its.forEach(p=>rows.push({cells:[p.t?{t:p.t,c:'#6E5378',b:true}:{t:'—',c:'#CFC4C9',b:false},{t:p.n||'(未命名)',c:'#3F363A',b:true},{t:(p.loc?locNo(p)+p.loc:'')+(p.loc&&p.r?'・':'')+(p.r||''),c:'#8A7D83',b:false}]})) };
   days.forEach(add); add('');
-  return {title:`${S.title||'旅行'}｜行程`,sub:days.length?`${fmtD(days[0])} ～ ${fmtD(days[days.length-1])}・共 ${days.length} 天`:'',blocks:[{type:'table',cols:[{w:1,a:'c'},{w:3,a:'l',f:1,max:260},{w:3,a:'l',f:1,max:300}],head:['時間','行程','地點／備註'],rows},...(locs.length?[{type:'qr',title:'地圖',hint:'用手機相機掃描，就會打開 Google 地圖',items:locs.map((l,i)=>({cv:qrCanvas('https://maps.google.com/?q='+encodeURIComponent(l.loc)),title:(NUMC[i]||'')+' '+l.loc,sub:[l.p.d?fmtD(l.p.d):'',l.p.t,l.p.n].filter(Boolean).join(' ')}))}]:[])]} }
+  return {title:`${S.title||'旅行'}｜行程`,sub:days.length?`${fmtD(days[0])} ～ ${fmtD(days[days.length-1])}・共 ${days.length} 天`:'',blocks:[{type:'table',cols:[{w:1,a:'c'},{w:3,a:'l',f:1,max:260},{w:3,a:'l',f:1,max:300}],head:['時間','行程','地點／備註'],rows},...(mapStops().length?[{type:'img',title:'路線插畫地圖',hint:'圈圈數字是當天第幾站',cv:drawPlanMap(true)}]:[]),...(locs.length?[{type:'qr',title:'Google 地圖 QR Code',hint:'用手機相機掃描，就會打開 Google 地圖',items:locs.map((l,i)=>({cv:qrCanvas('https://maps.google.com/?q='+encodeURIComponent(l.loc)),title:(NUMC[i]||'')+' '+l.loc,sub:[l.p.d?fmtD(l.p.d):'',l.p.t,l.p.n].filter(Boolean).join(' ')}))}]:[])]} }
 
 const QRH=184;
 const NUMC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
@@ -2072,9 +2074,9 @@ const MHX={rose:['#B0868E','#8C6870','#F6ECEE'],apricot:['#D09A80','#9A6450','#F
 const MAP_HUES=['rose','apricot','lilac','celadon','moss','haze','ochre','sage'];
 function mapStops(){ const ps=plansAll().filter(p=>p.d); const out=[]; let di=-1, last='';
   ps.forEach(p=>{ if(p.d!==last){ di++; last=p.d; out.k=0 } out.k=(out.k||0)+1; out.push({d:p.d,di,k:out.k,p}) }); return out }
-function drawPlanMap(){
+function drawPlanMap(bare){
   const SC=2,W=600,F='"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif';
-  const stops=mapStops(), days=tripDays(); const COLS=3,PADX=100,TOP=160,ROWH=182;
+  const stops=mapStops(), days=tripDays(); const COLS=3,PADX=100,TOP=bare?96:160,ROWH=182;
   const rows=Math.max(1,Math.ceil(stops.length/COLS)); const H=TOP+(rows-1)*ROWH+240;
   const cv=document.createElement('canvas'); cv.width=W*SC; cv.height=H*SC; const x=cv.getContext('2d'); x.scale(SC,SC);
   let seed=7; for(const c of String(EID||S.title||'map')) seed=(seed*31+c.charCodeAt(0))>>>0; const rnd=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296 };
@@ -2090,17 +2092,17 @@ function drawPlanMap(){
   mtn(90,170,60,'#E3ECE2'); mtn(175,200,80,'#DCE6D3'); mtn(450,200,72,'#E3ECE2'); mtn(545,150,52,'#DCE6D3');
   // 雲
   const cloud=(cx,cy,s)=>{ x.fillStyle='rgba(255,255,255,.95)'; x.strokeStyle='#EADFE1'; x.lineWidth=1.5; x.beginPath(); x.arc(cx,cy,14*s,Math.PI*.5,Math.PI*1.5); x.arc(cx+16*s,cy-10*s,16*s,Math.PI,Math.PI*2); x.arc(cx+34*s,cy,14*s,Math.PI*1.5,Math.PI*.5); x.closePath(); x.fill(); x.stroke() };
-  cloud(W-150,36,1);
+  if(!bare) cloud(W-150,36,1);
   // 羅盤
-  const cx0=W-40,cy0=108; x.strokeStyle=MHX.ochre[0]; x.fillStyle=MHX.ochre[0]; x.lineWidth=1.5; x.beginPath(); x.arc(cx0,cy0,18,0,7); x.stroke();
+  if(!bare){ const cx0=W-40,cy0=108; x.strokeStyle=MHX.ochre[0]; x.fillStyle=MHX.ochre[0]; x.lineWidth=1.5; x.beginPath(); x.arc(cx0,cy0,18,0,7); x.stroke();
   x.beginPath(); x.moveTo(cx0,cy0-24); x.lineTo(cx0+5,cy0); x.lineTo(cx0,cy0+24); x.lineTo(cx0-5,cy0); x.closePath(); x.fill();
-  x.font=`800 10px ${F}`; x.textAlign='center'; x.textBaseline='middle'; x.fillText('N',cx0,cy0-32);
+  x.font=`800 10px ${F}`; x.textAlign='center'; x.textBaseline='middle'; x.fillText('N',cx0,cy0-32); }
   // 標題
-  x.fillStyle='#3F363A'; x.fillRect(0,0,W,6); ['rose','apricot','ochre','moss','sage','celadon','haze','lilac'].forEach((h,i)=>{ x.fillStyle=MHX[h][0]; x.fillRect(i*W/8,6,W/8+1,3) });
+  if(!bare){ x.fillStyle='#3F363A'; x.fillRect(0,0,W,6); ['rose','apricot','ochre','moss','sage','celadon','haze','lilac'].forEach((h,i)=>{ x.fillStyle=MHX[h][0]; x.fillRect(i*W/8,6,W/8+1,3) });
   x.textAlign='left'; x.fillStyle=MHX.rose[0]; x.font=`800 18px ${F}`; x.fillText('◆',28,48);
   const fit=(t,max)=>{ if(x.measureText(t).width<=max) return t; while(t&&x.measureText(t+'…').width>max) t=t.slice(0,-1); return t+'…' };
   x.fillStyle='#3A3236'; x.font=`800 25px ${F}`; x.fillText(fit((S.title||'旅行')+'｜路線地圖',W-150),54,48);
-  x.fillStyle='#7D7176'; x.font=`600 15px ${F}`; x.fillText(days.length?`${fmtD(days[0])} ～ ${fmtD(days[days.length-1])}・共 ${days.length} 天`:'',30,76);
+  x.fillStyle='#7D7176'; x.font=`600 15px ${F}`; x.fillText(days.length?`${fmtD(days[0])} ～ ${fmtD(days[days.length-1])}・共 ${days.length} 天`:'',30,76); }
   if(!stops.length){ x.fillStyle='#7D7176'; x.font=`500 15px ${F}`; x.textAlign='center'; x.fillText('還沒有排日期的行程，排好後會畫出路線',W/2,TOP+40); return cv }
   // 位置（蛇行）
   const colW=(W-2*PADX)/(COLS-1);
@@ -2124,15 +2126,14 @@ function drawPlanMap(){
     if(s.p.t){ x.font=`800 13px ${F}`; const tw=x.measureText(s.p.t).width+14; x.fillStyle=MHX[MAP_HUES[s.di%8]][2]; rr(s.X-tw/2,s.Y+27,tw,19,9.5); x.fill(); x.fillStyle=dk; x.fillText(s.p.t,s.X,s.Y+37); y=s.Y+60 }
     const lines=wrap(s.p.n||'(未命名行程)',170,`800 16px ${F}`,2); x.fillStyle='#3A3236'; x.font=`800 16px ${F}`; lines.forEach((l,li)=>x.fillText(l,s.X,y+li*20));
     if(s.p.loc&&s.p.loc!==s.p.n){ const lc=wrap(s.p.loc,170,`600 13px ${F}`,1); x.fillStyle='#8A7D82'; x.font=`600 13px ${F}`; x.fillText(lc[0],s.X,y+lines.length*20) } });
-  x.textAlign='right'; x.textBaseline='middle'; x.fillStyle='#7D8A9A'; x.font=`600 13px ${F}`; x.fillText('分帳小幫手',W-16,H-14);
+  x.textAlign='right'; x.textBaseline='middle'; x.fillStyle='#7D8A9A'; x.font=`600 13px ${F}`; if(!bare) x.fillText('分帳小幫手',W-16,H-14);
   return cv }
 let MAPSIG='';
 function renderPlanMap(){ const box=$('#planMap'); if(!box) return; const st=mapStops();
   if(!st.length){ box.innerHTML=''; MAPSIG=''; return }
   const sig=JSON.stringify([S.title,EID,tripDays(),st.map(s=>[s.d,s.p.t,s.p.n,s.p.loc])]); if(sig===MAPSIG&&box.firstChild) return; MAPSIG=sig;
-  let url=''; try{ url=drawPlanMap().toDataURL('image/png') }catch(e){}
-  box.innerHTML=`<div class="fcard pmap"><div class="fc-h"><span class="pd-no pm-ic"><i class="i i-map"></i></span><b>路線插畫地圖</b><span class="sp"></span><button type="button" class="pm-btn noprint" id="planMapImg"><i class="i i-image"></i>存成圖片</button></div>${url?`<img class="mapimg" src="${url}" alt="路線插畫地圖">`:''}</div>` }
-document.addEventListener('click',e=>{ if(e.target.closest('#planMapImg')) openImg('plan',drawPlanMap(),(S.title||'行程')+'_路線地圖') });
+  let url=''; try{ url=drawPlanMap(true).toDataURL('image/png') }catch(e){}
+  box.innerHTML=`<div class="fcard pmap"><div class="fc-h"><span class="pd-no pm-ic"><i class="i i-map"></i></span><b>路線插畫地圖</b></div>${url?`<img class="mapimg" src="${url}" alt="路線插畫地圖">`:''}</div>` }
 
 // ===== v12.2: 行程總表 =====
 const ICON_PLAN='<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
