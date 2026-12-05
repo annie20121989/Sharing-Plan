@@ -1165,6 +1165,19 @@ input.fs-in,select.fs-in{height:48px!important;min-height:48px!important}
 .fs-body .chips{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fs-body .chips>*{min-width:0;margin:0!important}.fs-body .chips>.picked{grid-column:1/-1}
 #pays .pchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#pays .pchips .pc{min-width:0}
 @media (min-width:681px){ .fs-chips,.fs-body .chips{grid-template-columns:repeat(4,minmax(0,1fr))} }
+
+/* v14.2 第三輪 */
+.xf{display:grid!important;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;width:100%;border-radius:12px!important;padding:10px 14px 10px 12px!important;min-height:48px;text-align:left}
+.xf .xf-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xf b{text-align:right;white-space:nowrap}
+.xf small,.xf .xnt{grid-column:3;justify-self:end;margin:0!important}
+.xacc{margin:-4px 0 2px 0!important;width:100%;box-sizing:border-box}
+.me-x .xf,.md-sec .xf{margin:4px 0!important}
+details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t{white-space:nowrap}
+@media (max-width:680px){ details.logcard summary .lbl{flex-basis:100%;padding-left:calc(1em + 10px);font-size:12.5px} }
+@media (min-width:681px){ .ccy-c{max-width:640px} }
+@media (max-width:680px){ [data-cid]>.fc-h{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px;row-gap:0}
+ [data-cid]>.fc-h .tg,[data-cid]>.fc-h .tot,[data-cid]>.fc-h .fc-set{grid-row:1/3}[data-cid]>.fc-h .fc-t{grid-column:2;grid-row:1;min-width:0;text-align:left}
+ [data-cid]>.fc-h .fc-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-cid]>.fc-h .cprog{grid-column:2;grid-row:2;font-size:12.5px} }
 </style>
 </head>
 <body>
@@ -1266,7 +1279,7 @@ input.fs-in,select.fs-in{height:48px!important;min-height:48px!important}
   <div id="warns"></div>
 </section>
 
-<details class="card logcard" id="logBox" data-tab="sum"><summary>修改紀錄 <span class="lbl">（誰在什麼時間改了什麼，點開查看）</span></summary><div id="logList"><div class="lbl">讀取中…</div></div></details>
+<details class="card logcard" id="logBox" data-tab="sum"><summary><span class="lg-t">修改紀錄</span><span class="lbl">誰在什麼時間改了什麼，點開查看</span></summary><div id="logList"><div class="lbl">讀取中…</div></div></details>
 </div>
 
 <div class="modal" id="modal"><div class="box">
@@ -1688,7 +1701,7 @@ function memberOvl(C){
     `<th class="xn">成員</th><th>餐費</th><th>住宿</th><th>應攤合計</th><th>已付</th><th>結餘</th>`,
     R.map((r,i)=>`<tr class="${sepAt(R,i)} ${r.m.id===me?'me':''}" data-mdid="${r.m.id}"><td class="xn">${esc(r.m.n||'(未命名)')}</td><td>${mz(r.food)}</td><td>${mz(r.lodge)}</td><td><b>${mz(r.food+r.lodge)}</b></td><td>${mz(r.pd)}</td>${balCell(Math.round(r.bal))}</tr>`).join(''),
     `<td class="xn">合計</td><td>${fmt(R.reduce((a,r)=>a+r.food,0))}</td><td>${fmt(R.reduce((a,r)=>a+r.lodge,0))}</td><td>${fmt(tot)}</td><td>${fmt(R.reduce((a,r)=>a+r.pd,0))}</td><td>${fmt(R.reduce((a,r)=>a+r.bal,0))}</td>`));
-  if(X.length) h+=xsec('轉帳清單','點一下打勾',`<div class="xfer">${X.map(x=>{const k=x.from+'>'+x.to, ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${esc(x.from)} → ${esc(x.to)}　<b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')}</div>`);
+  if(X.length) h+=xsec('轉帳清單','點一下打勾',`<div class="xfer">${X.map(x=>{const k=x.from+'>'+x.to, ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${esc(x.from)} → ${esc(x.to)}</span><b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')}</div>`);
   return h;
 }
 const catShare=(C,c,mid)=>{ const s=c.s||'all'; if(s==='own') return itemsOf(c.id).filter(i=>i.who===mid&&i.p&&S.members.some(m=>m.id===i.p)).reduce((a,i)=>a+(evalFee(i.f).v||0),0); const inf=C.catInfo[c.id]; return inf&&inf.share?(inf.share[mid]||0):0 };
@@ -2428,7 +2441,7 @@ function renderSummary(){
     + `<tr class="total"><td class="w6 sname" data-l="">總計</td><td class="r w3" data-l="住宿">${fmt(C.rows.reduce((a,r)=>a+r.lodge,0))}</td><td class="r w3" data-l="餐費">${fmt(C.rows.reduce((a,r)=>a+r.food,0))}</td><td class="r" data-l="合計">${fmt(C.rows.reduce((a,r)=>a+r.lodge+r.food,0))}</td><td class="r" data-l="已代墊">${fmt(C.rows.reduce((a,r)=>a+r.pd,0))}</td><td class="r" data-l="結餘">${fmt(C.rows.reduce((a,r)=>a+r.bal,0))}</td></tr>`;
   const X=transfers(C.rows);
   const D=S.done||{}; const nDone=X.filter(x=>D[x.from+'>'+x.to]===x.v).length;
-  $('#xfer').innerHTML=X.length?X.map(x=>{const k=x.from+'>'+x.to; const ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" title="${ok?'點一下取消':'轉完帳後點一下標記'}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${esc(x.from)} → ${esc(x.to)}　<b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')
+  $('#xfer').innerHTML=X.length?X.map(x=>{const k=x.from+'>'+x.to; const ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" title="${ok?'點一下取消':'轉完帳後點一下標記'}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${esc(x.from)} → ${esc(x.to)}</span><b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')
     +`<div class="xf-note">${nDone===X.length?'<span class="ok"><i class="i i-check"></i> 全部都轉完了！</span>':`已完成 ${nDone}／${X.length} 筆，轉完帳點一下打勾（金額變動後勾選會自動取消）`}</div>`:'<span class="lbl">目前沒有需要轉帳的款項。</span>';
   const w=[];
   const ld=C.lodgeTotal-C.lodgePaid;
@@ -2470,7 +2483,7 @@ function renderMe(C,X){
   box.innerHTML=`<div class="me-top"><span class="me-hi">嗨，${esc(nm)}</span><span class="sp"></span><span class="lbl">我是</span><select id="meSel">${opts}</select></div>
   <div class="me-main"><div class="me-big ${cls}"><span class="lbl">${b>0?'你還要付':b<0?'你可以收回':'目前'}</span><span class="v">${b===0?'已結清 <i class="i i-check"></i>':CS()+fmt(Math.abs(b))}</span>
     <div class="me-eq">住宿 <b>${fmt(r.lodge)}</b> ＋ 餐費 <b>${fmt(r.food)}</b> － 你已先付 <b>${fmt(r.pd)}</b>${r.rooms.length?`<br>住：${r.rooms.map(x=>esc(x.n)).join('、')}`:''}</div></div>
-    <div class="me-x">${mine.length?`<span class="t">${b>0?'請轉帳給':'會收到'}</span>`+mine.map(x=>{const k=x.from+'>'+x.to; const ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給你'}　<b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')+'<span class="lbl">轉完點一下打勾，大家都看得到</span>':'<span class="lbl">目前沒有需要轉帳的款項。</span>'}</div></div>`;
+    <div class="me-x">${mine.length?`<span class="t">${b>0?'請轉帳給':'會收到'}</span>`+mine.map(x=>{const k=x.from+'>'+x.to; const ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給你'}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')+'<span class="lbl">轉完點一下打勾，大家都看得到</span>':'<span class="lbl">目前沒有需要轉帳的款項。</span>'}</div></div>`;
 }
 const pplText=m=>{const a=num(m.a),k=num(m.k),b=num(m.b); return [a?a+' 大':'',k?k+' 小':'',b?b+' 幼':''].filter(Boolean).join(' ')||'0 人'};
 function renderOverview(C,X,todo){
@@ -2499,7 +2512,7 @@ function openMember(id){
    <div class="md-sec"><h5>住宿 ${CS()}${fmt(r.lodge)}</h5>${r.rooms.length?r.rooms.map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>${CS()}${fmt(x.amt)}</b></div>`).join(''):'<div class="lbl">沒有排到房間</div>'}<div class="lbl">住宿算 ${r2(r.lw)} 人</div></div>
    <div class="md-sec"><h5>餐費・採購 ${CS()}${fmt(r.food)}</h5>${r.foodDet.length?r.foodDet.map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>${CS()}${fmt(x.amt)}</b></div>`).join(''):'<div class="lbl">沒有分攤到餐費</div>'}<div class="lbl">吃飯算 ${r2(r.fw)} 人</div></div>
    <div class="md-sec"><h5>已先付 ${CS()}${fmt(r.pd)}</h5>${[...ps,...its].length?[...ps,...its].map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>${CS()}${fmt(x.v)}</b></div>`).join(''):'<div class="lbl">還沒有代墊任何費用</div>'}</div>
-   <div class="md-sec"><h5>轉帳</h5>${xs.length?xs.map(x=>{const k=x.from+'>'+x.to, ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" style="margin:3px 0"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span>${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給 '+esc(nm)}　<b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join(''):'<div class="lbl">不需要轉帳</div>'}</div>
+   <div class="md-sec"><h5>轉帳</h5>${xs.length?xs.map(x=>{const k=x.from+'>'+x.to, ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" style="margin:3px 0"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給 '+esc(nm)}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join(''):'<div class="lbl">不需要轉帳</div>'}</div>
    ${id!==getMe()?`<button type="button" id="mdIsMe">這是我（設為「你是哪一位」）</button>`:''}`;
   $('#mdModal').dataset.mid=id; $('#mdModal').classList.add('on');
 }
@@ -2876,7 +2889,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v12.3・2026.12.05';
+const APP_VER='v14・2026.12.06';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#insGo').style.display='' });
