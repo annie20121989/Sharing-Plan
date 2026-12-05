@@ -1981,7 +1981,7 @@ function drawTable(spec){
   // 文字區塊自動換行
   const wrap=(t,max,s)=>{ const out=[]; let cur=''; for(const ch of String(t)){ if(mw(cur+ch,s)>max&&cur){ out.push(cur); cur=ch } else cur+=ch } if(cur) out.push(cur); return out };
   spec.blocks.forEach(b=>{ if(b.type==='text'||b.type==='qr') b.wl=b.type==='qr'?[]:b.lines.flatMap(l=>wrap(l,tw-12,13.5)) });
-  const rowsH=spec.blocks.reduce((a,b)=>a+(b.type==='table'?36+b.rows.length*34+10:b.type==='qr'?32+Math.ceil(b.items.length/3)*(QRH+12)+4:b.type==='img'?32+Math.round(tw*b.cv.height/b.cv.width)+12:b.type==='kpi'?4+Math.ceil(b.items.length/(b.cols||4))*80:b.type==='xfer'?32+Math.ceil(b.items.length/2)*56+6:b.type==='gap'?(b.h||10):b.wl.length*24+44),0);
+  const rowsH=spec.blocks.reduce((a,b)=>a+(b.type==='table'?36+b.rows.length*34+10:b.type==='qr'?32+Math.ceil(b.items.length/3)*(QRH+12)+4:b.type==='img'?32+Math.round(tw*b.cv.height/b.cv.width)+12:b.type==='kpi'?4+Math.ceil(b.items.length/(b.cols||4))*80:b.type==='qr2'?32+Math.ceil(b.items.length/2)*100+4:b.type==='xfer'?32+Math.ceil(b.items.length/2)*56+6:b.type==='gap'?(b.h||10):b.wl.length*24+44),0);
   const H=pad+30+22+18+rowsH+34;
   const cv=document.createElement('canvas'), x=cv.getContext('2d'); cv.width=W*S2; cv.height=H*S2; x.scale(S2,S2);
   x.fillStyle='#F7F3F5'; x.fillRect(0,0,W,H); x.fillStyle='#3F363A'; x.fillRect(0,0,W,6); x.textBaseline='middle';
@@ -1997,6 +1997,15 @@ function drawTable(spec){
         txt(it.title,cx+cw/2,cy+q+30,{b:1,s:13.5,a:'center',max:cw-14}); txt(it.sub,cx+cw/2,cy+q+49,{s:11.5,c:'#8A7D83',a:'center',max:cw-14}) });
       y+=Math.ceil(b.items.length/n)*(ch+gap)+4; return }
     if(b.type==='gap'){ y+=(b.h||10); return }
+    if(b.type==='qr2'){ y+=8; txt(b.title,pad,y+8,{b:1,s:14.5,c:'#6E5378'}); if(b.hint) txt(b.hint,pad+tw,y+8,{s:11.5,c:'#8A7D83',a:'right'}); y+=24; const gap=10, cw=(tw-gap)/2, ch=90, q=70;
+      b.items.forEach((it,i)=>{ const cx=pad+(i%2)*(cw+gap), cy=y+Math.floor(i/2)*(ch+10); const [c,dk,tn]=it.hue;
+        x.fillStyle='#fff'; rr(cx,cy,cw,ch,12); x.fill(); x.strokeStyle='#E7DDE2'; x.lineWidth=1; rr(cx,cy,cw,ch,12); x.stroke();
+        x.fillStyle=c; x.fillRect(cx+1,cy+12,3,ch-24);
+        if(it.cv) x.drawImage(it.cv,cx+12,cy+(ch-q)/2,q,q); else { x.fillStyle='#F3EDF0'; x.fillRect(cx+12,cy+(ch-q)/2,q,q); txt('地圖',cx+12+q/2,cy+ch/2,{s:11,c:'#8A7D83',a:'center'}) }
+        const tx=cx+12+q+12, mx=cw-q-36; x.font=`800 11.5px ${font}`; const pw=x.measureText(it.tag).width+14; x.fillStyle=c; rr(tx,cy+12,pw,20,10); x.fill(); txt(it.tag,tx+pw/2,cy+22.5,{b:1,s:11.5,c:'#fff',a:'center'});
+        if(it.time) txt(it.time,tx+pw+7,cy+22.5,{b:1,s:11.5,c:dk});
+        txt(it.name,tx,cy+48,{b:1,s:14.5,max:mx}); txt(it.loc,tx,cy+68,{s:11.5,c:'#8A7D83',max:mx}) });
+      y+=Math.ceil(b.items.length/2)*(ch+10)+4; return }
     if(b.type==='kpi'){ y+=4; const n=b.cols||4, gap=10, cw=(tw-gap*(n-1))/n;
       b.items.forEach((it,i)=>{ const cx=pad+(i%n)*(cw+gap), cy=y+Math.floor(i/n)*80; x.fillStyle=it.bg||'#fff'; rr(cx,cy,cw,70,12); x.fill(); x.strokeStyle=it.bd||'#E7DDE2'; x.lineWidth=1; rr(cx,cy,cw,70,12); x.stroke();
         txt(it.l,cx+12,cy+17,{b:1,s:12,c:it.lc||'#7D7176',max:cw-20}); txt(it.v,cx+12,cy+41,{b:1,s:19,c:it.vc||'#3F363A',max:cw-20}); if(it.sub) txt(it.sub,cx+12,cy+60,{s:11,c:'#8A7D83',max:cw-20}) });
@@ -2310,9 +2319,11 @@ function allImageSpec(C){ const h=headCount(), R=C.rows, X=transfers(R), D=S.don
   blocks.push({type:'gap',h:6},{type:'table',cols:[{w:2,a:'l'},{w:1,a:'c'},{w:2,a:'r'},{w:2,a:'r'},{w:2,a:'r'}],head:['成員','人數','應攤','已付','結餘'],
     rows:[...R.map(r=>{ const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',{t:(num(r.m.a)+num(r.m.k)+num(r.m.b))+' 人',b:false,c:'#7D7176'},{t:fmt(r.lodge+r.food),b:true},{t:fmt(r.pd),b:false},b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:'已結清',c:'#8A7D83',b:false}]} }),
       {cls:'foot',cells:['合計',h.t+' 人',fmt(R.reduce((a,r)=>a+r.lodge+r.food,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']}]});
-  if(mapStops().length) blocks.push({type:'img',title:'行程路線',hint:'圈圈數字是當天第幾站',cv:drawPlanMap(true)});
+  const st=mapStops(); if(st.length) blocks.push({type:'img',title:'行程路線',hint:'圈圈數字是當天第幾站',cv:drawPlanMap(true)});
+  const seen=new Set(), qi=st.filter(s=>s.p.loc&&!seen.has(s.p.loc)&&seen.add(s.p.loc)).map(s=>({cv:qrCanvas('https://maps.google.com/?q='+encodeURIComponent(s.p.loc)),hue:MHX[MAP_HUES[s.di%8]],tag:`Day ${dayNo(s.d)}・${s.k}`,time:s.p.t||'',name:s.p.n||'(未命名行程)',loc:s.p.loc}));
+  if(qi.length) blocks.push({type:'qr2',title:'Google 地圖 QR Code',hint:'用手機相機掃描就能導航',items:qi});
   return {title:`${S.title||'旅行'}｜總整理`,sub:[days.length?`${fmtD(days[0])} ～ ${fmtD(days[days.length-1])}`:'',S.ccy?`金額單位 ${S.ccy}`:''].filter(Boolean).join('・'),w:600,blocks} }
-document.addEventListener('click',e=>{ if(e.target.closest('[data-allimg]')){ openImg('all') } });
+document.addEventListener('click',e=>{ if(e.target.closest('[data-allimg]')){ const go=()=>openImg('all'); (plansAll().some(p=>p.loc)?loadQR().then(go,go):go()) } });
 const calRow=p=>p&&p.d?`<a class="cal-b" href="${gcalUrl(p)}" target="_blank" rel="noopener"><i class="i i-cal"></i>加到 Google 日曆</a><button type="button" class="cal-b" data-plics="${p.id}"><i class="i i-cal"></i>加到手機行事曆</button>`:'<span class="lbl">選了日期，就可以加到行事曆</span>';
 
 function compute(){
