@@ -1187,6 +1187,10 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
 #mOk.danger{background:var(--danger);border-color:var(--danger)}
 @media (min-width:681px){ #xfer{display:grid;grid-template-columns:1fr 1fr;gap:8px}#xfer .xf-note,#xfer .xacc,#xfer>.lbl{grid-column:1/-1} }
 /* v16 */.me-x:empty{display:none}
+.ev-all{width:100%;min-height:44px;margin-top:4px;border-radius:12px;background:none;border:1px dashed var(--line);color:var(--mute);font-weight:700}
+#xfer .remind-b{grid-column:1/-1}
+.remind-b{width:100%;min-height:46px;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:800}
+@media (max-width:520px){.xt-ov .ms{display:none}}
 .lockbar:empty,.ov-seen:empty,#closeBox:empty{display:none}
 .lockbar{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#EEF0EC;border:1px solid #C9D3C6;color:#3F5A47}
 .lockbar .lk-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lockbar b{font-size:calc(15.5px + var(--fs-bump))}.lockbar span{font-size:calc(13px + var(--fs-bump));font-weight:600;line-height:1.5}
@@ -2352,6 +2356,20 @@ document.addEventListener('click',e=>{ const r=e.target.closest('[data-plj]'); i
 
 // ===== v12.3 =====
 const payOf=name=>{ const m=S.members.find(z=>(z.n||'')===name); return m&&String(m.pay||'').trim()?String(m.pay).trim():'' };
+// ===== v17: 轉帳提醒文字 =====
+function remindText(who){
+  const C=compute(), X=transfers(C.rows), D=S.done||{}; const url=shareUrl();
+  const left=X.filter(x=>D[x.from+'>'+x.to]!==x.v&&(!who||x.from===who)); if(!left.length) return '';
+  const payers=[...new Set(left.map(x=>x.from))];
+  let t=`【${S.title||'分帳'}】轉帳提醒\n`;
+  payers.forEach(nm=>{ const r=C.rows.find(z=>(z.m.n||'(未命名)')===nm);
+    t+=`\n${nm}：應攤 ${CS()}${fmt(r?r.lodge+r.food:0)}，已先付 ${CS()}${fmt(r?r.pd:0)}\n`;
+    left.filter(x=>x.from===nm).forEach(x=>{ const p=payOf(x.to); t+=`👉 轉 ${CS()}${fmt(x.v)} 給 ${x.to}${p?`（${p}）`:''}\n` });
+    const gap=Math.round(r?r.bal:0)-X.filter(x=>x.from===nm).reduce((a,x)=>a+x.v,0); if(gap>=1) t+=`（另外 ${CS()}${fmt(gap)} 要等其他款項記齊後再算）\n`; });
+  if(S.ccy&&S.ccy!=='TWD'&&S.rate) t+=`\n（金額為 ${S.ccy}，約 1 ${S.ccy} = ${S.rate} 台幣）\n`;
+  t+=`\n轉完請到分帳小幫手點一下打勾 ✓`+(url?`\n${url}`:'');
+  return t }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-remind]'); if(!b) return; const t=remindText(b.dataset.remind); if(!t){ toast('大家都轉完了'); return } copyText(t,'已複製轉帳提醒，可以貼到 LINE') });
 function accHtml(x){ const p=payOf(x.to); const ok=(S.done||{})[x.from+'>'+x.to]===x.v; if(!p||ok) return '';
   return `<span class="xacc"><i class="i i-bank"></i><span>${esc(x.to)} 收款：<b>${esc(p)}</b></span><button type="button" class="xacc-cp" data-cpacc="${esc(p)}" data-cpamt="${x.v}">複製</button></span>` }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-cpacc]'); if(!b) return; e.preventDefault(); e.stopPropagation(); copyText(b.dataset.cpacc,'已複製收款帳號，金額 '+CS()+fmt(+b.dataset.cpamt)) },true);
@@ -2514,7 +2532,7 @@ function renderSummary(){
   const X=transfers(C.rows);
   const D=S.done||{}; const nDone=X.filter(x=>D[x.from+'>'+x.to]===x.v).length;
   $('#xfer').innerHTML=X.length?X.map(x=>{const k=x.from+'>'+x.to; const ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" title="${ok?'點一下取消':'轉完帳後點一下標記'}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${esc(x.from)} → ${esc(x.to)}</span><b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')
-    +`<div class="xf-note">${nDone===X.length?'<span class="ok"><i class="i i-check"></i> 全部都轉完了！</span>':`已完成 ${nDone}／${X.length} 筆，轉完帳點一下打勾（金額變動後勾選會自動取消）`}</div>`:'<span class="lbl">目前沒有需要轉帳的款項。</span>';
+    +`<div class="xf-note">${nDone===X.length?'<span class="ok"><i class="i i-check"></i> 全部都轉完了！</span>':`已完成 ${nDone}／${X.length} 筆，轉完帳點一下打勾（金額變動後勾選會自動取消）`}</div>`+(nDone<X.length?`<button type="button" class="remind-b noprint" data-remind=""><i class="i i-copy"></i>複製轉帳提醒（貼到 LINE）</button>`:''):'<span class="lbl">目前沒有需要轉帳的款項。</span>';
   const w=[];
   const ld=C.lodgeTotal-C.lodgePaid;
   if(C.lodgeTotal&&Math.abs(ld)>=0.5) w.push(ld>0?`住宿總額 ${CS()}${fmt(C.lodgeTotal)}，付款紀錄目前只記了 ${CS()}${fmt(C.lodgePaid)}，還差 ${CS()}${fmt(ld)}（還沒付或還沒記），所以大家的結餘加起來不會是 0。`:`住宿付款紀錄 ${CS()}${fmt(C.lodgePaid)} 比住宿總額 ${CS()}${fmt(C.lodgeTotal)} 多了 ${CS()}${fmt(-ld)}，請確認房價或付款金額。`);
@@ -2546,7 +2564,7 @@ function renderLock(){
     const C=compute(), X=transfers(C.rows), D=S.done||{}; const all=X.length&&X.every(x=>D[x.from+'>'+x.to]===x.v);
     cb.innerHTML=`<div class="close-card ${all?'ready':''}"><div><b>${all?'大家都轉完帳了！':'活動結束了嗎？'}</b><span>${all?'可以結束這個活動，之後只能查看，就不會被誤改。':'結束後大家只能查看、存圖片，不能再修改；之後還可以重新開啟。'}</span></div><button type="button" id="evClose2">結束活動</button></div>` } }
   const sb=$('#ovSeen'); if(sb){ const me=getMe(); const un=members().filter(m=>!m.seen&&m.id!==me&&(m.n||'').trim());
-    sb.innerHTML=(MODE!=='shared'||L||S.members.length<2||!un.length)?'':`<div class="sn-t"><b>還有 ${un.length} 位還沒打開連結</b><span>${un.map(m=>esc(m.n)).join('、')}</span><small>他們打開連結、選了自己是誰之後，就會從這裡消失。</small></div><button type="button" id="snShare">傳連結</button>`; }
+    sb.innerHTML=(MODE!=='shared'||L||S.members.length<2||!un.length)?'':`<div class="sn-t"><b>還有 ${un.length} 位還沒打開連結</b><span>${un.slice(0,6).map(m=>esc(m.n)).join('、')}${un.length>6?` 等 ${un.length} 位`:''}</span><small>他們打開連結、選了自己是誰之後，就會從這裡消失。</small></div><button type="button" id="snShare">傳連結</button>`; }
 }
 document.addEventListener('click',e=>{
   const o=e.target.closest('#lkOpen'); if(o){ if(!confirmInline(o,'重新開啟後大家都可以修改，再按一次確認')) return; const ev=curEv(); if(!ev) return; ev.closed=0; put('events/'+ev.id,{closed:0}); renderAll(); renderEvList(); toast('已重新開啟，可以修改了'); return }
@@ -2582,11 +2600,11 @@ function renderOverview(C,X,todo){
   g.style.display='block';
   if(!C.rows.length){ g.innerHTML='<div class="empty">還沒有成員。到「成員」新增大家吧！</div>'; return }
   const R=C.rows, tot=R.reduce((a,r)=>a+r.lodge+r.food,0), hc=headCount();
-  g.innerHTML=xtable(`<th class="xn">成員</th><th class="mh">人數</th><th>餐費</th><th>住宿</th><th>應攤</th><th>已付</th><th>結餘</th><th class="mh">轉帳</th>`,
+  g.innerHTML=xtable(`<th class="xn">成員</th><th class="mh">人數</th><th class="ms">餐費</th><th class="ms">住宿</th><th>應攤</th><th>已付</th><th>結餘</th><th class="mh">轉帳</th>`,
     R.map((r,i)=>{const m=r.m, b=Math.round(r.bal), nm=m.n||'(未命名)'; const xs=X.filter(x=>x.from===nm||x.to===nm); const dn=xs.filter(x=>D[x.from+'>'+x.to]===x.v).length;
       const xb=!xs.length?'<span class="z">—</span>':dn===xs.length?'<span class="xok"><i class="i i-check"></i>完成</span>':`<span class="xw">${b>0?'待轉':'待收'} ${dn}/${xs.length}</span>`;
-      return `<tr class="${sepAt(R,i)} ${m.id===me?'me':''}" data-mdid="${m.id}"><td class="xn">${esc(nm)}${m.id===me?'<span class="you">你</span>':''}</td><td class="mh">${pplText(m)}</td><td>${mz(r.food)}</td><td>${mz(r.lodge)}</td><td><b>${mz(r.food+r.lodge)}</b></td><td>${mz(r.pd)}</td>${balCell(b,r)}<td class="mh">${xb}</td></tr>`}).join(''),
-    `<td class="xn">合計 ${hc.g} 組</td><td class="mh">${hc.t} 人</td><td>${fmt(R.reduce((a,r)=>a+r.food,0))}</td><td>${fmt(R.reduce((a,r)=>a+r.lodge,0))}</td><td>${fmt(tot)}</td><td>${fmt(R.reduce((a,r)=>a+r.pd,0))}</td><td></td><td class="mh"></td>`,'xt-ov');
+      return `<tr class="${sepAt(R,i)} ${m.id===me?'me':''}" data-mdid="${m.id}"><td class="xn">${esc(nm)}${m.id===me?'<span class="you">你</span>':''}</td><td class="mh">${pplText(m)}</td><td class="ms">${mz(r.food)}</td><td class="ms">${mz(r.lodge)}</td><td><b>${mz(r.food+r.lodge)}</b></td><td>${mz(r.pd)}</td>${balCell(b,r)}<td class="mh">${xb}</td></tr>`}).join(''),
+    `<td class="xn">合計 ${hc.g} 組</td><td class="mh">${hc.t} 人</td><td class="ms">${fmt(R.reduce((a,r)=>a+r.food,0))}</td><td class="ms">${fmt(R.reduce((a,r)=>a+r.lodge,0))}</td><td>${fmt(tot)}</td><td>${fmt(R.reduce((a,r)=>a+r.pd,0))}</td><td></td><td class="mh"></td>`,'xt-ov');
 }
 function openMember(id){
   const {C,X}=renderSummary(); const r=C.rows.find(x=>x.m.id===id); if(!r) return; const m=r.m, nm=m.n||'(未命名)', b=Math.round(r.bal), D=S.done||{};
@@ -2601,6 +2619,7 @@ function openMember(id){
    <div class="md-sec"><h5>餐費・採購 ${CS()}${fmt(r.food)}</h5>${r.foodDet.length?r.foodDet.map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>${CS()}${fmt(x.amt)}</b></div>`).join(''):'<div class="lbl">沒有分攤到餐費</div>'}<div class="lbl">吃飯算 ${r2(r.fw)} 人</div></div>
    <div class="md-sec"><h5>已先付 ${CS()}${fmt(r.pd)}</h5>${[...ps,...its].length?[...ps,...its].map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>${CS()}${fmt(x.v)}</b></div>`).join(''):'<div class="lbl">還沒有代墊任何費用</div>'}</div>
    <div class="md-sec"><h5>轉帳</h5>${xs.length?xs.map(x=>{const k=x.from+'>'+x.to, ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" style="margin:3px 0"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給 '+esc(nm)}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join(''):'<div class="lbl">不需要轉帳</div>'}</div>
+   ${xs.some(x=>x.from===nm&&D[x.from+'>'+x.to]!==x.v)?`<button type="button" class="remind-b" data-remind="${esc(nm)}"><i class="i i-copy"></i>複製給 ${esc(nm)} 的轉帳提醒</button>`:''}
    ${id!==getMe()?`<button type="button" id="mdIsMe">這是我（設為「你是哪一位」）</button>`:''}`;
   $('#mdModal').dataset.mid=id; $('#mdModal').classList.add('on');
 }
@@ -2888,7 +2907,7 @@ async function openEvent(id,seed){
   if(switching) return; switching=true;
   try{
     await waitFlush();
-    EID=id; try{localStorage.setItem(KEY+'-ev',id)}catch(e){}
+    EID=id; try{localStorage.setItem(KEY+'-ev',id)}catch(e){} knownAdd(id);
     setUrlEvent(id);
     FLASH={}; PEDIT.clear(); UNDO=null; $('#undo').classList.remove('on'); FOCUS=null;
     const ev=EVENTS.find(e=>e.id===id);
@@ -2906,8 +2925,13 @@ function renderEvBtn(){ const b=$('#evBtn'); if(!b) return; $('#bShare').style.d
 let EVEDIT='';
 function evNewOpen(on){ $('#evNewBox').style.display=on?'':'none'; $('#evAddBtn').style.display=on?'none':''; if(on){ $('#evCancel').style.display=EVENTS.length?'':'none'; $('.ev-copy').style.display=(EID&&S.members.length)?'':'none'; setTimeout(()=>$('#evNew').focus(),50) } }
 function openEvModal(force){ EVEDIT=''; renderEvList(); evNewOpen(!EVENTS.length); $('#evModal').classList.add('on'); $('#evClose').style.display=(force||!EID)?'none':''; $('#evNoneMsg').style.display=EVENTS.length?'none':''; }
+// ===== v17: 活動列表只顯示自己建立或打開過的 =====
+let KNOWN=null, EVALL=false;
+function knownAdd(id){ if(!id) return; KNOWN=KNOWN||[]; if(!KNOWN.includes(id)){ KNOWN.push(id); try{localStorage.setItem(KEY+'-known',JSON.stringify(KNOWN))}catch(e){} } }
+function knownInit(want,hasUrl){ try{ KNOWN=JSON.parse(localStorage.getItem(KEY+'-known')||'null') }catch(e){ KNOWN=null }
+  if(!Array.isArray(KNOWN)){ KNOWN=hasUrl&&want?[want]:EVENTS.map(e=>e.id); try{localStorage.setItem(KEY+'-known',JSON.stringify(KNOWN))}catch(e){} } }
 function renderEvList(){
-  const es=evSorted();
+  const all=evSorted(); const es=(EVALL||!KNOWN)?all:all.filter(e=>KNOWN.includes(e.id)||e.id===EID); const hid=all.length-es.length;
   $('#evListT').style.display=es.length?'':'none';
   $('#evList').innerHTML=es.map(e=>{ const cur=e.id===EID, ed=EVEDIT===e.id, nm=e.name||'(未命名活動)';
     if(ed) return `<div class="evc editing" data-eid="${e.id}">
@@ -2920,7 +2944,8 @@ function renderEvList(){
         <span class="evc-t"><b>${esc(nm)}</b><small>${e.d?esc(e.d):'未填日期'}${e.closed?'<em class="evc-end">已結束</em>':''}</small></span>
         ${cur?'<span class="evc-cur"><i class="i i-check"></i> 目前開啟</span>':'<span class="evc-go">開啟 ›</span>'}
       </button>
-      <button type="button" class="evc-edit" data-evedit title="改名稱、日期或刪除" aria-label="編輯"><i class="i i-edit"></i></button></div>`}).join('');
+      <button type="button" class="evc-edit" data-evedit title="改名稱、日期或刪除" aria-label="編輯"><i class="i i-edit"></i></button></div>`}).join('')
+    +(hid>0?`<button type="button" class="ev-all" data-evall>還有 ${hid} 個別人建立的活動，點這裡顯示</button>`:EVALL&&KNOWN&&all.some(e=>!KNOWN.includes(e.id)&&e.id!==EID)?`<button type="button" class="ev-all" data-evall>只顯示我的活動</button>`:'');
 }
 $('#evBtn').onclick=()=>openEvModal(false);
 $('#evClose').onclick=()=>{ if(EID) $('#evModal').classList.remove('on') };
@@ -2929,13 +2954,13 @@ $('#evAddBtn').onclick=()=>{ EVEDIT=''; renderEvList(); evNewOpen(true) };
 $('#evCancel').onclick=()=>evNewOpen(false);
 $('#evList').addEventListener('input',e=>{ const row=e.target.closest('[data-eid]'); const ev=EVENTS.find(x=>x.id===row.dataset.eid); if(!ev) return; const f=e.target.dataset.evf; if(!f) return; ev[f]=e.target.value; put('events/'+ev.id,{[f]:ev[f]}); if(ev.id===EID&&f==='name'){S.title=ev.name; $('#title').value=ev.name; renderEvBtn()} });
 $('#evList').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing&&e.target.dataset.evf){ e.preventDefault(); EVEDIT=''; renderEvList() } });
-$('#evList').addEventListener('click',async e=>{ const row=e.target.closest('[data-eid]'); if(!row) return; const id=row.dataset.eid; const ev=EVENTS.find(x=>x.id===id);
+$('#evList').addEventListener('click',async e=>{ if(e.target.closest('[data-evall]')){ EVALL=!EVALL; renderEvList(); return } const row=e.target.closest('[data-eid]'); if(!row) return; const id=row.dataset.eid; const ev=EVENTS.find(x=>x.id===id);
   if(e.target.closest('[data-evedit]')){ EVEDIT=id; evNewOpen(false); renderEvList(); const el=document.querySelector(`[data-eid="${id}"] [data-evf="name"]`); el&&el.focus(); return }
   if(e.target.closest('[data-evdone]')){ EVEDIT=''; renderEvList(); toast('已儲存'); return }
   if(e.target.closest('[data-evopen]')){ $('#evModal').classList.remove('on'); if(id===EID) return; await openEvent(id); toast('已切換到「'+(ev.name||'')+'」'); return }
   const del=e.target.closest('[data-evdel]'); if(del){ if(!confirmInline(del,`會刪除「${ev.name||''}」的所有資料，再按一次確認`)) return;
     try{ await waitFlush(); await gas('deleteEvent',id,myInfo()); EVENTS=EVENTS.filter(x=>x.id!==id); EVEDIT=''; toast('已刪除活動');
-      if(id===EID){ const nx=evSorted()[0]; if(nx){ await openEvent(nx.id) } else { EID=''; S=blank(); $('#wrap').classList.add('noev'); renderAll() } }
+      if(id===EID){ const nx=evSorted().find(x=>KNOWN&&KNOWN.includes(x.id))||evSorted()[0]; if(nx){ await openEvent(nx.id) } else { EID=''; S=blank(); $('#wrap').classList.add('noev'); renderAll() } }
       renderEvList(); $('#evNoneMsg').style.display=EVENTS.length?'none':''; if(!EVENTS.length) evNewOpen(true); renderEvBtn(); $('#evClose').style.display=EID?'':'none';
     }catch(err){ toast('刪除失敗，請再試一次') } }
 });
@@ -2957,7 +2982,8 @@ async function startShared(){
   try{ const r=await gas('sync',0,myInfo(),want); ME=r.me||''; PEERS=r.peers||[]; lastVer=r.ver||0; APPURL=location.origin+location.pathname;
     (r.docs||[]).forEach(d=>{ if(String(d.path).startsWith('events/')&&d.data) EVENTS.push({id:String(d.path).split('/')[1],...d.data}) });
     setupNick();
-    const pick=EVENTS.find(e=>e.id===want)||evSorted()[0];
+    const hasUrl=!!new URLSearchParams(location.search).get('e'); knownInit(want,hasUrl);
+    const pick=EVENTS.find(e=>e.id===want)||evSorted().find(e=>KNOWN.includes(e.id))||evSorted()[0]; if(pick) knownAdd(pick.id);
     if(pick){ EID=pick.id; S=blank(); S.title=pick.name||''; applyDocs((r.docs||[]).filter(d=>!String(d.path).startsWith('events/'))); initialLoad=false;
       setUrlEvent(EID); try{localStorage.setItem(KEY+'-ev',EID)}catch(e){}
       if(pick.id!==want&&want) toast('找不到指定的活動，已開啟最近的活動');
@@ -2968,7 +2994,7 @@ async function startShared(){
     let evs=null; try{ evs=JSON.parse(localStorage.getItem(KEY+'-evs')||'null') }catch(_){}
     const id=(evs||[]).some(x=>x.id===want)?want:''; const sn=id&&loadSnap(id);
     if(!sn||!sn.S){ setSync('err','連不上網路，請稍後重新整理'); setTimeout(()=>location.reload(),20000); return }
-    EVENTS=evs; EID=id; S=sn.S; lastVer=sn.ver||0; APPURL=location.origin+location.pathname; initialLoad=false; setupNick(); renderAll(); OFFLINE=true; offMsg(); toast('目前離線，先顯示上次的資料');
+    EVENTS=evs; EID=id; S=sn.S; knownInit(id,!!new URLSearchParams(location.search).get('e')); lastVer=sn.ver||0; APPURL=location.origin+location.pathname; initialLoad=false; setupNick(); renderAll(); OFFLINE=true; offMsg(); toast('目前離線，先顯示上次的資料');
   }
   restoreOut(); if(Object.keys(OUT).length){ if(!OFFLINE) schedFlush(300); else offMsg() }
   setInterval(()=>{ if(OFFLINE&&Object.keys(OUT).length&&!sending) flushAll(); poll() },2500);
@@ -2984,7 +3010,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v17・2026.12.06';
+const APP_VER='v18・2026.12.06';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#insGo').style.display='' });
