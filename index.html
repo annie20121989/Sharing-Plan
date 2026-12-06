@@ -1188,6 +1188,8 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
 @media (min-width:681px){ #xfer{display:grid;grid-template-columns:1fr 1fr;gap:8px}#xfer .xf-note,#xfer .xacc,#xfer>.lbl{grid-column:1/-1} }
 /* v16 */.me-x:empty{display:none}
 /* v18 照片 */
+.pmap .fc-h .pm-save{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:800;white-space:nowrap}
+.pm-tip{padding:10px 14px 14px;color:var(--mute);font-size:calc(13px + var(--fs-bump));font-weight:600;text-align:center}
 @media (max-width:680px){ .sec-plan .h2acts #addPlan{grid-column:1/-1} }
 .phv-x{flex:none;width:44px!important;min-width:44px;max-width:44px}
 .ph-strip{display:flex;gap:6px;margin-top:7px}
@@ -2392,10 +2394,15 @@ const MHX={rose:['#B0868E','#8C6870','#F6ECEE'],apricot:['#D09A80','#9A6450','#F
 const MAP_HUES=['rose','apricot','lilac','celadon','moss','haze','ochre','sage'];
 function mapStops(){ const ps=plansAll().filter(p=>p.d); const out=[]; let di=-1, last='';
   ps.forEach(p=>{ if(p.d!==last){ di++; last=p.d; out.k=0 } out.k=(out.k||0)+1; out.push({d:p.d,di,k:out.k,p}) }); return out }
-function drawPlanMap(bare){
+// ===== v19: 插畫地圖上的拍立得照片 =====
+const THC={}; let THT=null;
+function thImg(ph){ if(THC[ph.id]) return THC[ph.id]; const im=new Image(); im.onload=()=>{ im.ok=1; clearTimeout(THT); THT=setTimeout(()=>{ MAPSIG=''; renderPlanMap() },120) }; im.src=ph.th||phSrc(ph); THC[ph.id]=im; return im }
+function thReady(phs){ return Promise.all(phs.map(ph=>{ const im=thImg(ph); return im.ok||im.complete?null:new Promise(r=>{ im.addEventListener('load',r,{once:true}); im.addEventListener('error',r,{once:true}); setTimeout(r,3000) }) })) }
+function drawPlanMap(bare,journal){
   const SC=2,W=600,F='"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif';
-  const stops=mapStops(), days=tripDays(); const COLS=3,PADX=100,TOP=bare?96:160,ROWH=182;
-  const rows=Math.max(1,Math.ceil(stops.length/COLS)); const H=TOP+(rows-1)*ROWH+240;
+  const stops=mapStops(), days=tripDays(); stops.forEach(s=>{ s.ph=photosOf(s.p.id) }); const anyPh=stops.some(s=>s.ph.length);
+  const COLS=3,PADX=100,TOP=bare?96:160,ROWH=anyPh?272:182;
+  const rows=Math.max(1,Math.ceil(stops.length/COLS)); const H=TOP+(rows-1)*ROWH+240+(anyPh?92:0);
   const cv=document.createElement('canvas'); cv.width=W*SC; cv.height=H*SC; const x=cv.getContext('2d'); x.scale(SC,SC);
   let seed=7; for(const c of String(EID||S.title||'map')) seed=(seed*31+c.charCodeAt(0))>>>0; const rnd=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296 };
   const rr=(X,Y,w,h,r)=>{ x.beginPath(); if(x.roundRect) x.roundRect(X,Y,w,h,r); else x.rect(X,Y,w,h) };
@@ -2419,7 +2426,7 @@ function drawPlanMap(bare){
   if(!bare){ x.fillStyle='#3F363A'; x.fillRect(0,0,W,6); ['rose','apricot','ochre','moss','sage','celadon','haze','lilac'].forEach((h,i)=>{ x.fillStyle=MHX[h][0]; x.fillRect(i*W/8,6,W/8+1,3) });
   x.textAlign='left'; x.fillStyle=MHX.rose[0]; x.font=`800 18px ${F}`; x.fillText('◆',28,48);
   const fit=(t,max)=>{ if(x.measureText(t).width<=max) return t; while(t&&x.measureText(t+'…').width>max) t=t.slice(0,-1); return t+'…' };
-  x.fillStyle='#3A3236'; x.font=`800 25px ${F}`; x.fillText(fit((S.title||'旅行')+'｜路線地圖',W-150),54,48);
+  x.fillStyle='#3A3236'; x.font=`800 25px ${F}`; x.fillText(fit((S.title||'旅行')+(journal?'｜旅遊札記':'｜路線地圖'),W-150),54,48);
   x.fillStyle='#7D7176'; x.font=`600 15px ${F}`; x.fillText(days.length?`${fmtD(days[0])} ～ ${fmtD(days[days.length-1])}・共 ${days.length} 天`:'',30,76); }
   if(!stops.length){ x.fillStyle='#7D7176'; x.font=`500 15px ${F}`; x.textAlign='center'; x.fillText('還沒有排日期的行程，排好後會畫出路線',W/2,TOP+40); return cv }
   // 位置（蛇行）
@@ -2445,15 +2452,31 @@ function drawPlanMap(bare){
     let y=s.Y+40;
     if(s.p.t){ x.font=`800 13px ${F}`; const tw=x.measureText(s.p.t).width+14; x.fillStyle=MHX[MAP_HUES[s.di%8]][2]; rr(s.X-tw/2,s.Y+27,tw,19,9.5); x.fill(); x.fillStyle=dk; x.fillText(s.p.t,s.X,s.Y+37); y=s.Y+60 }
     const lines=wrap(s.p.n||'(未命名行程)',170,`800 16px ${F}`,2); x.fillStyle='#3A3236'; x.font=`800 16px ${F}`; lines.forEach((l,li)=>x.fillText(l,s.X,y+li*20));
-    if(s.p.loc&&s.p.loc!==s.p.n){ const lc=wrap(s.p.loc,170,`600 13px ${F}`,1); x.fillStyle='#8A7D82'; x.font=`600 13px ${F}`; x.fillText(lc[0],s.X,y+lines.length*20) } });
+    let yb=y+lines.length*20;
+    if(s.p.loc&&s.p.loc!==s.p.n){ const lc=wrap(s.p.loc,170,`600 13px ${F}`,1); x.fillStyle='#8A7D82'; x.font=`600 13px ${F}`; x.fillText(lc[0],s.X,y+lines.length*20); yb+=16 }
+    if(s.ph.length) polaroid(s,yb+4,c) });
+  function polaroid(s,top,col){ const n=s.ph.length, im=thImg(s.ph[0]); const pw=84,ph=96,pad=6,iw=pw-pad*2; const ang=((rnd()-.5)*8)*Math.PI/180;
+    const card=(dx,dy,a,img)=>{ x.save(); x.translate(s.X+dx,top+ph/2+dy); x.rotate(a);
+      x.shadowColor='rgba(58,50,54,.22)'; x.shadowBlur=8; x.shadowOffsetY=3; x.fillStyle='#fff'; x.fillRect(-pw/2,-ph/2,pw,ph); x.shadowColor='transparent';
+      x.strokeStyle='#EFE6E8'; x.lineWidth=1; x.strokeRect(-pw/2,-ph/2,pw,ph);
+      if(img){ x.fillStyle='#EFE8EA'; x.fillRect(-pw/2+pad,-ph/2+pad,iw,iw);
+        if(img.ok&&img.naturalWidth){ const sw=img.naturalWidth, sh=img.naturalHeight, m=Math.min(sw,sh); x.drawImage(img,(sw-m)/2,(sh-m)/2,m,m,-pw/2+pad,-ph/2+pad,iw,iw) }
+        // 紙膠帶
+        x.fillStyle=col; x.globalAlpha=.55; x.save(); x.translate(0,-ph/2+1); x.rotate(-.12); x.fillRect(-20,-7,40,14); x.restore(); x.globalAlpha=1 }
+      x.restore() };
+    if(n>1) card(7,4,ang+.14,null);
+    card(0,0,ang,im);
+    if(n>1){ const lab='+'+(n-1); x.font=`800 12px ${F}`; const w=x.measureText(lab).width+12; x.fillStyle=col; rr(s.X+pw/2-w+4,top+ph-12,w,20,10); x.fill(); x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(lab,s.X+pw/2-w/2+4,top+ph-1.5) } }
   x.textAlign='right'; x.textBaseline='middle'; x.fillStyle='#7D8A9A'; x.font=`600 13px ${F}`; if(!bare) x.fillText('分帳小幫手',W-16,H-14);
   return cv }
 let MAPSIG='';
 function renderPlanMap(){ const box=$('#planMap'); if(!box) return; const st=mapStops();
   if(!st.length){ box.innerHTML=''; MAPSIG=''; return }
-  const sig=JSON.stringify([S.title,EID,tripDays(),st.map(s=>[s.d,s.p.t,s.p.n,s.p.loc,s.p.tm,s.p.tmin])]); if(sig===MAPSIG&&box.firstChild) return; MAPSIG=sig;
+  const phs=st.flatMap(s=>photosOf(s.p.id)); phs.forEach(thImg);
+  const sig=JSON.stringify([S.title,EID,tripDays(),st.map(s=>[s.d,s.p.t,s.p.n,s.p.loc,s.p.tm,s.p.tmin,photosOf(s.p.id).map(ph=>ph.id+(THC[ph.id]&&THC[ph.id].ok?1:0))])]); if(sig===MAPSIG&&box.firstChild) return; MAPSIG=sig;
   let url=''; try{ url=drawPlanMap(true).toDataURL('image/png') }catch(e){}
-  box.innerHTML=`<div class="fcard pmap"><div class="fc-h"><span class="pd-no pm-ic"><i class="i i-map"></i></span><b>路線插畫地圖</b></div>${url?`<img class="mapimg" src="${url}" alt="路線插畫地圖">`:''}</div>` }
+  box.innerHTML=`<div class="fcard pmap"><div class="fc-h"><span class="pd-no pm-ic"><i class="i i-map"></i></span><b>路線插畫地圖</b><span class="sp"></span><button type="button" class="pm-save noprint" data-mapsave><i class="i i-image"></i>${phs.length?'存成旅遊札記':'存成圖片'}</button></div>${url?`<img class="mapimg" src="${url}" alt="路線插畫地圖">`:''}${phs.length?'':'<div class="pm-tip">在行程裡加照片，地圖上就會出現小小的拍立得</div>'}</div>` }
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-mapsave]'); if(!b) return; const phs=mapStops().flatMap(s=>photosOf(s.p.id)); if(phs.length) toast('正在畫旅遊札記…'); await thReady(phs); openImg(null,drawPlanMap(false,phs.length>0),(S.title||'行程')+(phs.length?'_旅遊札記':'_路線地圖')) });
 
 // ===== v12.2: 行程總表 =====
 const ICON_PLAN='<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
@@ -3124,7 +3147,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v19・2026.12.06';
+const APP_VER='v20・2026.12.06';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#insGo').style.display='' });
