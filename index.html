@@ -1214,8 +1214,8 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
 .pm-tip{padding:10px 14px 14px;color:var(--mute);font-size:calc(13px + var(--fs-bump));font-weight:600;text-align:center}
 @media (max-width:680px){ .sec-plan .h2acts #addPlan{grid-column:1/-1} }
 .phv-x{flex:none;width:44px!important;min-width:44px;max-width:44px}
-.ph-strip{display:flex;gap:6px;margin-top:7px}
-.ph-t{position:relative;width:46px;height:46px;padding:0!important;border:none!important;border-radius:9px!important;overflow:hidden;background:#EFE8EA!important;flex:none;min-height:0!important}
+.ph-strip{display:grid;grid-template-columns:repeat(4,minmax(0,46px));gap:6px;margin-top:7px;max-width:100%}
+.ph-t{position:relative;width:100%;height:auto;aspect-ratio:1/1;padding:0!important;border:none!important;border-radius:9px!important;overflow:hidden;background:#EFE8EA!important;flex:none;min-height:0!important}
 .ph-t img,.ph-c img{width:100%;height:100%;object-fit:cover;display:block}
 .ph-t.more b{position:absolute;inset:0;display:grid;place-items:center;background:rgba(40,30,35,.5);color:#fff;font-size:14px}
 .ph-grid,.alb-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -2486,6 +2486,7 @@ function remindText(who){
   payers.forEach(nm=>{ const r=C.rows.find(z=>(z.m.n||'(未命名)')===nm);
     t+=`\n${nm}：應攤 ${CS()}${fmt(r?r.lodge+r.food:0)}，已先付 ${CS()}${fmt(r?r.pd:0)}\n`;
     left.filter(x=>x.from===nm).forEach(x=>{ const p=payOf(x.to); t+=`👉 轉 ${CS()}${fmt(x.v)} 給 ${x.to}${p?`（${p}）`:''}\n` });
+    if(r&&Math.round(r.bal)<0) t+=`（你會先收到大家轉來的錢，比你該拿的多一點，收到後把上面這筆轉出去就好）\n`;
     const gap=Math.round(r?r.bal:0)-X.filter(x=>x.from===nm).reduce((a,x)=>a+x.v,0); if(gap>=1) t+=`（另外 ${CS()}${fmt(gap)} 要等其他款項記齊後再算）\n`; });
   if(S.ccy&&S.ccy!=='TWD'&&S.rate) t+=`\n（金額為 ${S.ccy}，約 1 ${S.ccy} = ${S.rate} 台幣）\n`;
   t+=`\n轉完請到分帳小幫手點一下打勾 ✓`+(url?`\n${url}`:'');
@@ -2750,7 +2751,7 @@ function renderMe(C,X){
   box.innerHTML=`<div class="me-top"><span class="me-hi">嗨，${esc(nm)}</span><span class="sp"></span><span class="lbl">我是</span><select id="meSel">${opts}</select></div>
   <div class="me-main"><div class="me-big ${cls}"><span class="lbl">${b>0?'你還要付':b<0?'你可以收回':'目前'}</span><span class="v">${none?'還沒有帳目':b===0?'已結清 <i class="i i-check"></i>':CS()+fmt(Math.abs(b))}</span>
     ${none?'<div class="me-eq">有人付了錢、記上「誰付的」之後，這裡就會算出你要付多少。</div>':''}<div class="me-eq" ${none?'style="display:none"':''}><span class="nw">住宿 <b>${fmt(r.lodge)}</b></span> ＋ <span class="nw">餐費 <b>${fmt(r.food)}</b></span> － <span class="nw">你已先付 <b>${fmt(r.pd)}</b></span>${r.rooms.length?`<br>住：${r.rooms.map(x=>esc(x.n)).join('、')}`:''}</div></div>
-    <div class="me-x">${mine.length?`<span class="t">${b>0?'請轉帳給':'會收到'}</span>`+mine.map(x=>{const k=x.from+'>'+x.to; const ok=x.done; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${x.done?1:''}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給你'}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')+'<span class="lbl">轉完點一下打勾，大家都看得到</span>':none?'':'<span class="lbl">目前沒有需要轉帳的款項。</span>'}</div></div>`;
+    <div class="me-x">${mine.length?`<span class="t">${mine.some(x=>x.to===nm)&&mine.some(x=>x.from===nm)?'先收再轉':mine.some(x=>x.from===nm)?'請轉帳給':'會收到'}</span>`+mine.slice().sort((a,c)=>(a.from===nm)-(c.from===nm)).map(x=>{const k=x.from+'>'+x.to; const ok=x.done; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${x.done?1:''}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給你'}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')+(b<0&&mine.some(x=>x.from===nm)?(()=>{ const f=mine.find(x=>x.from===nm); return `<span class="lbl">你收到的會比該拿的多 ${CS()}${fmt(f.v)}（金額湊不剛好），收到後請把這 ${CS()}${fmt(f.v)} 轉給 ${esc(f.to)}，這樣每個人都只要轉一次。</span>` })():'')+'<span class="lbl">轉完點一下打勾，大家都看得到</span>':none?'':'<span class="lbl">目前沒有需要轉帳的款項。</span>'}</div></div>`;
 }
 const pplText=m=>{const a=num(m.a),k=num(m.k),b=num(m.b); return [a?a+' 大':'',k?k+' 小':'',b?b+' 幼':''].filter(Boolean).join(' ')||'0 人'};
 function renderOverview(C,X,todo){
@@ -3171,7 +3172,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v28・2026.12.06';
+const APP_VER='v29・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
