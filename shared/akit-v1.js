@@ -1662,7 +1662,8 @@ function routeMap(o){
   var cloud=function(cx,cy,s){ x.fillStyle='rgba(255,255,255,.95)'; x.strokeStyle='#EADFE1'; x.lineWidth=1.5; x.beginPath(); x.arc(cx,cy,14*s,Math.PI*.5,Math.PI*1.5); x.arc(cx+16*s,cy-10*s,16*s,Math.PI,Math.PI*2); x.arc(cx+34*s,cy,14*s,Math.PI*1.5,Math.PI*.5); x.closePath(); x.fill(); x.stroke() };
   if(!bare) cloud(W-150,36,1);
   // 羅盤
-  if(!bare){ var cx0=W-40,cy0=62; // 放在標題列右邊，避開第一排右邊的 Day 標籤 x.strokeStyle=HX.ochre[0]; x.fillStyle=HX.ochre[0]; x.lineWidth=1.5; x.beginPath(); x.arc(cx0,cy0,18,0,7); x.stroke();
+  // 羅盤放在標題列右邊，避開第一排右邊的 Day 標籤
+  if(!bare){ var cx0=W-40,cy0=62; x.strokeStyle=HX.ochre[0]; x.fillStyle=HX.ochre[0]; x.lineWidth=1.5; x.beginPath(); x.arc(cx0,cy0,18,0,7); x.stroke();
   x.beginPath(); x.moveTo(cx0,cy0-24); x.lineTo(cx0+5,cy0); x.lineTo(cx0,cy0+24); x.lineTo(cx0-5,cy0); x.closePath(); x.fill();
   x.font='800 10px '+F; x.textAlign='center'; x.textBaseline='middle'; x.fillText('N',cx0,cy0-32); }
   // 標題
