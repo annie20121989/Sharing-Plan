@@ -1239,6 +1239,21 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
   details.hint>summary{min-height:36px;display:inline-flex;align-items:center}
   #hiSkip{min-height:40px;padding:0 12px}
 }
+/* v30 活動日期 */
+.evf-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.evf-2 label{min-width:0}.evf-2 input{width:100%;min-width:0}
+.evf span small{font-weight:600;color:var(--mute2,#A0959A);margin-left:6px;font-size:12px}
+#evNewC{width:100%}
+.evc-form{grid-template-columns:minmax(0,1fr)!important}
+.nadd2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 12px 12px}.nadd2.one{grid-template-columns:minmax(0,1fr)}
+.nadd2 .fadd{margin:0!important;width:100%!important}
+.dq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:4px}
+.dq button{min-height:46px;padding:4px 0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.dq button b{font-size:13.5px}.dq button small{font-size:11.5px;color:var(--mute);font-weight:600}
+.dq button.on{background:var(--rose);border-color:var(--rose);color:#fff}.dq button.on small{color:#fff}
+body.noplans #planAlbum,body.noplans #planIcs,body.noplans #planTxt,body.noplans #planImg{display:none!important}
+.fs-body .chips .chip{position:relative;gap:6px}
+.fs-body .chips .chip small{position:absolute;top:-8px;right:-4px;background:var(--soft,#F4ECEF);border:1px solid var(--line);border-radius:999px;padding:0 6px;font-size:11px!important;line-height:16px}
 /* 往左滑刪除 */
 .evc.evsw{position:relative;display:block}
 .evc-sw{position:absolute;right:0;top:0;bottom:0;width:92px;border:none;border-radius:0;background:var(--danger);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:calc(13.5px + var(--fs-bump));padding:0}
@@ -1461,7 +1476,8 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <div class="ev-new" id="evNewBox" style="display:none">
     <div class="ev-new-t">建立新活動</div>
     <label class="evf"><span>活動名稱</span><input id="evNew" placeholder="例如：2027 墾丁三天兩夜" maxlength="40"></label>
-    <label class="evf"><span>日期（可不填）</span><input id="evNewD" placeholder="例如：1/20–1/22" maxlength="30"></label>
+    <div class="evf-2"><label class="evf"><span>出發日<small>可不填</small></span><input type="date" id="evNewS"></label><label class="evf"><span>回程日</span><input type="date" id="evNewE"></label></div>
+    <label class="evf"><span>花錢用的幣別<small>出國選當地的，結算會換算台幣</small></span><select id="evNewC"></select></label>
     <label class="ev-copy"><input type="checkbox" id="evCopy" checked> 沿用目前活動的成員名單</label>
     <div class="ev-new-btns"><button type="button" id="evCancel">取消</button><button class="pri" id="evCreate">建立並開啟</button></div>
   </div>
@@ -1639,7 +1655,7 @@ function remove(path){
 }
 function schedFlush(ms){clearTimeout(flushT); flushT=setTimeout(flushAll,ms)}
 function fullDoc(g){
-  if(g.startsWith('events/')){ const e=EVENTS.find(x=>x.id===g.split('/')[1]); return e?{name:e.name||'',d:e.d||'',o:e.o||0,closed:e.closed||0}:null }
+  if(g.startsWith('events/')){ const e=EVENTS.find(x=>x.id===g.split('/')[1]); return e?{name:e.name||'',d:e.d||'',s:e.s||'',e:e.e||'',o:e.o||0,closed:e.closed||0}:null }
   const s=g.split('/'); const col=s[1], id=s[2];
   if(col==='meta') return {kidF:S.kidF,babyF:S.babyF,kidL:S.kidL,babyL:S.babyL,done:S.done||{},pso:S.pso||{},ccy:S.ccy||'',rate:S.rate||0,xm:S.xm||'',xh:S.xh||''};
   const o=(S[col]||[]).find(x=>x.id===id); if(!o) return null;
@@ -1831,7 +1847,7 @@ function feeHint(f){const r=evalFee(f); if(!r.ok) return `<div class="calc bad">
 function chipsHtml(r){
   const ms=members(); if(!ms.length) return '<span class="lbl">先在「成員」新增人員</span>';
   const sel=ms.filter(m=>(r.m||[]).includes(m.id));
-  return ms.map(m=>{const on=(r.m||[]).includes(m.id); return `<button type="button" class="chip ${on?'on':''}" data-mid="${m.id}" data-key="rooms/${r.id}|m" aria-pressed="${on}"><span class="box">${on?'<i class="i i-check"></i>':''}</span><span class="cn">${esc(m.n||'(未命名)')}</span><small>${r2(lodgeW(m))} 人</small></button>`}).join('')
+  return ms.map(m=>{const on=(r.m||[]).includes(m.id); return `<button type="button" class="chip ${on?'on':''}" data-mid="${m.id}" data-key="rooms/${r.id}|m" aria-pressed="${on}"><span class="box">${on?'<i class="i i-check"></i>':''}</span><span class="cn">${esc(m.n||'(未命名)')}</span>${lodgeW(m)!==1?`<small>${r2(lodgeW(m))}人</small>`:''}</button>`}).join('')
     +`<div class="picked">${sel.length?`已選 <b>${sel.map(m=>esc(m.n||'(未命名)')).join('、')}</b>（共 ${sel.length} 組・${r2(sel.reduce((a,m)=>a+lodgeW(m),0))} 人）`:'<span class="lbl">還沒選任何人</span>'}</div>`;
 }
 const MODES=[['head','照人數分','每人一樣多（小孩也算 1 人）'],['group','照家庭分','每家／每位一樣多，不管幾個人'],['custom','自己填金額','直接填每人要付多少']];
@@ -1970,7 +1986,7 @@ function refreshSheet(){ if(!FS) return; const s=$('#fsheet'); if(!s) return;
   const b0=s.querySelector('.fs-body'), sc=b0?b0.scrollTop:0, d0=s.querySelector('details.fs-more'), op=d0&&d0.open;
   s.innerHTML=sheetHtml(); fsFix(s); const b=s.querySelector('.fs-body'); if(b) b.scrollTop=sc; const d=s.querySelector('details.fs-more'); if(d&&op) d.open=true }
 function chipRow(attr,opts,cur){ return `<div class="fs-chips">${opts.map(([v,t,cls])=>`<button type="button" class="fc2 ${cls||''} ${cur===v?'on':''}" data-${attr}="${esc(v)}">${cur===v?'<i class="i i-check"></i>':''}<span>${t}</span></button>`).join('')}</div>` }
-const calcTxt=r=>!r.ok?'算式看不懂，請檢查一下':r.expr||r.v>=1000?'= '+fmt(r.v)+' 元':'要算的話，點上面的 ＋ － × ÷，例如 245 × 3';
+const calcTxt=r=>!r.ok?'算式看不懂，請檢查一下':r.expr||r.v>=1000?'= '+CS()+fmt(r.v)+(S.ccy&&num(S.rate)?'（'+NT(r.v)+'）':''):'要算的話，點上面的 ＋ － × ÷，例如 245 × 3';
 const CALCBAR='<div class="calcbar" aria-label="計算">'+[['+','＋'],['-','－'],['×','×'],['÷','÷'],['C','清除']].map(([o,t])=>`<button type="button" class="cb ${o==='C'?'cb-c':''}" data-op="${o}" tabindex="-1">${t}</button>`).join('')+'</div>';
 document.addEventListener('pointerdown',e=>{ if(e.target.closest('[data-op]')) e.preventDefault() },true);
 document.addEventListener('mousedown',e=>{ if(e.target.closest('[data-op]')) e.preventDefault() },true);
@@ -2098,7 +2114,7 @@ function renderNights(){ const C=compute();
       <span class="tot" data-gtot></span>
       <button type="button" class="fc-set noprint" data-nset title="這一晚的設定：名稱、複製、刪除"><i class="i i-sliders"></i><span>設定</span></button></div>
     <div class="catbody"><div class="flist">${rs.map(r=>rrow(r,C)).join('')||'<div class="fempty">這晚還沒有房間</div>'}</div>
-      <button type="button" class="fadd noprint" data-radd><i class="i i-plus"></i>在「${esc(g.name||'這晚')}」加一間房</button></div>
+      <div class="nadd2 ${rs.length?'':'one'}"><button type="button" class="fadd noprint" data-radd><i class="i i-plus"></i>加一間房</button>${rs.length?'<button type="button" class="fadd noprint nnx" data-gnext><i class="i i-copy"></i>連住下一晚</button>':''}</div></div>
   </div>`}).join('') || `<div class="fwelcome"><div class="fw-ic"><i class="i i-bed"></i></div><b>還沒有住宿資料</b><div>按上面的「<i class="i i-plus"></i>新增一晚」，再加房間、選誰住</div><small>每晚房間或住的人不一樣時，可以在那一晚的「設定」裡複製後再改</small></div>`;
   refreshSheet();
 }
@@ -2106,7 +2122,7 @@ function roomSheet(){ const r=S.rooms.find(x=>x.id===FS.id); if(!r) return ''; c
   return `<div data-gid="${r.g}"><div class="room" data-rid="${r.id}"><div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'加一間房':'編輯房間'}</b><small>${esc(g.name||'')}</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
     <label class="fs-l">房間／房型</label><input class="fs-in big" data-rr="n" ${k('n')} value="${esc(r.n)}" placeholder="例：家庭房、四人房 A" data-autofocus autocomplete="off" enterkeyhint="next">
-    <label class="fs-l">這間多少錢</label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-rr="f" ${k('f')} value="${esc(r.f)}" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done"></div>${CALCBAR}<div class="calc fs-calc ${fr.ok?'':'bad'}" data-calc>${calcTxt(fr)}</div>
+    <label class="fs-l">這間一晚多少錢<span class="lbl">訂房總價可以打「總價 ÷ 晚數」</span></label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-rr="f" ${k('f')} value="${esc(r.f)}" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done"></div>${CALCBAR}<div class="calc fs-calc ${fr.ok?'':'bad'}" data-calc>${calcTxt(fr)}</div>
     <label class="fs-l">誰住這間？<span class="lbl">點名字選，可以選好幾組</span></label>
     <div class="chips">${chipsHtml(r)}</div>
     ${splitHtml(r)}
@@ -2136,7 +2152,7 @@ function paySheet(){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return ''; con
     <div class="fs-grid2"><div><label class="fs-l">日期</label>${!x.d||/^\d{4}-\d{2}-\d{2}$/.test(x.d)?`<input class="fs-in" type="date" data-pp="d" ${k('d')} value="${esc(x.d)}">`:`<input class="fs-in" data-pp="d" ${k('d')} value="${esc(x.d)}" placeholder="例：10/1" autocomplete="off">`}</div><div><label class="fs-l">備註</label><input class="fs-in" data-pp="r" ${k('r')} value="${esc(x.r)}" placeholder="例：轉帳給民宿" autocomplete="off"></div></div>
   </div>
   <div class="fs-f"><button type="button" class="fs-del" data-ppdel><i class="i i-trash"></i>刪除</button><span class="sp"></span><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
-function newNight(){ if(lockGuard()) return; const g={id:nid(),name:'第 '+(S.nights.length+1)+' 晚',o:maxO(S.nights)}; S.nights.push(g); openMap[g.id]=true; saveOpen(); put('nights/'+g.id,{},true); renderAll(); openSheet('night',g.id,true); setTimeout(()=>{const i=$('#fsheet [data-ng]'); i&&i.select()},120) }
+function newNight(){ if(lockGuard()) return; const ns=nights().filter(x=>x.d).map(x=>x.d).sort(), ev=curEv(); const d=ns.length?addDays(ns[ns.length-1],1):(ev&&ev.s)||''; const g={id:nid(),name:d?fmtD(d):'第 '+(S.nights.length+1)+' 晚',d,o:maxO(S.nights)}; S.nights.push(g); openMap[g.id]=true; saveOpen(); put('nights/'+g.id,{},true); renderAll(); openSheet('night',g.id,true); setTimeout(()=>{const i=$('#fsheet [data-ng]'); i&&i.select()},120) }
 function newRoom(gid){ if(lockGuard()) return; if(!gid||!S.nights.some(g=>g.id===gid)){ if(!S.nights.length){ newNight(); return } gid=nights()[nights().length-1].id }
   openMap[gid]=true; saveOpen(); const r={id:nid(),g:gid,n:'',f:'',p:'',m:[],s:'head',x:{},xa:{},r:'',o:maxO(roomsOf(gid))}; S.rooms.push(r); put('rooms/'+r.id,{},true); renderNights(); renderSummary(); openSheet('room',r.id,true) }
 function newPay(){ if(lockGuard()) return; const x={id:nid(),t:S.pays.length?'尾款':'押金',f:'',p:getMe(),d:todayISO(),r:'',o:maxO(S.pays)}; S.pays.push(x); put('pays/'+x.id,{},true); renderPays(); renderSummary(); openSheet('pay',x.id,true) }
@@ -2373,15 +2389,16 @@ const fmtD=d=>{ if(!d) return ''; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d); i
 const byDate=(a,b)=>((a.d?0:1)-(b.d?0:1))||String(a.d||'').localeCompare(String(b.d||''))||byO(a,b);
 const dchip=d=>d?`<span class="dchip"><i class="i i-cal"></i>${fmtD(d)}</span>`:'';
 const plansAll=()=>(S.plans||[]).slice().sort((a,b)=>((a.d?0:1)-(b.d?0:1))||String(a.d||'').localeCompare(String(b.d||''))||((S.pso||{})[a.d||'_']?0:(((a.t?0:1)-(b.t?0:1))||String(a.t||'').localeCompare(String(b.t||''))))||byO(a,b));
+const evDays=()=>{ const ev=curEv(); if(!ev||!ev.s) return []; const n=Math.max(0,Math.min(60,Math.round((new Date((ev.e||ev.s)+'T00:00')-new Date(ev.s+'T00:00'))/864e5))); const o=[]; for(let i=0;i<=n;i++) o.push(addDays(ev.s,i)); return o };
 const tripDays=()=>{ const s=new Set(); (S.plans||[]).forEach(p=>p.d&&s.add(p.d)); S.nights.forEach(g=>g.d&&s.add(g.d)); S.cats.forEach(c=>c.d&&s.add(c.d)); return [...s].sort() };
-const dayNo=d=>{ const ds=tripDays(); if(!ds.length||!d) return 0; const a=new Date(ds[0]+'T00:00'), b=new Date(d+'T00:00'); return Math.round((b-a)/864e5)+1 };
+const dayNo=d=>{ const ds=tripDays(), ev=curEv(); if(!d) return 0; const f=[ds[0],ev&&ev.s].filter(Boolean).sort()[0]; if(!f) return 0; const a=new Date(f+'T00:00'), b=new Date(d+'T00:00'); return Math.round((b-a)/864e5)+1 };
 const isDefNight=n=>!String(n||'').trim()||/^第\s*\d+\s*晚$/.test(String(n).trim())||/^\d{1,2}\/\d{1,2}（.）$/.test(String(n).trim());
 const mapUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 let LASTPD='';
 const lodgeLbl=g=>{ const rs=roomsOf(g.id).map(r=>r.n||'').filter(Boolean).join('、'); return isDefNight(g.name)?(rs||'還沒排房間'):(g.name+(rs?'・'+rs:'')) };
 function plrow(p,sorting,first){ const meta=[p.loc,p.r].filter(Boolean); const phs=photosOf(p.id);
   return `${!first&&hasLeg(p)?`<div class="pl-leg"><span class="pl-legl"></span>${esc(legTxt(p))}</div>`:''}<div class="frow plrow${sorting?' sorting':''}" data-plid="${p.id}" role="button" tabindex="0"><span class="pl-t ${p.t?'':'none'}">${p.t?esc(p.t):'—'}</span><span class="fr-n"><b>${p.n?esc(p.n):'<span class="z">(未命名行程)</span>'}</b>${meta.length?`<small>${p.loc?`<i class="i i-pin"></i>${esc(p.loc)}`:''}${p.loc&&p.r?'・':''}${esc(p.r||'')}</small>`:''}${phs.length?phStrip(phs):''}</span>${sorting?`<span class="pl-mv noprint"><button type="button" data-plmv="-1" aria-label="往上"><i class="i i-up"></i></button><button type="button" data-plmv="1" aria-label="往下"><i class="i i-up dn"></i></button></span>`:p.loc?`<a class="pl-map noprint" href="${mapUrl(p.loc)}" target="_blank" rel="noopener" title="在 Google 地圖打開"><i class="i i-map"></i><span>看地圖</span></a>`:'<span></span>'}</div>` }
-function renderPlans(){ const box=$('#plans'); if(!box) return; const days=tripDays(), ps=plansAll(), und=ps.filter(p=>!p.d);
+function renderPlans(){ const box=$('#plans'); if(!box) return; document.body.classList.toggle('noplans',!(S.plans||[]).length); const days=tripDays(), ps=plansAll(), und=ps.filter(p=>!p.d);
   const dayCard=d=>{ const its=ps.filter(p=>p.d===d); const ng=nights().filter(g=>g.d===d), cs=cats().filter(c=>c.d===d); const n=dayNo(d);
     return `<div class="fcard pday"><div class="fc-h"><span class="pd-no">${d?'Day '+n:'?'}</span><b class="pd-d">${d?fmtD(d):'還沒排日期'}</b><span class="sp"></span>${d?`<span class="lbl">${its.length} 個行程</span>`:''}${d&&its.length>1?`<button type="button" class="pd-sort noprint ${PSORT===d?'on':''}" data-plsort="${d}"><i class="i i-swap"></i>${PSORT===d?'完成':'排序'}</button>`:''}</div>
       ${PSORT===d?`<div class="pd-sortbar noprint"><span>按 ↑↓ 調整順序</span><span class="sp"></span>${(S.pso||{})[d]?`<button type="button" data-plbytime="${d}">改回照時間排</button>`:''}</div>`:''}
@@ -2395,6 +2412,7 @@ function renderPlans(){ const box=$('#plans'); if(!box) return; const days=tripD
 function planSheet(){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return ''; const k=f=>`data-key="plans/${p.id}|${f}"`;
   return `<div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'新增行程':'編輯行程'}</b><small>${p.d?fmtD(p.d)+(dayNo(p.d)?'・Day '+dayNo(p.d):''):'還沒選日期'}</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
+    ${evDays().length>1?`<label class="fs-l">第幾天</label><div class="dq">${evDays().map((d,i)=>`<button type="button" class="${d===p.d?'on':''}" data-pdq="${d}"><b>D${i+1}</b><small>${mdS(d)}</small></button>`).join('')}</div>`:''}
     <div class="fs-grid2"><div><label class="fs-l">日期</label><input class="fs-in" type="date" data-pl="d" ${k('d')} value="${esc(p.d)}"></div><div><label class="fs-l">時間<span class="lbl">可不填</span></label><input class="fs-in" type="time" data-pl="t" ${k('t')} value="${esc(p.t)}"></div></div>
     <label class="fs-l">要做什麼</label><input class="fs-in big" data-pl="n" ${k('n')} value="${esc(p.n)}" placeholder="例：出發、午餐、太魯閣健行" data-autofocus autocomplete="off" enterkeyhint="next">
     <label class="fs-l">地點<span class="lbl">地址或店名都可以</span></label><input class="fs-in" data-pl="loc" ${k('loc')} value="${esc(p.loc)}" placeholder="例：花蓮東大門夜市、花蓮市中山路 1 號" autocomplete="off"><a class="loc-prev ${p.loc?'':'off'}" data-locprev href="${p.loc?mapUrl(p.loc):'#'}" target="_blank" rel="noopener"><i class="i i-map"></i><span>${p.loc?'確認位置：在 Google 地圖打開「'+esc(p.loc)+'」':'填好地點後，可以在這裡先確認位置'}</span><i class="i i-chev-r"></i></a>
@@ -2404,7 +2422,7 @@ function planSheet(){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return
     <div class="cal-row" data-calrow>${calRow(p)}</div>
   </div>
   <div class="fs-f fs-f4"><button type="button" class="fs-del" data-pldel><i class="i i-trash"></i>刪除</button><span class="sp"></span><button type="button" class="fs-next" data-pldup><i class="i i-copy"></i>複製一份</button><button type="button" class="fs-next" data-plnext><i class="i i-plus"></i>再加一個</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
-function newPlan(d){ if(lockGuard()) return; if(d===undefined){ const td=todayISO(), ds=tripDays(); d=(ds.length&&td>=ds[0]&&td<=ds[ds.length-1])?td:(LASTPD||ds[0]||'') } const p={id:nid(),d,t:'',n:'',loc:'',r:'',o:maxO(S.plans||[])}; S.plans=S.plans||[]; S.plans.push(p); put('plans/'+p.id,{},true); renderPlans(); openSheet('plan',p.id,true) }
+function newPlan(d){ if(lockGuard()) return; if(d===undefined){ const td=todayISO(), ds=[...new Set([...tripDays(),...evDays()])].sort(); d=(ds.length&&td>=ds[0]&&td<=ds[ds.length-1])?td:(LASTPD||ds[0]||'') } const p={id:nid(),d,t:'',n:'',loc:'',r:'',o:maxO(S.plans||[])}; S.plans=S.plans||[]; S.plans.push(p); put('plans/'+p.id,{},true); renderPlans(); openSheet('plan',p.id,true) }
 function bindSheet3(s){
   const onIn=e=>{ if(!FS) return; const t=e.target;
     if(t.dataset.pl&&FS.k==='plan'){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return; const f=t.dataset.pl; if(p[f]===t.value) return; p[f]=t.value; if(f==='d') LASTPD=p.d; put('plans/'+p.id,{[f]:p[f]}); if((f==='t'||f==='d')&&(S.pso||{})[p.d]) placeByTime(p); renderPlans(); if(f==='d'||f==='t'||f==='n'){ const cr=s.querySelector('[data-calrow]'); if(cr) cr.innerHTML=calRow(p) } if(f==='loc'){ const a=s.querySelector('[data-locprev]'); if(a){ a.classList.toggle('off',!p.loc); a.href=p.loc?mapUrl(p.loc):'#'; a.querySelector('span').textContent=p.loc?'確認位置：在 Google 地圖打開「'+p.loc+'」':'填好地點後，可以在這裡先確認位置' } } if(f==='d'){ const sm=s.querySelector('.fs-tt small'); if(sm) sm.textContent=p.d?fmtD(p.d)+(dayNo(p.d)?'・Day '+dayNo(p.d):''):'還沒選日期' } return }
@@ -2414,6 +2432,7 @@ function bindSheet3(s){
   s.addEventListener('click',e=>{ if(!FS||FS.k!=='plan') return; const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return;
     if(e.target.closest('[data-pldel]')){ offerUndo(`行程「${p.n||''}」`,[snap('plans',p)]); S.plans=S.plans.filter(x=>x!==p); remove('plans/'+p.id); FS=null; fsHide(); renderAll(); return }
     if(e.target.closest('[data-plnext]')){ const d=p.d; closeSheet(); newPlan(d); return }
+    const dq=e.target.closest('[data-pdq]'); if(dq){ const di=s.querySelector('[data-pl="d"]'); if(di){ di.value=dq.dataset.pdq; di.dispatchEvent(new Event('change',{bubbles:true})) } s.querySelectorAll('[data-pdq]').forEach(b=>b.classList.toggle('on',b===dq)); return }
     const tq=e.target.closest('[data-tmq]'); if(tq){ p.tmin=String(p.tmin)===tq.dataset.tmq?'':tq.dataset.tmq; put('plans/'+p.id,{tmin:p.tmin}); const mi=s.querySelector('[data-pl="tmin"]'); if(mi) mi.value=p.tmin; s.querySelectorAll('[data-tmq]').forEach(b=>b.classList.toggle('on',b.dataset.tmq===String(p.tmin))); renderPlans(); return }
     const tc=e.target.closest('[data-pltm]'); if(tc){ p.tm=p.tm===tc.dataset.pltm?'':tc.dataset.pltm; put('plans/'+p.id,{tm:p.tm}); const c=s.querySelector('[data-tmchips]'); if(c) c.innerHTML=tmChips(p); renderPlans(); return }
     if(e.target.closest('[data-pldup]')){ if(lockGuard()) return; const q={id:nid(),d:p.d,t:p.t,n:p.n,loc:p.loc,r:p.r,tm:p.tm||'',tmin:p.tmin||'',o:num(p.o)+0.01}; S.plans.push(q); put('plans/'+q.id,{},true); closeSheet(); renderPlans(); openSheet('plan',q.id,true); toast('已複製一份，可以改日期或時間'); return } });
@@ -2922,6 +2941,10 @@ document.addEventListener('click',e=>{ if(!e.target.closest('#nights,#fsheet')) 
   if(e.target.closest('[data-gdel]')){ const rs=roomsOf(g.id); if(rs.length && !confirmInline(e.target.closest('button'),`這一晚有 ${rs.length} 間房，再按一次確認刪除`)) return;
     offerUndo(`「${g.name||'這一晚'}」和 ${rs.length} 間房`,[snap('nights',g),...rs.map(r=>snap('rooms',r))]);
     S.nights=S.nights.filter(x=>x!==g); remove('nights/'+g.id); rs.forEach(r=>remove('rooms/'+r.id)); S.rooms=S.rooms.filter(r=>r.g!==g.id); renderAll(); return}
+  if(e.target.closest('[data-gnext]')){ if(lockGuard()) return; const nd=g.d?addDays(g.d,1):''; if(nd&&S.nights.some(x=>x.d===nd)){ toast(fmtD(nd)+' 已經有了，要改的話點那一晚'); return }
+    const ng={id:nid(),name:nd?fmtD(nd):(g.name||'')+'（下一晚）',d:nd,o:num(g.o)+0.5}; S.nights.push(ng); put('nights/'+ng.id,{},true);
+    roomsOf(g.id).forEach(r=>{const nr={...r,id:nid(),g:ng.id,m:[...(r.m||[])],x:{...(r.x||{})},xa:{...(r.xa||{})}}; S.rooms.push(nr); put('rooms/'+nr.id,{},true)});
+    openMap[g.id]=false; openMap[ng.id]=true; saveOpen(); renderAll(); toast(`已複製到 ${ng.name}，房間和住的人都一樣`); setTimeout(()=>{ const el=document.querySelector(`#nights [data-gid="${ng.id}"]`); el&&el.scrollIntoView({block:'center',behavior:'smooth'}) },60); return }
   if(e.target.closest('[data-gcopy]')){ if(lockGuard()) return; const ng={id:nid(),name:(g.name||'')+'（複製）',o:num(g.o)+0.5}; S.nights.push(ng); put('nights/'+ng.id,{},true);
     roomsOf(g.id).forEach(r=>{const nr={...r,id:nid(),g:ng.id,m:[...(r.m||[])],x:{...(r.x||{})},xa:{...(r.xa||{})}}; S.rooms.push(nr); put('rooms/'+nr.id,{},true)});
     openMap[ng.id]=true; renderAll(); const el=document.querySelector(`[data-key="nights/${ng.id}|name"]`); el&&el.select(); toast('已複製，記得改名稱和入住的人'); return}
@@ -3100,7 +3123,7 @@ function paintPeers(){
 }
 let hiShown=false;
 function maybeHi(){ if(MODE!=='shared'||!EID||NICK||hiShown) return; hiShown=true;
-  $('#hiList').innerHTML=members().map(m=>`<button type="button" data-hid="${m.id}">${esc(m.n||'(未命名)')}</button>`).join('');
+  $('#hiList').innerHTML=members().map(m=>`<button type="button" data-hid="${m.id}">${esc(m.n||'(未命名)')}</button>`).join(''); $('#hiName').placeholder=members().length?'不在名單上？輸入你的名字':'輸入你的名字（或你家的稱呼）';
   $('#hiModal').classList.add('on'); }
 $('#hiList').addEventListener('click',e=>{const b=e.target.closest('[data-hid]'); if(!b) return; $('#hiModal').classList.remove('on'); setMe(b.dataset.hid); toast('嗨，'+NICK+'！') });
 $('#hiOk').onclick=()=>{ const v=$('#hiName').value.trim(); if(!v){ $('#hiName').focus(); return } NICK=v.slice(0,20);
@@ -3171,7 +3194,7 @@ function renderEvList(){
   $('#evList').innerHTML=es.map(e=>{ const cur=e.id===EID, ed=EVEDIT===e.id, nm=e.name||'(未命名活動)';
     if(ed) return `<div class="evc editing" data-eid="${e.id}">
       <div class="evc-form"><label><span>活動名稱</span><input data-evf="name" value="${esc(e.name)}" placeholder="活動名稱" maxlength="40"></label>
-      <label><span>日期</span><input data-evf="d" value="${esc(e.d||'')}" placeholder="例：10/24–10/25（可不填）" maxlength="30"></label></div>
+      <div class="evf-2"><label><span>出發日</span><input type="date" data-evf="s" value="${esc(e.s||'')}"></label><label><span>回程日</span><input type="date" data-evf="e" value="${esc(e.e||'')}"></label></div>${!e.s&&e.d?`<div class="lbl">原本寫的日期：${esc(e.d)}</div>`:''}</div>
       <div class="evc-acts"><button type="button" class="evc-del" data-evdel><i class="i i-trash"></i>刪除活動</button><span class="sp"></span><button type="button" class="pri" data-evdone>完成</button></div></div>`;
     return `<div class="evc evsw ${cur?'cur':''}" data-eid="${e.id}">
       <button type="button" class="evc-sw" data-evdel tabindex="-1" aria-label="刪除活動"><i class="i i-trash"></i>刪除</button>
@@ -3200,7 +3223,9 @@ $('#evClose').onclick=()=>{ if(EID) $('#evModal').classList.remove('on') };
 $('#evModal').addEventListener('click',e=>{ if(e.target.id==='evModal'&&EID) $('#evModal').classList.remove('on') });
 $('#evAddBtn').onclick=()=>{ EVEDIT=''; renderEvList(); evNewOpen(true) };
 $('#evCancel').onclick=()=>evNewOpen(false);
-$('#evList').addEventListener('input',e=>{ const row=e.target.closest('[data-eid]'); const ev=EVENTS.find(x=>x.id===row.dataset.eid); if(!ev) return; const f=e.target.dataset.evf; if(!f) return; ev[f]=e.target.value; put('events/'+ev.id,{[f]:ev[f]}); if(ev.id===EID&&f==='name'){S.title=ev.name; $('#title').value=ev.name; renderEvBtn()} });
+$('#evList').addEventListener('input',e=>{ const row=e.target.closest('[data-eid]'); const ev=EVENTS.find(x=>x.id===row.dataset.eid); if(!ev) return; const f=e.target.dataset.evf; if(!f) return; ev[f]=e.target.value;
+  if(f==='s'||f==='e'){ if(f==='s'&&ev.s&&(!ev.e||ev.e<ev.s)){ ev.e=ev.s; const o=row.querySelector('[data-evf="e"]'); if(o) o.value=ev.e } if(f==='e'&&ev.e&&ev.s&&ev.e<ev.s){ ev.e=ev.s; e.target.value=ev.s } if(!ev.s){ ev.e='' } ev.d=evRange(ev.s,ev.e); put('events/'+ev.id,{s:ev.s||'',e:ev.e||'',d:ev.d}); if(ev.id===EID) renderAll(); return }
+  put('events/'+ev.id,{[f]:ev[f]}); if(ev.id===EID&&f==='name'){S.title=ev.name; $('#title').value=ev.name; renderEvBtn()} });
 $('#evList').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing&&e.target.dataset.evf){ e.preventDefault(); EVEDIT=''; renderEvList() } });
 $('#evList').addEventListener('click',async e=>{ if(e.target.closest('[data-evall]')){ EVALL=!EVALL; renderEvList(); return } const row=e.target.closest('[data-eid]'); if(!row) return; const id=row.dataset.eid; const ev=EVENTS.find(x=>x.id===id);
   if(e.target.closest('[data-evedit]')){ EVEDIT=id; evNewOpen(false); renderEvList(); const el=document.querySelector(`[data-eid="${id}"] [data-evf="name"]`); el&&el.focus(); return }
@@ -3214,14 +3239,24 @@ $('#evList').addEventListener('click',async e=>{ if(e.target.closest('[data-eval
     }catch(err){ toast('刪除失敗，請再試一次') } }
 });
 $('#evNew').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); $('#evCreate').click() } });
+const mdS=d=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); return m?`${+m[2]}/${+m[3]}`:'' };
+const evRange=(a,b)=>!a?'':(!b||b===a)?mdS(a):mdS(a)+'–'+mdS(b);
+function addDays(d,n){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); if(!m) return ''; const x=new Date(+m[1],+m[2]-1,+m[3]+n); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0') }
+const CCYG=[['JPY',/日本|東京|大阪|京都|北海道|沖繩|福岡|名古屋|札幌|奈良|神戶|九州|箱根|輕井澤/],['KRW',/韓國|首爾|釜山|濟州/],['EUR',/歐洲|維也納|奧地利|德國|柏林|慕尼黑|法國|巴黎|義大利|羅馬|米蘭|威尼斯|佛羅倫斯|西班牙|巴塞隆納|馬德里|荷蘭|阿姆斯特丹|比利時|葡萄牙|里斯本|希臘|芬蘭|愛爾蘭|斯洛維尼亞|克羅埃西亞|薩爾斯堡|哈修塔特/],['GBP',/英國|倫敦|蘇格蘭|愛丁堡/],['USD',/美國|紐約|洛杉磯|舊金山|夏威夷|關島|拉斯維加斯/],['THB',/泰國|曼谷|清邁|普吉/],['HKD',/香港/],['CNY',/中國|上海|北京|廈門|成都/],['SGD',/新加坡/],['VND',/越南|河內|胡志明|峴港|富國島/],['AUD',/澳洲|雪梨|墨爾本|布里斯本/],['MYR',/馬來西亞|吉隆坡|檳城|沙巴/],['PHP',/菲律賓|宿霧|長灘島|馬尼拉/]];
+const guessCcy=t=>{ for(const [c,re] of CCYG) if(re.test(t||'')) return c; return '' };
+$('#evNewC').innerHTML=CCYS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+$('#evNew').addEventListener('input',e=>{ const c=$('#evNewC'); if(c.dataset.touched) return; const g=guessCcy(e.target.value); if(g!==c.value) c.value=g });
+$('#evNewC').addEventListener('change',e=>{ e.target.dataset.touched=1 });
+$('#evNewS').addEventListener('change',e=>{ const a=e.target.value, b=$('#evNewE'); if(!a) return; const n=+((/(\d+)\s*天/.exec($('#evNew').value)||[])[1]||0); if(!b.value||b.value<a) b.value=n>1&&n<60?addDays(a,n-1):a; b.min=a });
+$('#evNewE').addEventListener('change',e=>{ const a=$('#evNewS'); if(e.target.value&&a.value&&e.target.value<a.value) e.target.value=a.value });
 $('#evCreate').onclick=async()=>{
   const name=$('#evNew').value.trim(); if(!name){ $('#evNew').focus(); toast('請先輸入活動名稱'); return }
-  const id='e'+Math.random().toString(36).slice(2,7); const ev={id,name,d:$('#evNewD').value.trim(),o:Date.now()}; EVENTS.push(ev); put('events/'+id,{},true);
+  const id='e'+Math.random().toString(36).slice(2,7); const es=$('#evNewS').value, ee=$('#evNewE').value||es; const ev={id,name,d:evRange(es,ee),s:es,e:es?ee:'',o:Date.now()}; EVENTS.push(ev); put('events/'+id,{},true);
   const seed=blank(); seed.kidF=S.kidF??0.5; seed.babyF=S.babyF??0;
   if($('#evCopy').checked&&EID) seed.members=members().map((m,i)=>({id:nid(),n:m.n,a:m.a,k:m.k,b:m.b,w:null,lw:null,o:i}));
-  seed.nights=[]; seed.cats=[];
-  $('#evNew').value=''; $('#evNewD').value=''; $('#evModal').classList.remove('on');
-  await openEvent(id,seed); toast('已建立「'+name+'」');
+  seed.nights=[]; seed.cats=[]; seed.ccy=$('#evNewC').value||''; seed.rate=0;
+  $('#evNew').value=''; $('#evNewS').value=''; $('#evNewE').value=''; $('#evNewC').value=''; delete $('#evNewC').dataset.touched; $('#evModal').classList.remove('on');
+  await openEvent(id,seed); toast('已建立「'+name+'」'); if(seed.ccy) fetchRate();
 };
 async function startShared(){
   MODE='shared'; S=blank();
@@ -3259,7 +3294,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v33・2026.12.07';
+const APP_VER='v34・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
