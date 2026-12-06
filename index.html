@@ -1233,7 +1233,7 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
 body.phv-open .toast{z-index:95!important}
 .alb{position:fixed;inset:0;z-index:66;background:var(--bg);display:none;flex-direction:column}
 .alb.on{display:flex}
-.alb-h{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.alb-h{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;background:#fff;border-bottom:1px solid var(--line)}
 .alb-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.alb-t b{font-size:18px}.alb-t small{font-size:13px;color:var(--mute);font-weight:600}
 .alb-b{flex:1;overflow:auto;padding:14px 16px 40px;-webkit-overflow-scrolling:touch;width:100%;max-width:820px;margin:0 auto}
 .alb-d{margin-bottom:18px}.alb-d h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:16px}
@@ -2257,7 +2257,7 @@ $('#phFile').addEventListener('change',e=>{ const f=e.target.files; if(f&&f.leng
 // 看大圖
 let PHV=null;
 function phList(ph){ const ps=plansAll().map(p=>p.id); return (S.photos||[]).filter(x=>ps.includes(x.p)).sort((a,b)=>(ps.indexOf(a.p)-ps.indexOf(b.p))||(num(a.o)-num(b.o))) }
-function openPhv(id){ const ph=(S.photos||[]).find(x=>x.id===id); if(!ph) return; const list=phList(ph); PHV={list:list.map(x=>x.id),i:Math.max(0,list.findIndex(x=>x.id===id))}; document.body.classList.add('phv-open'); renderPhv(); $('#phv').classList.add('on') }
+function openPhv(id){ const ph=(S.photos||[]).find(x=>x.id===id); if(!ph) return; const list=phList(ph); PHV={list:list.map(x=>x.id),i:Math.max(0,list.findIndex(x=>x.id===id))}; document.body.classList.add('phv-open'); renderPhv(); $('#phv').classList.add('on'); ovPush('phv') }
 function closePhv(){ PHV=null; $('#phv').classList.remove('on'); document.body.classList.remove('phv-open') }
 function renderPhv(){ if(!PHV) return; const id=PHV.list[PHV.i]; const ph=(S.photos||[]).find(x=>x.id===id); if(!ph){ closePhv(); return }
   const p=(S.plans||[]).find(x=>x.id===ph.p)||{}; const n=PHV.list.length;
@@ -2266,15 +2266,15 @@ function renderPhv(){ if(!PHV) return; const id=PHV.list[PHV.i]; const ph=(S.pho
   <div class="phv-f">${p.loc?`<a href="${mapUrl(p.loc)}" target="_blank" rel="noopener"><i class="i i-map"></i>地圖</a>`:''}<button type="button" data-phvsave><i class="i i-install"></i>存到手機</button>${LOCKED()?'':'<button type="button" class="del" data-phvdel><i class="i i-x"></i>刪除</button>'}</div>`;
   phFull(ph) }
 $('#phv').addEventListener('click',async e=>{ if(!PHV) return;
-  if(e.target.closest('[data-phvx]')||e.target.classList.contains('phv-m')){ closePhv(); return }
+  if(e.target.closest('[data-phvx]')||e.target.classList.contains('phv-m')){ ovBack('phv',closePhv); return }
   const g=e.target.closest('[data-phvgo]'); if(g){ PHV.i=(PHV.i+(+g.dataset.phvgo)+PHV.list.length)%PHV.list.length; renderPhv(); return }
   const ph=(S.photos||[]).find(x=>x.id===PHV.list[PHV.i]); if(!ph) return;
   if(e.target.closest('[data-phvsave]')){ const url=await phFull(ph); const p=(S.plans||[]).find(x=>x.id===ph.p)||{}; const name=(p.n||'照片')+'.jpg';
     try{ const b=await (await fetch(url)).blob(); const f=new File([b],name,{type:'image/jpeg'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return }
       const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove() }catch(err){ toast('長按照片也可以儲存') } return }
-  const d=e.target.closest('[data-phvdel]'); if(d){ if(!confirmInline(d,'再按一次刪除這張照片')) return; S.photos=S.photos.filter(x=>x!==ph); remove('photos/'+ph.id); PHV.list.splice(PHV.i,1); if(!PHV.list.length){ closePhv() } else { PHV.i=Math.min(PHV.i,PHV.list.length-1); renderPhv() } renderPlans(); refreshSheet(); if(ALB) renderAlbum(); toast('已刪除照片'); return } });
+  const d=e.target.closest('[data-phvdel]'); if(d){ if(!confirmInline(d,'再按一次刪除這張照片')) return; S.photos=S.photos.filter(x=>x!==ph); remove('photos/'+ph.id); PHV.list.splice(PHV.i,1); if(!PHV.list.length){ ovBack('phv',closePhv) } else { PHV.i=Math.min(PHV.i,PHV.list.length-1); renderPhv() } renderPlans(); refreshSheet(); if(ALB) renderAlbum(); toast('已刪除照片'); return } });
 { let x0=null; const v=document.getElementById('phv'); v.addEventListener('touchstart',e=>{ x0=e.touches.length===1?e.touches[0].clientX:null },{passive:true}); v.addEventListener('touchend',e=>{ if(x0===null||!PHV||PHV.list.length<2) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>50){ PHV.i=(PHV.i+(dx<0?1:-1)+PHV.list.length)%PHV.list.length; renderPhv() } }); }
-document.addEventListener('keydown',e=>{ if(!PHV) return; if(e.key==='Escape') closePhv(); if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ PHV.i=(PHV.i+(e.key==='ArrowRight'?1:-1)+PHV.list.length)%PHV.list.length; renderPhv() } });
+document.addEventListener('keydown',e=>{ if(!PHV) return; if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ PHV.i=(PHV.i+(e.key==='ArrowRight'?1:-1)+PHV.list.length)%PHV.list.length; renderPhv() } });
 // 相簿
 let ALB=false;
 function renderAlbum(){ const ps=plansAll(); const by={}; (S.photos||[]).forEach(ph=>{ (by[ph.p]=by[ph.p]||[]).push(ph) }); const tot=ps.reduce((a,p)=>a+(by[p.id]||[]).length,0);
@@ -2282,8 +2282,14 @@ function renderAlbum(){ const ps=plansAll(); const by={}; (S.photos||[]).forEach
   $('#alb').innerHTML=`<div class="alb-h"><div class="alb-t"><b>相簿</b><small>${tot?`${tot} 張照片・點照片看大圖`:'還沒有照片'}</small></div><button type="button" class="phv-x lt" data-albx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="alb-b">${tot?days.map(d=>`<section class="alb-d"><h4>${d?`<span class="pd-no">Day ${dayNo(d)}</span>${fmtD(d)}`:'還沒排日期'}</h4>${ps.filter(p=>(p.d||'')===d&&(by[p.id]||[]).length).map(p=>`<div class="alb-p"><div class="alb-pn"><b>${esc(p.n||'(未命名行程)')}</b>${p.t?`<span>${esc(p.t)}</span>`:''}</div><div class="alb-g">${photosOf(p.id).map(ph=>`<button type="button" class="ph-c" data-phv="${ph.id}"><img src="${phSrc(ph)}" alt=""></button>`).join('')}${PHOK()&&!LOCKED()?`<button type="button" class="ph-add" data-phadd="${p.id}"><i class="i i-plus"></i><span>加照片</span></button>`:''}</div></div>`).join('')}</section>`).join('')
     :`<div class="fwelcome"><div class="fw-ic"><i class="i i-image"></i></div><b>還沒有照片</b><div>打開任何一個行程，在「照片」按「加照片」，地標、門口、菜單都可以先放上來</div>${PHOK()?'':'<small>照片功能要等雲端程式更新後才能用</small>'}</div>`}</div>` }
-function openAlbum(){ ALB=true; renderAlbum(); $('#alb').classList.add('on'); document.body.classList.add('alb-open') }
-$('#alb').addEventListener('click',e=>{ if(e.target.closest('[data-albx]')){ ALB=false; $('#alb').classList.remove('on'); document.body.classList.remove('alb-open') } });
+function openAlbum(){ ALB=true; renderAlbum(); $('#alb').classList.add('on'); document.body.classList.add('alb-open'); ovPush('alb') }
+function closeAlb(){ ALB=false; $('#alb').classList.remove('on'); document.body.classList.remove('alb-open') }
+// 手機返回鍵／左滑返回：關掉相簿或大圖，而不是離開頁面
+function ovPush(k){ try{ history.pushState({ov:k},'') }catch(e){} }
+function ovBack(k,fn){ if(history.state&&history.state.ov===k) history.back(); else fn() }
+window.addEventListener('popstate',()=>{ const st=history.state&&history.state.ov; if(PHV&&st!=='phv') closePhv(); if(ALB&&st!=='alb'&&st!=='phv') closeAlb() });
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(PHV) ovBack('phv',closePhv); else if(ALB) ovBack('alb',closeAlb) });
+$('#alb').addEventListener('click',e=>{ if(e.target.closest('[data-albx]')) ovBack('alb',closeAlb) });
 $('#planAlbum').onclick=openAlbum;
 document.addEventListener('click',e=>{ const v=e.target.closest('[data-phv]'); if(v){ e.preventDefault(); e.stopPropagation(); openPhv(v.dataset.phv); return }
   const a=e.target.closest('[data-phadd]'); if(a){ e.preventDefault(); e.stopPropagation(); if(lockGuard()) return; if(!PHOK()){ toast('照片功能要等雲端程式更新後才能用'); return } PHTARGET=a.dataset.phadd; $('#phFile').click() } },true);
@@ -3193,7 +3199,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v24・2026.12.06';
+const APP_VER='v25・2026.12.06';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#insGo').style.display='' });
