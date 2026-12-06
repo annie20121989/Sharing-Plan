@@ -2638,7 +2638,7 @@ function compute(){
   const cnt={}; ms.forEach(m=>{if(m.n) cnt[m.n]=(cnt[m.n]||0)+1}); const dupes=Object.keys(cnt).filter(n=>cnt[n]>1);
   return {rows,planned,plannedN,foodPool,allPool,foodUn,ownUnN,catInfo,totFW,lodgeTotal,excluded,bad,orphan,catTot,nightTot,roomInfo,unassigned,payBy,lodgePaid,payNoPayer,notInRoom,dupes};
 }
-const xMode=()=>S.xm==='min'?'min':'hub';
+const xMode=()=>'hub';
 function xHub(rows){ const id=S.xh; const m=id&&rows.find(r=>r.m.id===id); if(m) return m; let best=null; rows.forEach(r=>{ if(Math.round(r.bal)<0&&(!best||r.bal<best.bal)) best=r }); return best }
 function transfers(rows){
   const D=S.done||{};
@@ -2652,8 +2652,7 @@ function transfers(rows){
   return [...pay,...get,...done] }
 function renderXmode(C){ const box=$('#xmode'); if(!box) return; if(!C.rows.some(r=>Math.round(r.bal))){ box.innerHTML=''; return }
   const H=xHub(C.rows), hub=xMode()==='hub';
-  box.innerHTML=`<div class="xm-seg"><button type="button" class="${hub?'on':''}" data-xm="hub"><b>每人只轉一次</b><small>大家都轉給同一個人</small></button><button type="button" class="${hub?'':'on'}" data-xm="min"><b>總筆數最少</b><small>有人要轉給好幾人</small></button></div>
-  ${hub&&H?`<div class="xm-hub"><span>統一收款人</span><select id="xmHub">${C.rows.map(r=>`<option value="${r.m.id}" ${r.m.id===H.m.id?'selected':''}>${esc(r.m.n||'(未命名)')}${!S.xh&&r.m.id===H.m.id?'（自動）':''}</option>`).join('')}</select></div><div class="lbl xm-tip">大家先把要付的錢轉給 <b>${esc(H.m.n||'')}</b>，${esc(H.m.n||'')} 再轉給其他先墊錢的人。每個人最多只要轉一次。</div>`:''}` }
+  box.innerHTML=`${hub&&H?`<div class="xm-hub"><span>統一收款人</span><select id="xmHub">${C.rows.map(r=>`<option value="${r.m.id}" ${r.m.id===H.m.id?'selected':''}>${esc(r.m.n||'(未命名)')}${!S.xh&&r.m.id===H.m.id?'（自動）':''}</option>`).join('')}</select></div><div class="lbl xm-tip">大家先把要付的錢轉給 <b>${esc(H.m.n||'')}</b>，${esc(H.m.n||'')} 再轉給其他先墊錢的人。每個人最多只要轉一次。</div>`:''}` }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-xm]'); if(!b) return; if(lockGuard()) return; S.xm=b.dataset.xm==='min'?'min':''; put('meta/main',{xm:S.xm}); renderSummary() });
 document.addEventListener('change',e=>{ if(e.target.id!=='xmHub') return; S.xh=e.target.value; put('meta/main',{xh:S.xh}); renderSummary() });
 function transfersMin(rows){
@@ -3187,7 +3186,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v22・2026.12.06';
+const APP_VER='v23・2026.12.06';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#insGo').style.display='' });
