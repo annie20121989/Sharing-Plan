@@ -167,6 +167,7 @@ tr.flash td{background:#F1E3E6;transition:background .6s}
 textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:260px;border:1px solid var(--input);border-radius:10px;padding:10px;background:#FCFAFA}
 .toast{z-index:70!important;position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#3A3236;color:#fff;border-radius:999px;padding:9px 18px;font-size:calc(13.5px + var(--fs-bump));opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
 .toast.on{opacity:.94}
+.toast.top{bottom:auto!important;width:max-content;top:calc(16px + env(safe-area-inset-top,0px));max-width:calc(100vw - 32px);text-align:center;border-radius:14px;z-index:200!important}
 .ro input,.ro select{pointer-events:none;background:var(--soft)}
 .ro .noprint,.ro [data-del],.ro [data-idel],.ro [data-cdel],.ro [data-up],.ro [data-iadd],.ro [data-reset]{display:none!important}
 
@@ -933,6 +934,7 @@ tr.empty-row td{grid-column:1/-1!important}
 .i-chev-d{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E")}
 .i-chev-r{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 6l6 6-6 6'/%3E%3C/svg%3E")}
 .i-plus{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+.i-trash{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E")}
 .i-edit{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 19.5h4L19 9a2.1 2.1 0 0 0-3-3L5.5 16.5z'/%3E%3Cpath d='M14 8l2.5 2.5'/%3E%3C/svg%3E")}
 .i-copy{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='11' height='11' rx='2'/%3E%3Cpath d='M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2'/%3E%3C/svg%3E")}
 .i-cart{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5h2.2l2.1 10a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6'/%3E%3Ccircle cx='9.5' cy='19.5' r='1.2'/%3E%3Ccircle cx='17' cy='19.5' r='1.2'/%3E%3C/svg%3E")}
@@ -1217,6 +1219,26 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
 .ovs-s .ck{width:24px;height:24px;border-radius:50%;border:2px solid #CFC3C7;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--mute)}
 .ovs-s.ok .ck{background:#86A08C;border-color:#86A08C;color:#fff}.ovs-s.ok .ovs-n{color:var(--mute);text-decoration:line-through}
 .ovs-n{font-weight:700;font-size:15px}.ovs-s button{min-height:0!important;padding:7px 12px!important;font-size:13.5px}
+[data-armed]{background:#B2475E!important;color:#fff!important;border-color:#B2475E!important;animation:armP .9s ease-in-out infinite alternate}
+@keyframes armP{to{box-shadow:0 0 0 4px rgba(178,71,94,.18)}}
+.fs-del.cancel{color:var(--mute)!important}
+.evc-edit{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px!important;font-weight:700;width:60px!important}
+.evc-edit .i{width:19px;height:19px}
+.evc-acts{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}.evc-acts .sp{display:none}
+.evc-acts button{min-height:48px;justify-content:center;display:flex;align-items:center;gap:6px}
+/* v28 好按：手機上所有按鈕至少 36～40px */
+@media (max-width:680px){
+  .tb-btn,#evBtn{min-height:40px}
+  .ev-h .x,.fs-h .bp-x{width:40px!important;height:40px!important;min-width:40px}
+  .frow .buy{min-height:36px}
+  .fc-h .fc-t{min-height:36px} .fc-h .fc-set{min-width:40px;min-height:36px}
+  .mw .mw-a{min-height:36px}
+  .ov-all,.fc-h .pd-sort{min-height:38px}
+  .fseg button{min-height:40px}
+  .pl-map{min-height:36px;min-width:36px;justify-content:center}
+  details.hint>summary{min-height:36px;display:inline-flex;align-items:center}
+  #hiSkip{min-height:40px;padding:0 12px}
+}
 /* v20 輸入 */
 .me-tag{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;background:var(--rose);color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:17px;vertical-align:1px}
 .fs-body .chips .chip .cn{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.fs-body .chips .chip small{flex:none;white-space:nowrap}
@@ -1923,7 +1945,9 @@ function renderCats(){
 let FS=null, LASTCAT='';
 function fsEnsure(){ let s=$('#fsheet'); if(!s){ const bg=document.createElement('div'); bg.id='fsBg'; bg.className='fs-bg'; bg.onclick=()=>closeSheet(); document.body.appendChild(bg); s=document.createElement('div'); s.id='fsheet'; s.className='fsheet'; document.body.appendChild(s); bindSheet(s); bindSheet2(s); bindSheet3(s) } return s }
 function fsHide(){ const s=$('#fsheet'); if(s) s.classList.remove('on'); const b=$('#fsBg'); if(b) b.classList.remove('on'); document.body.classList.remove('noscroll') }
-function openSheet(k,id,isNew){ if(lockGuard()) return; FS={k,id,isNew:!!isNew}; const s=fsEnsure(); s.dataset.k=k; s.innerHTML=sheetHtml(); $('#fsBg').classList.add('on'); s.classList.add('on'); document.body.classList.add('noscroll'); if(isNew) setTimeout(()=>{ const f=s.querySelector('[data-autofocus]'); f&&f.focus() },80) }
+// 新增中的表單：「刪除」改叫「取消」
+function fsFix(s){ if(!FS||!FS.isNew) return; s.querySelectorAll('.fs-del').forEach(b=>{ b.innerHTML='<i class="i i-x"></i>取消'; b.classList.add('cancel') }) }
+function openSheet(k,id,isNew){ if(lockGuard()) return; FS={k,id,isNew:!!isNew}; const s=fsEnsure(); s.dataset.k=k; s.innerHTML=sheetHtml(); fsFix(s); $('#fsBg').classList.add('on'); s.classList.add('on'); document.body.classList.add('noscroll'); if(isNew) setTimeout(()=>{ const f=s.querySelector('[data-autofocus]'); f&&f.focus() },80) }
 function closeSheet(){ if(!FS) return; const was=FS; FS=null; fsHide();
   if(was.k==='item'){ const it=S.items.find(x=>x.id===was.id); if(it&&was.isNew&&!String(it.n||'').trim()&&!String(it.f||'').trim()&&!it.p){ S.items=S.items.filter(x=>x!==it); remove('items/'+it.id) } }
   if(was.k==='room'){ const r=S.rooms.find(x=>x.id===was.id); if(r&&was.isNew&&!String(r.n||'').trim()&&!String(r.f||'').trim()&&!(r.m||[]).length){ S.rooms=S.rooms.filter(x=>x!==r); remove('rooms/'+r.id) } }
@@ -1935,7 +1959,7 @@ function refreshSheet(){ if(!FS) return; const s=$('#fsheet'); if(!s) return;
   if(!sheetAlive()){ FS=null; fsHide(); return }
   const a=document.activeElement; if(a&&s.contains(a)&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')) return;
   const b0=s.querySelector('.fs-body'), sc=b0?b0.scrollTop:0, d0=s.querySelector('details.fs-more'), op=d0&&d0.open;
-  s.innerHTML=sheetHtml(); const b=s.querySelector('.fs-body'); if(b) b.scrollTop=sc; const d=s.querySelector('details.fs-more'); if(d&&op) d.open=true }
+  s.innerHTML=sheetHtml(); fsFix(s); const b=s.querySelector('.fs-body'); if(b) b.scrollTop=sc; const d=s.querySelector('details.fs-more'); if(d&&op) d.open=true }
 function chipRow(attr,opts,cur){ return `<div class="fs-chips">${opts.map(([v,t,cls])=>`<button type="button" class="fc2 ${cls||''} ${cur===v?'on':''}" data-${attr}="${esc(v)}">${cur===v?'<i class="i i-check"></i>':''}<span>${t}</span></button>`).join('')}</div>` }
 const calcTxt=r=>!r.ok?'算式看不懂，請檢查一下':r.expr||r.v>=1000?'= '+fmt(r.v)+' 元':'要算的話，點上面的 ＋ － × ÷，例如 245 × 3';
 const CALCBAR='<div class="calcbar" aria-label="計算">'+[['+','＋'],['-','－'],['×','×'],['÷','÷'],['C','清除']].map(([o,t])=>`<button type="button" class="cb ${o==='C'?'cb-c':''}" data-op="${o}" tabindex="-1">${t}</button>`).join('')+'</div>';
@@ -1963,7 +1987,7 @@ function itemSheet(){ const i=S.items.find(x=>x.id===FS.id); if(!i) return ''; c
     ${cats().length>1?`<label class="fs-l">放在哪一組</label>${chipRow('itc',cats().map(x=>[x.id,`${esc(x.name||'未命名')}<small>${esc(FMODE_TXT(x))}</small>`,'c-grp']),i.c)}`:''}
     <details class="fs-more"${i.s||i.r?' open':''}><summary>購買地點、備註<i class="i i-chev-d"></i></summary><div class="fs-grid2"><div><label class="fs-l">購買地點</label><input class="fs-in" data-it="s" ${k('s')} value="${esc(i.s)}" placeholder="例：好市多" autocomplete="off"></div><div><label class="fs-l">備註</label><input class="fs-in" data-it="r" ${k('r')} value="${esc(i.r)}" autocomplete="off"></div></div></details>
   </div>
-  <div class="fs-f"><button type="button" class="fs-del" data-itdel><i class="i i-x"></i>刪除</button><span class="sp"></span><button type="button" class="fs-next" data-itnext><i class="i i-plus"></i>再記一筆</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
+  <div class="fs-f"><button type="button" class="fs-del" data-itdel><i class="i i-trash"></i>刪除</button><span class="sp"></span><button type="button" class="fs-next" data-itnext><i class="i i-plus"></i>再記一筆</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
 function groupSheet(){ const c=S.cats.find(x=>x.id===FS.id); if(!c) return ''; const s=c.s||'all'; const n=itemsOf(c.id).length;
   const MD=[['all','全員一起分',`所有人都分，依吃飯計費人數（小孩 ×${esc(S.kidF)}）`,'例：一起買的食材、零食、飲料'],['some','只有部分人分','勾選有參加的人，只算他們','例：只有幾家去的餐廳、某一餐'],['own','各付各的','每個品項指定是誰的，誰的誰負擔','例：各自點的東西、代買']];
   return `<div data-cid="${c.id}"><div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'新增分組':'分組設定'}</b><small>${n} 個品項</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
@@ -1974,7 +1998,7 @@ function groupSheet(){ const c=S.cats.find(x=>x.id===FS.id); if(!c) return ''; c
     <div class="gmodes">${MD.map(([k,t,d,ex])=>`<button type="button" class="gmode ${s===k?'on':''}" data-fmode="${k}" data-key="cats/${c.id}|s"><span class="gm-r">${s===k?'<i class="i i-check"></i>':''}</span><span class="gm-t"><b>${t}</b><small>${d}</small><em>${ex}</em></span></button>`).join('')}</div>
     ${s==='some'?foodSplitHtml(c,true):''}
   </div>
-  <div class="fs-f">${cats().length>1?`<button type="button" class="fs-del" data-cdel><i class="i i-x"></i>刪除這組</button>`:`<button type="button" class="fs-del" data-cdel><i class="i i-x"></i>刪除</button>`}${cats().indexOf(c)>0?'<button type="button" class="fs-next" data-up><i class="i i-up"></i>往前移</button>':''}<span class="sp"></span><button type="button" class="pri fs-ok" data-fsx>完成</button></div></div>` }
+  <div class="fs-f">${cats().length>1?`<button type="button" class="fs-del" data-cdel><i class="i i-trash"></i>刪除這組</button>`:`<button type="button" class="fs-del" data-cdel><i class="i i-trash"></i>刪除</button>`}${cats().indexOf(c)>0?'<button type="button" class="fs-next" data-up><i class="i i-up"></i>往前移</button>':''}<span class="sp"></span><button type="button" class="pri fs-ok" data-fsx>完成</button></div></div>` }
 function newItem(cid){
 if(lockGuard()) return;   if(!S.cats.length){ const c={id:nid(),name:'共同採購',s:'all',o:maxO(S.cats)}; S.cats.push(c); put('cats/'+c.id,{},true) }
   if(!cid||!S.cats.some(c=>c.id===cid)) cid=S.cats.some(c=>c.id===LASTCAT)?LASTCAT:cats()[0].id;
@@ -2046,7 +2070,7 @@ function memSheet(){ const m=S.members.find(x=>x.id===FS.id); if(!m) return ''; 
     <div class="lbl" style="margin-top:8px">吃飯：小孩 ×${esc(S.kidF)}、幼兒 ×${esc(S.babyF)}；住宿：每人都算 1</div>
     <label class="fs-l">收款方式<span class="lbl">可不填；轉帳時會直接顯示給要轉給你的人</span></label><input class="fs-in" data-mf="pay" ${k('pay')} value="${esc(m.pay||'')}" placeholder="例：國泰 013-12345678、LINE Pay 0912…" autocomplete="off">
   </div>
-  <div class="fs-f"><button type="button" class="fs-del" data-mdel><i class="i i-x"></i>刪除</button><span class="sp"></span>${FS.isNew?'<button type="button" class="fs-next" data-mnext><i class="i i-plus"></i>再新增一位</button>':''}<button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
+  <div class="fs-f"><button type="button" class="fs-del" data-mdel><i class="i i-trash"></i>刪除</button><span class="sp"></span>${FS.isNew?'<button type="button" class="fs-next" data-mnext><i class="i i-plus"></i>再新增一位</button>':''}<button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
 const sheetHtml=()=>({item:itemSheet,mem:memSheet,group:groupSheet,room:roomSheet,night:nightSheet,pay:paySheet,plan:planSheet}[FS.k]||(()=>''))();
 function memChanged(){ renderMembers(); renderNightsKeep() }
 document.addEventListener('click',e=>{ const c=e.target.closest('[data-medit]'); if(c){ openSheet('mem',c.dataset.medit); return } if(e.target.closest('[data-madd]')) newMember() });
@@ -2079,7 +2103,7 @@ function roomSheet(){ const r=S.rooms.find(x=>x.id===FS.id); if(!r) return ''; c
     ${splitHtml(r)}
     ${nights().length>1?`<label class="fs-l">放在哪一晚</label>${chipRow('rg',nights().map(x=>[x.id,esc(x.name||'未命名'),'c-grp']),r.g)}`:''}
   </div>
-  <div class="fs-f"><button type="button" class="fs-del" data-rrdel><i class="i i-x"></i>刪除</button><span class="sp"></span><button type="button" class="fs-next" data-rnext><i class="i i-plus"></i>再加一間</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div></div></div>` }
+  <div class="fs-f"><button type="button" class="fs-del" data-rrdel><i class="i i-trash"></i>刪除</button><span class="sp"></span><button type="button" class="fs-next" data-rnext><i class="i i-plus"></i>再加一間</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div></div></div>` }
 function nightSheet(){ const g=S.nights.find(x=>x.id===FS.id); if(!g) return ''; const rs=roomsOf(g.id); const C=compute();
   return `<div data-gid="${g.id}"><div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'新增一晚':'這一晚的設定'}</b><small>${rs.length} 間房・${CS()}${fmt(C.nightTot[g.id]||0)}</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
@@ -2087,7 +2111,7 @@ function nightSheet(){ const g=S.nights.find(x=>x.id===FS.id); if(!g) return '';
     <label class="fs-l">日期<span class="lbl">入住那天；選了會自動排序，也會出現在行程</span></label><input class="fs-in" type="date" data-nd data-key="nights/${g.id}|d" value="${esc(g.d||'')}">
     ${FS.isNew?'<div class="lbl" style="margin-top:10px">取好名字後，按「下一步：加房間」。</div>':`<div class="nacts"><button type="button" class="nact" data-gcopy><i class="i i-copy"></i><span><b>複製這一晚</b><small>房間和住的人一起複製，適合每晚都一樣的情況</small></span></button>${nights().indexOf(g)>0?'<button type="button" class="nact" data-gup><i class="i i-up"></i><span><b>往前移</b><small>調整晚的順序</small></span></button>':''}</div>`}
   </div>
-  <div class="fs-f"><button type="button" class="fs-del" data-gdel><i class="i i-x"></i>刪除這一晚</button><span class="sp"></span>${FS.isNew?'<button type="button" class="pri fs-ok" data-nnext>下一步：加房間</button>':'<button type="button" class="pri fs-ok" data-fsx>完成</button>'}</div></div>` }
+  <div class="fs-f"><button type="button" class="fs-del" data-gdel><i class="i i-trash"></i>刪除這一晚</button><span class="sp"></span>${FS.isNew?'<button type="button" class="pri fs-ok" data-nnext>下一步：加房間</button>':'<button type="button" class="pri fs-ok" data-fsx>完成</button>'}</div></div>` }
 function payrow(x){ const v=evalFee(x.f); return `<div class="frow prow ${x.p&&v.v?'bought':'plan'}" data-pid="${x.id}" data-pyedit role="button" tabindex="0"><span class="ptag">${esc(x.t||'')}</span><span class="fr-n"><b>${x.p?esc(mName(x.p)||'（已刪除的成員）')+' 付':'<span class="tdo">還沒選誰付</span>'}</b>${x.d||x.r?`<small>${[x.d,x.r].filter(Boolean).map(esc).join('・')}</small>`:''}</span><span class="fr-amt">${!v.ok?'<span class="bad">算式錯</span>':v.v?CS()+fmt(v.v):'<span class="tdo">未填</span>'}</span></div>` }
 function renderPays(){ const ps=pays(); $('#pays').style.display=(!ps.length&&!S.nights.length)?'none':'';
   $('#pays').innerHTML=`<div class="pay-h"><span class="pay-t">住宿付款紀錄</span><span class="lbl">押金、尾款或全額，誰付了多少</span><span class="sp"></span><button class="noprint" id="addPay"><i class="i i-plus"></i>記一筆付款</button></div>
@@ -2102,7 +2126,7 @@ function paySheet(){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return ''; con
     <label class="fs-l">誰付的</label>${ms.length?chipRow('ppay',msMe().map(mOpt),x.p||''):'<div class="lbl">先到「成員」新增大家</div>'}
     <div class="fs-grid2"><div><label class="fs-l">日期</label>${!x.d||/^\d{4}-\d{2}-\d{2}$/.test(x.d)?`<input class="fs-in" type="date" data-pp="d" ${k('d')} value="${esc(x.d)}">`:`<input class="fs-in" data-pp="d" ${k('d')} value="${esc(x.d)}" placeholder="例：10/1" autocomplete="off">`}</div><div><label class="fs-l">備註</label><input class="fs-in" data-pp="r" ${k('r')} value="${esc(x.r)}" placeholder="例：轉帳給民宿" autocomplete="off"></div></div>
   </div>
-  <div class="fs-f"><button type="button" class="fs-del" data-ppdel><i class="i i-x"></i>刪除</button><span class="sp"></span><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
+  <div class="fs-f"><button type="button" class="fs-del" data-ppdel><i class="i i-trash"></i>刪除</button><span class="sp"></span><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
 function newNight(){ if(lockGuard()) return; const g={id:nid(),name:'第 '+(S.nights.length+1)+' 晚',o:maxO(S.nights)}; S.nights.push(g); openMap[g.id]=true; saveOpen(); put('nights/'+g.id,{},true); renderAll(); openSheet('night',g.id,true); setTimeout(()=>{const i=$('#fsheet [data-ng]'); i&&i.select()},120) }
 function newRoom(gid){ if(lockGuard()) return; if(!gid||!S.nights.some(g=>g.id===gid)){ if(!S.nights.length){ newNight(); return } gid=nights()[nights().length-1].id }
   openMap[gid]=true; saveOpen(); const r={id:nid(),g:gid,n:'',f:'',p:'',m:[],s:'head',x:{},xa:{},r:'',o:maxO(roomsOf(gid))}; S.rooms.push(r); put('rooms/'+r.id,{},true); renderNights(); renderSummary(); openSheet('room',r.id,true) }
@@ -2370,7 +2394,7 @@ function planSheet(){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return
     ${MODE==='shared'?`<label class="fs-l">照片<span class="lbl">地標、門口、菜單，先放上來大家都看得到</span></label>${phGrid(p)}`:''}
     <div class="cal-row" data-calrow>${calRow(p)}</div>
   </div>
-  <div class="fs-f fs-f4"><button type="button" class="fs-del" data-pldel><i class="i i-x"></i>刪除</button><span class="sp"></span><button type="button" class="fs-next" data-pldup><i class="i i-copy"></i>複製一份</button><button type="button" class="fs-next" data-plnext><i class="i i-plus"></i>再加一個</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
+  <div class="fs-f fs-f4"><button type="button" class="fs-del" data-pldel><i class="i i-trash"></i>刪除</button><span class="sp"></span><button type="button" class="fs-next" data-pldup><i class="i i-copy"></i>複製一份</button><button type="button" class="fs-next" data-plnext><i class="i i-plus"></i>再加一個</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
 function newPlan(d){ if(lockGuard()) return; if(d===undefined){ const td=todayISO(), ds=tripDays(); d=(ds.length&&td>=ds[0]&&td<=ds[ds.length-1])?td:(LASTPD||ds[0]||'') } const p={id:nid(),d,t:'',n:'',loc:'',r:'',o:maxO(S.plans||[])}; S.plans=S.plans||[]; S.plans.push(p); put('plans/'+p.id,{},true); renderPlans(); openSheet('plan',p.id,true) }
 function bindSheet3(s){
   const onIn=e=>{ if(!FS) return; const t=e.target;
@@ -2753,8 +2777,8 @@ function renderLock(){
     sb.innerHTML=(MODE!=='shared'||L||S.members.length<2||!un.length)?'':`<div class="sn-t"><b>還有 ${un.length} 位還沒打開連結</b><span>${un.slice(0,6).map(m=>esc(m.n)).join('、')}${un.length>6?` 等 ${un.length} 位`:''}</span><small>他們打開連結、選了自己是誰之後，就會從這裡消失。</small></div><button type="button" id="snShare">傳連結</button>`; }
 }
 document.addEventListener('click',e=>{
-  const o=e.target.closest('#lkOpen'); if(o){ if(!confirmInline(o,'重新開啟後大家都可以修改，再按一次確認')) return; const ev=curEv(); if(!ev) return; ev.closed=0; put('events/'+ev.id,{closed:0}); renderAll(); renderEvList(); toast('已重新開啟，可以修改了'); return }
-  const c=e.target.closest('#evClose2'); if(c){ if(!confirmInline(c,'結束後只能查看、不能修改，再按一次確認')) return; const ev=curEv(); if(!ev) return; ev.closed=Date.now(); put('events/'+ev.id,{closed:ev.closed}); renderAll(); renderEvList(); window.scrollTo({top:0,behavior:'smooth'}); toast('活動已結束，大家辛苦了！'); return }
+  const o=e.target.closest('#lkOpen'); if(o){ if(!confirmInline(o,'重新開啟後大家都可以修改，再按一次確認','確定重新開啟？')) return; const ev=curEv(); if(!ev) return; ev.closed=0; put('events/'+ev.id,{closed:0}); renderAll(); renderEvList(); toast('已重新開啟，可以修改了'); return }
+  const c=e.target.closest('#evClose2'); if(c){ if(!confirmInline(c,'結束後只能查看、不能修改，再按一次確認','確定結束活動？')) return; const ev=curEv(); if(!ev) return; ev.closed=Date.now(); put('events/'+ev.id,{closed:ev.closed}); renderAll(); renderEvList(); window.scrollTo({top:0,behavior:'smooth'}); toast('活動已結束，大家辛苦了！'); return }
   if(e.target.closest('#snShare')){ $('#bShare').click(); return }
 });
 function markSeen(){ if(MODE!=='shared'||!EID||initialLoad) return; const id=getMe(); const m=S.members.find(x=>x.id===id); if(m&&!m.seen){ m.seen=Date.now(); put('members/'+id,{seen:m.seen}) } }
@@ -2831,8 +2855,8 @@ function renderNav(C,todo){
   $('#nvMem').textContent=S.members.length; $('#nvLodge').textContent=CS()+fmt(C.lodgeTotal); $('#nvFood').textContent=CS()+fmt(C.foodPool);
   const t=$('#nvTodo'); t.style.display=todo?'':'none'; t.querySelector('b').textContent=todo; const tb=$('#tbTodo'); if(tb) tb.textContent=todo||'';
 }
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
-function confirmInline(btn,msg){ if(btn.dataset.armed){return true} const old=btn.textContent; btn.dataset.armed=1; btn.textContent='確定?'; toast(msg); setTimeout(()=>{delete btn.dataset.armed;btn.textContent=old},2500); return false }
+function toast(t,top){const e=$('#toast');e.textContent=t;e.classList.toggle('top',!!top);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),top?3200:1800)}
+function confirmInline(btn,msg,lab){ if(btn.dataset.armed){ delete btn.dataset.armed; clearTimeout(btn._armT); return true } const old=btn.innerHTML; btn.dataset.armed=1; btn.innerHTML=lab||'<i class="i i-trash"></i>確定刪除？'; if(msg) toast(msg,true); btn._armT=setTimeout(()=>{ delete btn.dataset.armed; btn.innerHTML=old },4000); return false }
 
 // ---------- events: settings ----------
 $('#title').addEventListener('input',e=>{S.title=e.target.value; if(MODE!=='shared'){touchLocal();return} const ev=EVENTS.find(x=>x.id===EID); if(ev){ev.name=S.title; put('events/'+EID,{name:S.title}); renderEvBtn()} });
@@ -3139,14 +3163,14 @@ function renderEvList(){
     if(ed) return `<div class="evc editing" data-eid="${e.id}">
       <div class="evc-form"><label><span>活動名稱</span><input data-evf="name" value="${esc(e.name)}" placeholder="活動名稱" maxlength="40"></label>
       <label><span>日期</span><input data-evf="d" value="${esc(e.d||'')}" placeholder="例：10/24–10/25（可不填）" maxlength="30"></label></div>
-      <div class="evc-acts"><button type="button" class="evc-del" data-evdel>刪除這個活動</button><span class="sp"></span><button type="button" class="pri" data-evdone>完成</button></div></div>`;
+      <div class="evc-acts"><button type="button" class="evc-del" data-evdel><i class="i i-trash"></i>刪除活動</button><span class="sp"></span><button type="button" class="pri" data-evdone>完成</button></div></div>`;
     return `<div class="evc ${cur?'cur':''}" data-eid="${e.id}">
       <button type="button" class="evc-main" data-evopen>
         <span class="evc-ic" style="background:${cur?'var(--rose)':colorOf(nm)}">${esc(nm.slice(0,1))}</span>
         <span class="evc-t"><b>${esc(nm)}</b><small>${e.d?esc(e.d):'未填日期'}${e.closed?'<em class="evc-end">已結束</em>':''}</small></span>
         ${cur?'<span class="evc-cur"><i class="i i-check"></i> 目前開啟</span>':'<span class="evc-go">開啟 ›</span>'}
       </button>
-      <button type="button" class="evc-edit" data-evedit title="改名稱、日期或刪除" aria-label="編輯"><i class="i i-edit"></i></button></div>`}).join('')
+      <button type="button" class="evc-edit" data-evedit title="改名稱、日期或刪除" aria-label="編輯或刪除"><i class="i i-edit"></i>編輯</button></div>`}).join('')
     +(hid>0?`<button type="button" class="ev-all" data-evall>還有 ${hid} 個別人建立的活動，點這裡顯示</button>`:EVALL&&KNOWN&&all.some(e=>!KNOWN.includes(e.id)&&e.id!==EID)?`<button type="button" class="ev-all" data-evall>只顯示我的活動</button>`:'');
 }
 $('#evBtn').onclick=()=>openEvModal(false);
@@ -3212,7 +3236,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v31・2026.12.07';
+const APP_VER='v32・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
