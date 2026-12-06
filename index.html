@@ -2657,26 +2657,41 @@ function compute(){
 }
 const xMode=()=>'hub';
 function xHub(rows){ const id=S.xh; const m=id&&rows.find(r=>r.m.id===id); if(m) return m; let best=null; rows.forEach(r=>{ if(Math.round(r.bal)<0&&(!best||r.bal<best.bal)) best=r }); return best }
+const TRC={k:'',v:[]};
 function transfers(rows){
   const D=S.done||{};
   if(xMode()==='min') return transfersMin(rows).map(x=>({...x,done:x.done}));
-  // 每人只轉一次（接力）：大家轉給收款人，收款人把多的轉給下一位先墊錢的人，一個接一個
+  // 每人只轉一次：欠錢的人直接轉給先墊錢的人；萬一某人收到的比該拿的多，再由他把多的（通常很少）轉給下一位
   const nm=r=>r.m.n||'(未命名)'; const base={}; rows.forEach(r=>{ base[nm(r)]=Math.round(r.bal) });
-  const H=xHub(rows); const hn=H?nm(H):'';
-  const chain=bal=>{ const out=[]; if(!hn) return out; const cr=[];
-    Object.keys(bal).forEach(n=>{ if(n===hn) return; const v=Math.round(bal[n]); if(v>=1) out.push({from:n,to:hn,v}); else if(v<=-1) cr.push({n,v:-v}) });
-    out.sort((a,b)=>b.v-a.v); cr.sort((a,b)=>b.v-a.v); let rest=cr.reduce((a,c)=>a+c.v,0), prev=hn;
-    cr.forEach(c=>{ out.push({from:prev,to:c.n,v:rest}); rest-=c.v; prev=c.n }); return out };
-  let legacy=Object.keys(D), plan=[];
-  for(let it=0;it<5;it++){ const bal={...base}; legacy.forEach(k=>{ const [f,t]=k.split('>'), v=+D[k]||0; if(f in bal) bal[f]-=v; if(t in bal) bal[t]+=v });
-    plan=chain(bal); const keys=new Set(plan.map(x=>x.from+'>'+x.to)); const nl=Object.keys(D).filter(k=>!keys.has(k)); if(nl.join('|')===legacy.join('|')) break; legacy=nl }
+  const chain=bal=>{ const deb=[],cre=[]; Object.keys(bal).forEach(n=>{ const v=Math.round(bal[n]); if(v>=1) deb.push({n,v}); else if(v<=-1) cre.push({n,v:-v}) });
+    if(!deb.length||!cre.length) return []; const by=(x,y)=>y.v-x.v||x.n.localeCompare(y.n); deb.sort(by); cre.sort(by);
+    // 給定「每個欠錢的人轉給誰」→ 收太多的人把多的往下傳（多的人排前面），算出要轉手幾次、轉手多少
+    const build=asg=>{ const got=cre.map(()=>0); asg.forEach((c,i)=>{ got[c]+=deb[i].v }); const sur=cre.map((c,j)=>({j,s:got[j]-c.v})).filter(x=>Math.abs(x.s)>=1).sort((x,y)=>((y.s>0)-(x.s>0))||(x.s>0?y.s-x.s:x.s-y.s)||x.j-y.j);
+      const out=deb.map((d,i)=>({from:d.n,to:cre[asg[i]].n,v:d.v})); let run=0, fw=0, nf=0;
+      for(let k=0;k<sur.length-1;k++){ run+=sur[k].s; if(run>=1){ out.push({from:cre[sur[k].j].n,to:cre[sur[k+1].j].n,v:run}); fw+=run; nf++ } else if(run<=-1) return null }
+      return {out,cost:nf*1e7+fw*10+out.length} };
+    let best=null; const n=deb.length, m=cre.length;
+    if(Math.pow(m,n)<=30000){ const asg=new Array(n).fill(0);
+      const rec=i=>{ if(i===n){ const r=build(asg); if(r&&(!best||r.cost<best.cost)) best=r; return } for(let c=0;c<m;c++){ asg[i]=c; rec(i+1) } }; rec(0) }
+    else { // 人太多：照順序把每個人分給還差最多的先墊錢的人
+      const need=cre.map(c=>c.v), asg=deb.map(d=>{ let k=0; need.forEach((v,j)=>{ if(v>need[k]) k=j }); need[k]-=d.v; return k }); best=build(asg) }
+    return best?best.out.sort((x,y)=>y.v-x.v):[] };
+  // 先照原本的計畫走（已勾的轉帳若在計畫裡，計畫不變，其他人要轉給誰也不會跳來跳去）；計畫外的已轉帳當作已付款重新計算
+  const dk=Object.keys(D).filter(k=>+D[k]).sort(); let legacy=dk, plan=[], full=true;
+  const planFor=L=>{ const bal={...base}; L.forEach(k=>{ const [f,t]=k.split('>'), v=+D[k]||0; if(f in bal) bal[f]-=v; if(t in bal) bal[t]+=v }); return chain(bal) };
+  // 找最少的「計畫外已轉帳」，讓其餘已勾的轉帳都還在計畫裡 → 勾了以後其他人的轉帳對象不會變
+  const ck=JSON.stringify([base,D]); if(TRC.k===ck) return TRC.v.map(x=>({...x}));
+  const t0=performance.now();
+  if(dk.length<=8){ const subs=[]; for(let b=0;b<(1<<dk.length);b++) subs.push(b); subs.sort((x,y)=>{ const c=v=>v.toString(2).replace(/0/g,'').length; return c(x)-c(y)||x-y });
+    for(const bm of subs){ const L=dk.filter((k,i)=>bm>>i&1), p=planFor(L), keys=new Set(p.map(x=>x.from+'>'+x.to)); if(dk.every((k,i)=>(bm>>i&1)||keys.has(k))){ legacy=L; plan=p; full=false; break } if(performance.now()-t0>250) break } }
+  if(full) plan=planFor(dk);
   const pend=[], done=[];
-  plan.forEach(x=>{ const k=x.from+'>'+x.to, paid=+D[k]||0; if(paid>=x.v-0.5) done.push({...x,v:paid,done:true}); else { if(paid>0) done.push({...x,v:paid,done:true}); pend.push({...x,v:x.v-paid,done:false}) } });
+  plan.forEach(x=>{ const k=x.from+'>'+x.to, paid=full?0:(+D[k]||0); if(paid>=x.v-0.5) done.push({...x,v:paid,done:true}); else { if(paid>0) done.push({...x,v:paid,done:true}); pend.push({...x,v:x.v-paid,done:false}) } });
   legacy.forEach(k=>{ const [f,t]=k.split('>'), v=+D[k]||0; if(v&&((f in base)||(t in base))) done.push({from:f,to:t,v,done:true}) });
-  return [...pend,...done] }
+  const res=[...pend,...done]; TRC.k=ck; TRC.v=res.map(x=>({...x})); return res }
 function renderXmode(C){ const box=$('#xmode'); if(!box) return; if(!C.rows.some(r=>Math.round(r.bal))){ box.innerHTML=''; return }
   const H=xHub(C.rows), hub=xMode()==='hub';
-  box.innerHTML=`${hub&&H?`<div class="xm-hub"><span>統一收款人</span><select id="xmHub">${C.rows.map(r=>`<option value="${r.m.id}" ${r.m.id===H.m.id?'selected':''}>${esc(r.m.n||'(未命名)')}${!S.xh&&r.m.id===H.m.id?'（自動）':''}</option>`).join('')}</select></div><div class="lbl xm-tip">大家把要付的錢轉給 <b>${esc(H.m.n||'')}</b>，${esc(H.m.n||'')} 留下自己的部分，把多的轉給下一位先墊錢的人，像接力一樣。<b>每個人最多只要轉一次。</b></div>`:''}` }
+  box.innerHTML=`<div class="lbl xm-tip">欠錢的人直接轉給先墊錢的人。<b>每個人最多只要轉一次。</b>如果有人收到的比該拿的多，再把多的轉給下一位。</div>` }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-xm]'); if(!b) return; if(lockGuard()) return; S.xm=b.dataset.xm==='min'?'min':''; put('meta/main',{xm:S.xm}); renderSummary() });
 document.addEventListener('change',e=>{ if(e.target.id!=='xmHub') return; S.xh=e.target.value; put('meta/main',{xh:S.xh}); renderSummary() });
 function transfersMin(rows){
@@ -3210,7 +3225,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v26・2026.12.06';
+const APP_VER='v27・2026.12.06';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
