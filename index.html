@@ -1201,6 +1201,22 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
 .tvlink{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none}
 .tvlink span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tvlink small{color:var(--mute);font-size:13px}
 .tvlink .rt{transform:rotate(90deg);color:var(--mute)}
+.welc{background:linear-gradient(160deg,#FBF3F4,#F4F1F8);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.welc-t{font-size:19px;color:var(--ink)}
+.welc-l{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center}
+.welc-l span:last-child{display:flex;flex-direction:column;gap:2px}.welc-l b{font-size:15.5px}.welc-l small{color:var(--mute);font-size:13px}
+.welc-i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff}.welc-i .i{width:19px;height:19px}
+.welc-i.c1{background:#B0868E}.welc-i.c2{background:#86A08C}.welc-i.c3{background:#8C9DB4}
+.welc-go{font-size:13.5px;color:var(--mute);font-weight:700}
+/* v25 起步 */
+.ovstart{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px;background:#FFFCF8}
+.ovs-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ovs-h b{font-size:16px}.ovs-h .sp{flex:1}
+.ovs-h .ovs-x{width:34px;height:34px;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center}
+.ovs-bar{height:6px;border-radius:3px;background:#EFE8EA;overflow:hidden;margin-bottom:10px}.ovs-bar i{display:block;height:100%;background:#86A08C;border-radius:3px}
+.ovs-s{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.ovs-s .ck{width:24px;height:24px;border-radius:50%;border:2px solid #CFC3C7;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--mute)}
+.ovs-s.ok .ck{background:#86A08C;border-color:#86A08C;color:#fff}.ovs-s.ok .ovs-n{color:var(--mute);text-decoration:line-through}
+.ovs-n{font-weight:700;font-size:15px}.ovs-s button{min-height:0!important;padding:7px 12px!important;font-size:13.5px}
 /* v20 輸入 */
 .me-tag{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;background:var(--rose);color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:17px;vertical-align:1px}
 .fs-body .chips .chip .cn{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.fs-body .chips .chip small{flex:none;white-space:nowrap}
@@ -1320,6 +1336,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
 <div id="meCard" class="mecard" data-tab="ov" style="display:none"></div>
 <section class="card sec-ov" id="sec-ov" data-tab="ov">
   <h2><span class="n"><i class="i i-grid"></i></span>成員總覽<span class="sp"></span><span class="lbl" id="ovStat"></span><button class="noprint ov-all" data-allimg><i class="i i-image"></i>一張圖總整理</button></h2>
+  <div id="ovStart"></div>
   <div class="ovquick"><button type="button" class="oq oq-mem" data-ov="mem"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg><span><b>成員總表</b><small>人數總計、每人金額</small></span><em>›</em></button><button type="button" class="oq oq-food" data-ov="food"><svg viewBox="0 0 24 24"><path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10M17 21V3c-2 1-3 3.5-3 7h3"/></svg><span><b>餐費總表</b><small>採買清單、待買、代墊</small></span><em>›</em></button><button type="button" class="oq oq-lodge" data-ov="lodge"><svg viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></svg><span><b>住宿總表</b><small>房間、誰住哪、付款</small></span><em>›</em></button><button type="button" class="oq oq-plan" data-ov="plan"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><b>行程總表</b><small>每日行程、地點、地圖</small></span><em>›</em></button></div>
   <div class="ov-todo" id="ovTodo"></div>
   <div class="ov-seen" id="ovSeen"></div>
@@ -1402,7 +1419,13 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
 </div></div>
 <div class="modal" id="evModal"><div class="box ev-box">
   <div class="ev-h"><b>我的活動</b><button class="x" id="evClose" title="關閉"><i class="i i-x"></i></button></div>
-  <div class="warn" id="evNoneMsg" style="display:none;margin:0">還沒有任何活動，先建立第一個吧！</div>
+  <div class="welc" id="evNoneMsg" style="display:none">
+    <b class="welc-t">一起出去玩，錢交給它算</b>
+    <div class="welc-l"><span class="welc-i c1"><i class="i i-share"></i></span><span><b>傳一個連結就能一起記</b><small>朋友不用下載、不用註冊，打開就能填</small></span></div>
+    <div class="welc-l"><span class="welc-i c2"><i class="i i-swap"></i></span><span><b>自動算出誰該轉給誰</b><small>大人小孩分開算，每個人最多只轉一次</small></span></div>
+    <div class="welc-l"><span class="welc-i c3"><i class="i i-map"></i></span><span><b>行程、照片也放在一起</b><small>還能存成插畫地圖和旅遊札記</small></span></div>
+    <span class="welc-go">先幫這次出遊取個名字 👇</span>
+  </div>
   <button type="button" class="ev-add" id="evAddBtn"><i class="i i-plus"></i>建立新活動</button>
   <div class="ev-new" id="evNewBox" style="display:none">
     <div class="ev-new-t">建立新活動</div>
@@ -2650,6 +2673,7 @@ function transfersMin(rows){
 }
 function renderSummary(){
   const C=compute();
+  { const a=$('#bCopy'), h=a&&a.closest('.h2acts'); if(h){ if((C.lodgeTotal+C.foodPool)>0) h.style.removeProperty('display'); else h.style.setProperty('display','none','important') } }
   document.querySelectorAll('[data-cid]').forEach(el=>{const its=itemsOf(el.dataset.cid), t=its.filter(i=>!i.p).length, p=el.querySelector('[data-cprog]'); if(p) p.innerHTML=`${its.length} 項${t?`<b class="cp-todo">${t} 待買</b>`:its.length?'<b class="cp-ok">全買齊</b>':''}`});
   { const todo=S.items.filter(i=>!i.p), est=todo.reduce((a,i)=>a+(num(i.f)||0),0), done=S.items.filter(i=>i.p&&i.p!=='__free');
     const tip=todo.length?`<button type="button" class="todobar" data-ovtodo><span class="tb-ic"><i class="i i-cart"></i></span><span class="tb-tx"><span><b>待買 ${todo.length} 項</b>${est?`・預估 ${CS()}${fmt(est)}`:''}</span><small>買好了：點品項的「還沒買」→ 選誰付的錢（還沒買的不算進分攤）</small></span><span class="tb-go">待買清單<i class="i i-chev-r"></i></span></button><div class="todo-acts noprint"><button type="button" data-todoimg><i class="i i-image"></i>待買分工圖</button><button type="button" data-todotxt><i class="i i-copy"></i>複製待買文字</button></div>`:'';
@@ -2754,7 +2778,23 @@ function renderMe(C,X){
     <div class="me-x">${mine.length?`<span class="t">${mine.some(x=>x.to===nm)&&mine.some(x=>x.from===nm)?'先收再轉':mine.some(x=>x.from===nm)?'請轉帳給':'會收到'}</span>`+mine.slice().sort((a,c)=>(a.from===nm)-(c.from===nm)).map(x=>{const k=x.from+'>'+x.to; const ok=x.done; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${x.done?1:''}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給你'}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')+(b<0&&mine.some(x=>x.from===nm)?(()=>{ const f=mine.find(x=>x.from===nm); return `<span class="lbl">你收到的會比該拿的多 ${CS()}${fmt(f.v)}（金額湊不剛好），收到後請把這 ${CS()}${fmt(f.v)} 轉給 ${esc(f.to)}，這樣每個人都只要轉一次。</span>` })():'')+'<span class="lbl">轉完點一下打勾，大家都看得到</span>':none?'':'<span class="lbl">目前沒有需要轉帳的款項。</span>'}</div></div>`;
 }
 const pplText=m=>{const a=num(m.a),k=num(m.k),b=num(m.b); return [a?a+' 大':'',k?k+' 小':'',b?b+' 幼':''].filter(Boolean).join(' ')||'0 人'};
+// ===== v25: 新活動的起步步驟（全部完成或按 ✕ 就不再顯示）=====
+function renderStart(C){ const box=$('#ovStart'); if(!box) return; const k=KEY+'-start-'+EID; let st={}; try{ st=JSON.parse(localStorage.getItem(k)||'{}') }catch(e){}
+  if(!EID||st.off||LOCKED()||initialLoad){ box.innerHTML=''; return }
+  const money=S.items.some(i=>num(i.f))||S.rooms.some(r=>num(r.f))||S.pays.some(x=>num(x.f));
+  if(!st.seen){ st.seen=1; if(S.members.length>=3&&money) st.off=1; try{ localStorage.setItem(k,JSON.stringify(st)) }catch(e){} if(st.off){ box.innerHTML=''; return } } // 已經在用的活動不顯示
+  const steps=[['加入一起去的人',S.members.length>=2,'mem','新增成員'],['記下第一筆花費',money,'food','記一筆'],['把連結傳給朋友',!!st.shared,'share','分享'],['看看誰該轉給誰',!!st.sum,'sum','看結算']];
+  const n=steps.filter(x=>x[1]).length; if(n===steps.length){ box.innerHTML=''; return }
+  box.innerHTML=`<div class="ovstart"><div class="ovs-h"><b>開始使用</b><span class="lbl">${n} / ${steps.length}</span><span class="sp"></span><button type="button" class="ovs-x" data-startx aria-label="不再顯示"><i class="i i-x"></i></button></div>
+    <div class="ovs-bar"><i style="width:${n/steps.length*100}%"></i></div>
+    ${steps.map((x,i)=>`<div class="ovs-s ${x[1]?'ok':''}"><span class="ck">${x[1]?'<i class="i i-check"></i>':i+1}</span><span class="ovs-n">${x[0]}</span>${x[1]?'<span></span>':`<button type="button" data-startgo="${x[2]}">${x[3]}</button>`}</div>`).join('')}</div>` }
+function startMark(f){ if(!EID) return; const k=KEY+'-start-'+EID; let st={}; try{ st=JSON.parse(localStorage.getItem(k)||'{}') }catch(e){} if(st[f]) return; st[f]=1; try{ localStorage.setItem(k,JSON.stringify(st)) }catch(e){} try{ renderStart() }catch(e){} }
+document.addEventListener('click',e=>{ if(e.target.closest('[data-startx]')){ startMark('off'); return }
+  const b=e.target.closest('[data-startgo]'); if(!b) return; const g=b.dataset.startgo;
+  if(g==='share'){ startMark('shared'); showShare(); return } if(g==='sum'){ startMark('sum'); setTab('sum'); return }
+  setTab(g); setTimeout(()=>{ const t=g==='mem'?$('#addMem'):document.querySelector('[data-tab="food"] .pri'); t&&t.click() },250) });
 function renderOverview(C,X,todo){
+  try{ renderStart(C) }catch(e){}
   const g=$('#ovGrid'); if(!g) return;
   const me=getMe(), D=S.done||{};
   $('#ovStat').textContent=S.members.length?`${S.members.length} 組・共 ${CS()}${fmt(C.lodgeTotal+C.foodPool)}`:'';
@@ -2986,8 +3026,8 @@ $('#shFixSave').onclick=async()=>{ const v=$('#shFix').value.trim(); if(!v){ $('
 $('#shClose').onclick=()=>$('#shareModal').classList.remove('on');
 $('#shareModal').addEventListener('click',e=>{ if(e.target.id==='shareModal') $('#shareModal').classList.remove('on') });
 async function copyText(t,okMsg){ try{ await navigator.clipboard.writeText(t); toast(okMsg) }catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand('copy')}catch(_){}; ta.remove(); toast(ok?okMsg:'請長按連結手動複製') } }
-$('#shCopy').onclick=()=>copyText($('#shUrl').value,'已複製連結');
-$('#shCopyMsg').onclick=()=>copyText(`【${S.title}】分帳表\n${$('#shUrl').value}\n\n👉 點開直接用，不用登入\n👉 第一次打開選「你是哪一位」，就能看到自己要付多少、轉給誰\n👉 手機可以按「分享 → 加入主畫面」，變成「分帳小幫手」App`,'已複製 LINE 訊息');
+$('#shCopy').onclick=()=>startMark('shared')||copyText($('#shUrl').value,'已複製連結');
+$('#shCopyMsg').onclick=()=>startMark('shared')||copyText(`【${S.title}】分帳表\n${$('#shUrl').value}\n\n👉 點開直接用，不用登入\n👉 第一次打開選「你是哪一位」，就能看到自己要付多少、轉給誰\n👉 手機可以按「分享 → 加入主畫面」，變成「分帳小幫手」App`,'已複製 LINE 訊息');
 // Enter → 下一列同一欄；最後一列就新增一列
 document.getElementById('wrap').addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT') return;
@@ -3172,7 +3212,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v30・2026.12.07';
+const APP_VER='v31・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
