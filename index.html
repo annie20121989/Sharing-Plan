@@ -1239,6 +1239,15 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
   details.hint>summary{min-height:36px;display:inline-flex;align-items:center}
   #hiSkip{min-height:40px;padding:0 12px}
 }
+/* 往左滑刪除 */
+.evc.evsw{position:relative;display:block}
+.evc-sw{position:absolute;right:0;top:0;bottom:0;width:92px;border:none;border-radius:0;background:var(--danger);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:calc(13.5px + var(--fs-bump));padding:0}
+.evc-sw:hover{background:var(--danger)}
+.evc-sw .i{width:20px;height:20px}
+.evc-sw[data-armed]{animation:none;background:#9E2F3F}
+.evc-in{position:relative;display:flex;align-items:stretch;background:#fff;transition:transform .22s ease;touch-action:pan-y}
+.evc.cur .evc-in{background:#FFF9FA}
+.evsw.swm .evc-in{transition:none}
 /* v20 輸入 */
 .me-tag{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;background:var(--rose);color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:17px;vertical-align:1px}
 .fs-body .chips .chip .cn{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.fs-body .chips .chip small{flex:none;white-space:nowrap}
@@ -1456,7 +1465,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
     <label class="ev-copy"><input type="checkbox" id="evCopy" checked> 沿用目前活動的成員名單</label>
     <div class="ev-new-btns"><button type="button" id="evCancel">取消</button><button class="pri" id="evCreate">建立並開啟</button></div>
   </div>
-  <div class="ev-sec-t" id="evListT">點一下就能切換活動</div>
+  <div class="ev-sec-t" id="evListT">點一下切換活動・往左滑可以刪除</div>
   <div id="evList" class="ev-list"></div>
 </div></div>
 <div class="modal" id="shareModal"><div class="box share-box">
@@ -3164,16 +3173,29 @@ function renderEvList(){
       <div class="evc-form"><label><span>活動名稱</span><input data-evf="name" value="${esc(e.name)}" placeholder="活動名稱" maxlength="40"></label>
       <label><span>日期</span><input data-evf="d" value="${esc(e.d||'')}" placeholder="例：10/24–10/25（可不填）" maxlength="30"></label></div>
       <div class="evc-acts"><button type="button" class="evc-del" data-evdel><i class="i i-trash"></i>刪除活動</button><span class="sp"></span><button type="button" class="pri" data-evdone>完成</button></div></div>`;
-    return `<div class="evc ${cur?'cur':''}" data-eid="${e.id}">
+    return `<div class="evc evsw ${cur?'cur':''}" data-eid="${e.id}">
+      <button type="button" class="evc-sw" data-evdel tabindex="-1" aria-label="刪除活動"><i class="i i-trash"></i>刪除</button>
+      <div class="evc-in">
       <button type="button" class="evc-main" data-evopen>
         <span class="evc-ic" style="background:${cur?'var(--rose)':colorOf(nm)}">${esc(nm.slice(0,1))}</span>
         <span class="evc-t"><b>${esc(nm)}</b><small>${e.d?esc(e.d):'未填日期'}${e.closed?'<em class="evc-end">已結束</em>':''}</small></span>
         ${cur?'<span class="evc-cur"><i class="i i-check"></i> 目前開啟</span>':'<span class="evc-go">開啟 ›</span>'}
       </button>
-      <button type="button" class="evc-edit" data-evedit title="改名稱、日期或刪除" aria-label="編輯或刪除"><i class="i i-edit"></i>編輯</button></div>`}).join('')
+      <button type="button" class="evc-edit" data-evedit title="改名稱、日期或刪除" aria-label="編輯或刪除"><i class="i i-edit"></i>編輯</button></div></div>`}).join('')
     +(hid>0?`<button type="button" class="ev-all" data-evall>還有 ${hid} 個別人建立的活動，點這裡顯示</button>`:EVALL&&KNOWN&&all.some(e=>!KNOWN.includes(e.id)&&e.id!==EID)?`<button type="button" class="ev-all" data-evall>只顯示我的活動</button>`:'');
 }
 $('#evBtn').onclick=()=>openEvModal(false);
+/* 往左滑刪除活動 */
+const SWW=92; let SWT=null;
+function swClose(except){ document.querySelectorAll('#evList .evsw.swo').forEach(r=>{ if(r!==except){ r.classList.remove('swo'); const i=r.querySelector('.evc-in'); i.style.transform=''; const b=r.querySelector('.evc-sw'); if(b&&b.dataset.armed){ delete b.dataset.armed; clearTimeout(b._armT); b.innerHTML='<i class="i i-trash"></i>刪除' } } }) }
+$('#evList').addEventListener('touchstart',e=>{ const r=e.target.closest('.evsw'); if(!r||e.target.closest('.evc-sw')){ SWT=null; return } const t=e.touches[0]; SWT={r,x:t.clientX,y:t.clientY,dx:0,mode:'',base:r.classList.contains('swo')?-SWW:0} },{passive:true});
+$('#evList').addEventListener('touchmove',e=>{ if(!SWT) return; const t=e.touches[0]; const dx=t.clientX-SWT.x, dy=t.clientY-SWT.y;
+  if(!SWT.mode){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; SWT.mode=Math.abs(dx)>Math.abs(dy)?'h':'v'; if(SWT.mode==='h'){ swClose(SWT.r); SWT.r.classList.add('swm') } }
+  if(SWT.mode!=='h') return; e.preventDefault(); SWT.dx=dx; let v=SWT.base+dx; if(v>0) v=0; if(v<-SWW) v=-SWW-(-SWW-v)*.3; SWT.r.querySelector('.evc-in').style.transform=`translateX(${v}px)` },{passive:false});
+$('#evList').addEventListener('touchend',()=>{ if(!SWT) return; const T=SWT; SWT=null; if(T.mode!=='h') return; T.r.classList.remove('swm'); const v=T.base+T.dx; const open=v<-SWW/2; T.r.classList.toggle('swo',open); T.r.querySelector('.evc-in').style.transform=open?`translateX(${-SWW}px)`:'';
+  T.r.dataset.swj=Date.now() });
+$('#evList').addEventListener('click',e=>{ const r=e.target.closest('.evsw'); if(r&&r.dataset.swj&&Date.now()-r.dataset.swj<350){ e.stopImmediatePropagation(); e.preventDefault() } },true);
+document.addEventListener('touchstart',e=>{ if(!e.target.closest('#evList .evsw.swo')) swClose() },{passive:true});
 $('#evClose').onclick=()=>{ if(EID) $('#evModal').classList.remove('on') };
 $('#evModal').addEventListener('click',e=>{ if(e.target.id==='evModal'&&EID) $('#evModal').classList.remove('on') });
 $('#evAddBtn').onclick=()=>{ EVEDIT=''; renderEvList(); evNewOpen(true) };
@@ -3183,8 +3205,9 @@ $('#evList').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing&
 $('#evList').addEventListener('click',async e=>{ if(e.target.closest('[data-evall]')){ EVALL=!EVALL; renderEvList(); return } const row=e.target.closest('[data-eid]'); if(!row) return; const id=row.dataset.eid; const ev=EVENTS.find(x=>x.id===id);
   if(e.target.closest('[data-evedit]')){ EVEDIT=id; evNewOpen(false); renderEvList(); const el=document.querySelector(`[data-eid="${id}"] [data-evf="name"]`); el&&el.focus(); return }
   if(e.target.closest('[data-evdone]')){ EVEDIT=''; renderEvList(); toast('已儲存'); return }
+  if(row.classList.contains('swo')&&!e.target.closest('[data-evdel]')){ swClose(); return }
   if(e.target.closest('[data-evopen]')){ $('#evModal').classList.remove('on'); if(id===EID) return; await openEvent(id); toast('已切換到「'+(ev.name||'')+'」'); return }
-  const del=e.target.closest('[data-evdel]'); if(del){ if(!confirmInline(del,`會刪除「${ev.name||''}」的所有資料，再按一次確認`)) return;
+  const del=e.target.closest('[data-evdel]'); if(!del&&row.classList.contains('swo')){ swClose(); return } if(del){ if(!confirmInline(del,`會刪除「${ev.name||''}」的所有資料，再按一次確認`,del.classList.contains('evc-sw')?'<i class="i i-trash"></i>確定？':'')) return;
     try{ await waitFlush(); await gas('deleteEvent',id,myInfo()); EVENTS=EVENTS.filter(x=>x.id!==id); EVEDIT=''; toast('已刪除活動');
       if(id===EID){ const nx=evSorted().find(x=>KNOWN&&KNOWN.includes(x.id))||evSorted()[0]; if(nx){ await openEvent(nx.id) } else { EID=''; S=blank(); $('#wrap').classList.add('noev'); renderAll() } }
       renderEvList(); $('#evNoneMsg').style.display=EVENTS.length?'none':''; if(!EVENTS.length) evNewOpen(true); renderEvBtn(); $('#evClose').style.display=EID?'':'none';
@@ -3236,7 +3259,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v32・2026.12.07';
+const APP_VER='v33・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
