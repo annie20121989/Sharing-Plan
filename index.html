@@ -1255,6 +1255,7 @@ body.noplans #planAlbum,body.noplans #planIcs,body.noplans #planTxt,body.noplans
 .fs-body .chips .chip{position:relative;gap:6px}
 .fs-body .chips .chip small{position:absolute;top:-8px;right:-4px;background:var(--soft,#F4ECEF);border:1px solid var(--line);border-radius:999px;padding:0 6px;font-size:11px!important;line-height:16px}
 .xf .xnote{grid-column:2/-1;font-style:normal;font-size:12px;color:#9A6B2F;font-weight:700;display:block;text-align:left}
+body.locked #tgAll{display:none!important}
 /* 往左滑刪除 */
 .evc.evsw{position:relative;display:block}
 .evc-sw{position:absolute;right:0;top:0;bottom:0;width:92px;border:none;border-radius:0;background:var(--danger);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:calc(13.5px + var(--fs-bump));padding:0}
@@ -1974,7 +1975,7 @@ function fsEnsure(){ let s=$('#fsheet'); if(!s){ const bg=document.createElement
 function fsHide(){ const s=$('#fsheet'); if(s) s.classList.remove('on'); const b=$('#fsBg'); if(b) b.classList.remove('on'); document.body.classList.remove('noscroll') }
 // 新增中的表單：「刪除」改叫「取消」
 function fsFix(s){ if(!FS||!FS.isNew) return; s.querySelectorAll('.fs-del').forEach(b=>{ b.innerHTML='<i class="i i-x"></i>取消'; b.classList.add('cancel') }) }
-function openSheet(k,id,isNew){ if(lockGuard()) return; FS={k,id,isNew:!!isNew}; const s=fsEnsure(); s.dataset.k=k; s.innerHTML=sheetHtml(); fsFix(s); $('#fsBg').classList.add('on'); s.classList.add('on'); document.body.classList.add('noscroll'); if(isNew) setTimeout(()=>{ const f=s.querySelector('[data-autofocus]'); f&&f.focus() },80) }
+function openSheet(k,id,isNew){ if(lockGuard()) return; FS={k,id,isNew:!!isNew}; const s=fsEnsure(); s.dataset.k=k; s.innerHTML=sheetHtml(); fsFix(s); $('#fsBg').classList.add('on'); s.classList.add('on'); document.body.classList.add('noscroll'); if(isNew) setTimeout(()=>{ const f=s.querySelector('[data-autofocus]'); if(f){ f.focus(); if(f.value&&f.select) f.select() } },80) }
 function closeSheet(){ if(!FS) return; const was=FS; FS=null; fsHide();
   if(was.k==='item'){ const it=S.items.find(x=>x.id===was.id); if(it&&was.isNew&&!String(it.n||'').trim()&&!String(it.f||'').trim()&&!it.p){ S.items=S.items.filter(x=>x!==it); remove('items/'+it.id) } }
   if(was.k==='room'){ const r=S.rooms.find(x=>x.id===was.id); if(r&&was.isNew&&!String(r.n||'').trim()&&!String(r.f||'').trim()&&!(r.m||[]).length){ S.rooms=S.rooms.filter(x=>x!==r); remove('rooms/'+r.id) } }
@@ -2021,7 +2022,7 @@ function groupSheet(){ const c=S.cats.find(x=>x.id===FS.id); if(!c) return ''; c
   return `<div data-cid="${c.id}"><div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'新增分組':'分組設定'}</b><small>${n} 個品項</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
     <label class="fs-l">分組名稱</label><input class="fs-in big" data-cf="name" data-key="cats/${c.id}|name" value="${esc(c.name)}" placeholder="例：烤肉採購、第一天晚餐" data-autofocus autocomplete="off">
-    <label class="fs-l">哪一天<span class="lbl">可不填；選了會依日期排序，也會出現在行程</span></label><input class="fs-in" type="date" data-cd data-key="cats/${c.id}|d" value="${esc(c.d||'')}">
+    <label class="fs-l">哪一天<span class="lbl">可不填；選了會依日期排序，也會出現在行程</span></label>${evDays().length>1?`<div class="dq">${evDays().map((d,i)=>`<button type="button" class="${d===c.d?'on':''}" data-cdq="${d}"><b>D${i+1}</b><small>${mdS(d)}</small></button>`).join('')}</div>`:''}<input class="fs-in" type="date" data-cd data-key="cats/${c.id}|d" value="${esc(c.d||'')}">
     <label class="fs-l">這組的錢怎麼分？</label>
     <div class="gmodes">${MD.map(([k,t,d,ex])=>`<button type="button" class="gmode ${s===k?'on':''}" data-fmode="${k}" data-key="cats/${c.id}|s"><span class="gm-r">${s===k?'<i class="i i-check"></i>':''}</span><span class="gm-t"><b>${t}</b><small>${d}</small><em>${ex}</em></span></button>`).join('')}</div>
     ${s==='some'?foodSplitHtml(c,true):''}
@@ -2029,7 +2030,7 @@ function groupSheet(){ const c=S.cats.find(x=>x.id===FS.id); if(!c) return ''; c
   <div class="fs-f">${cats().length>1?`<button type="button" class="fs-del" data-cdel><i class="i i-trash"></i>刪除這組</button>`:`<button type="button" class="fs-del" data-cdel><i class="i i-trash"></i>刪除</button>`}${cats().indexOf(c)>0?'<button type="button" class="fs-next" data-up><i class="i i-up"></i>往前移</button>':''}<span class="sp"></span><button type="button" class="pri fs-ok" data-fsx>完成</button></div></div>` }
 function newItem(cid){
 if(lockGuard()) return;   if(!S.cats.length){ const c={id:nid(),name:'共同採購',s:'all',o:maxO(S.cats)}; S.cats.push(c); put('cats/'+c.id,{},true) }
-  if(!cid||!S.cats.some(c=>c.id===cid)) cid=S.cats.some(c=>c.id===LASTCAT)?LASTCAT:cats()[0].id;
+  if(!cid||!S.cats.some(c=>c.id===cid)){ const isAll=c=>c&&(c.s||'all')==='all'; const lc=S.cats.find(c=>c.id===LASTCAT); let ac=isAll(lc)?lc:cats().find(isAll); if(!ac){ ac={id:nid(),name:'大家一起分',s:'all',o:maxO(S.cats)}; S.cats.push(ac); put('cats/'+ac.id,{},true) } cid=ac.id }
   LASTCAT=cid; openMap[cid]=true; saveOpen();
   const it={id:nid(),c:cid,n:'',q:'',u:'',p:'',f:'',s:'',r:'',o:maxO(itemsOf(cid))}; S.items.push(it); put('items/'+it.id,{},true); renderCats(); renderSummary(); openSheet('item',it.id,true) }
 function newGroup(){ if(lockGuard()) return; const c={id:nid(),name:'',s:'all',o:maxO(S.cats)}; S.cats.push(c); openMap[c.id]=true; saveOpen(); put('cats/'+c.id,{},true); renderAll(); openSheet('group',c.id,true) }
@@ -2159,7 +2160,7 @@ function paySheet(){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return ''; con
 function newNight(){ if(lockGuard()) return; const ns=nights().filter(x=>x.d).map(x=>x.d).sort(), ev=curEv(); const d=ns.length?addDays(ns[ns.length-1],1):(ev&&ev.s)||''; const g={id:nid(),name:d?fmtD(d):'第 '+(S.nights.length+1)+' 晚',d,o:maxO(S.nights)}; S.nights.push(g); openMap[g.id]=true; saveOpen(); put('nights/'+g.id,{},true); renderAll(); openSheet('night',g.id,true); setTimeout(()=>{const i=$('#fsheet [data-ng]'); i&&i.select()},120) }
 function newRoom(gid){ if(lockGuard()) return; if(!gid||!S.nights.some(g=>g.id===gid)){ if(!S.nights.length){ newNight(); return } gid=nights()[nights().length-1].id }
   openMap[gid]=true; saveOpen(); const r={id:nid(),g:gid,n:'',f:'',p:'',m:[],s:'head',x:{},xa:{},r:'',o:maxO(roomsOf(gid))}; S.rooms.push(r); put('rooms/'+r.id,{},true); renderNights(); renderSummary(); openSheet('room',r.id,true) }
-function newPay(){ if(lockGuard()) return; const x={id:nid(),t:S.pays.length?'尾款':'押金',f:'',p:getMe(),d:todayISO(),r:'',o:maxO(S.pays)}; S.pays.push(x); put('pays/'+x.id,{},true); renderPays(); renderSummary(); openSheet('pay',x.id,true) }
+function newPay(){ if(lockGuard()) return; const C0=compute(), rem=Math.round((C0.lodgeTotal-C0.lodgePaid)*100)/100; const x={id:nid(),t:S.pays.length?'尾款':'全額',f:rem>0?String(rem):'',p:getMe(),d:todayISO(),r:'',o:maxO(S.pays)}; S.pays.push(x); put('pays/'+x.id,{},true); renderPays(); renderSummary(); openSheet('pay',x.id,true) }
 const sheetAlive=()=>({item:S.items,group:S.cats,mem:S.members,room:S.rooms,night:S.nights,pay:S.pays,plan:S.plans||[]}[FS.k]||[]).some(x=>x.id===FS.id);
 function bindSheet2(s){
   s.addEventListener('input',e=>{ if(!FS) return; const t=e.target;
@@ -2845,7 +2846,7 @@ const pplText=m=>{const a=num(m.a),k=num(m.k),b=num(m.b); return [a?a+' 大':'',
 function renderStart(C){ const box=$('#ovStart'); if(!box) return; const k=KEY+'-start-'+EID; let st={}; try{ st=JSON.parse(localStorage.getItem(k)||'{}') }catch(e){}
   if(!EID||st.off||LOCKED()||initialLoad){ box.innerHTML=''; return }
   const money=S.items.some(i=>num(i.f))||S.rooms.some(r=>num(r.f))||S.pays.some(x=>num(x.f));
-  if(!st.seen){ st.seen=1; if(S.members.length>=3&&money) st.off=1; try{ localStorage.setItem(k,JSON.stringify(st)) }catch(e){} if(st.off){ box.innerHTML=''; return } } // 已經在用的活動不顯示
+  if(!st.seen){ st.seen=1; if((S.members.length>=3&&money)||S.members.length>=2) st.off=1; try{ localStorage.setItem(k,JSON.stringify(st)) }catch(e){} if(st.off){ box.innerHTML=''; return } } // 已經在用的活動不顯示
   const steps=[['加入一起去的人',S.members.length>=2,'mem','新增成員'],['記下第一筆花費',money,'food','記一筆'],['把連結傳給朋友',!!st.shared,'share','分享'],['看看誰該轉給誰',!!st.sum,'sum','看結算']];
   const n=steps.filter(x=>x[1]).length; if(n===steps.length){ box.innerHTML=''; return }
   box.innerHTML=`<div class="ovstart"><div class="ovs-h"><b>開始使用</b><span class="lbl">${n} / ${steps.length}</span><span class="sp"></span><button type="button" class="ovs-x" data-startx aria-label="不再顯示"><i class="i i-x"></i></button></div>
@@ -3219,6 +3220,7 @@ function renderEvList(){
     +(hid>0?`<button type="button" class="ev-all" data-evall>還有 ${hid} 個別人建立的活動，點這裡顯示</button>`:EVALL&&KNOWN&&all.some(e=>!KNOWN.includes(e.id)&&e.id!==EID)?`<button type="button" class="ev-all" data-evall>只顯示我的活動</button>`:'');
 }
 $('#evBtn').onclick=()=>openEvModal(false);
+document.addEventListener('click',e=>{ const q=e.target.closest('[data-cdq]'); if(!q) return; const body=q.closest('.fs-body'), di=body&&body.querySelector('[data-cd]'); if(!di) return; const v=di.value===q.dataset.cdq?'':q.dataset.cdq; di.value=v; di.dispatchEvent(new Event('change',{bubbles:true})); body.querySelectorAll('[data-cdq]').forEach(b=>b.classList.toggle('on',b.dataset.cdq===v)) });
 /* 往左滑刪除活動 */
 const SWW=92; let SWT=null;
 function swClose(except){ document.querySelectorAll('#evList .evsw.swo').forEach(r=>{ if(r!==except){ r.classList.remove('swo'); const i=r.querySelector('.evc-in'); i.style.transform=''; const b=r.querySelector('.evc-sw'); if(b&&b.dataset.armed){ delete b.dataset.armed; clearTimeout(b._armT); b.innerHTML='<i class="i i-trash"></i>刪除' } } }) }
@@ -3267,6 +3269,7 @@ $('#evCreate').onclick=async()=>{
   if($('#evCopy').checked&&EID) seed.members=members().map((m,i)=>({id:nid(),n:m.n,a:m.a,k:m.k,b:m.b,w:null,lw:null,o:i}));
   seed.nights=[]; seed.cats=[]; seed.ccy=$('#evNewC').value||''; seed.rate=0;
   $('#evNew').value=''; $('#evNewS').value=''; $('#evNewE').value=''; $('#evNewC').value=''; delete $('#evNewC').dataset.touched; $('#evModal').classList.remove('on');
+  try{ localStorage.setItem(KEY+'-start-'+id,JSON.stringify({seen:1})) }catch(e){}
   await openEvent(id,seed); toast('已建立「'+name+'」'); if(seed.ccy) fetchRate();
 };
 async function startShared(){
@@ -3305,7 +3308,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v36・2026.12.07';
+const APP_VER='v37・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
