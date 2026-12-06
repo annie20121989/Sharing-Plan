@@ -1187,6 +1187,14 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
 #mOk.danger{background:var(--danger);border-color:var(--danger)}
 @media (min-width:681px){ #xfer{display:grid;grid-template-columns:1fr 1fr;gap:8px}#xfer .xf-note,#xfer .xacc,#xfer>.lbl{grid-column:1/-1} }
 /* v16 */.me-x:empty{display:none}
+/* v20 輸入 */
+.me-tag{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;background:var(--rose);color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:17px;vertical-align:1px}
+.fs-body .chips .chip .cn{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.fs-body .chips .chip small{flex:none;white-space:nowrap}
+.tmq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.fs-body .fs-chips:has([data-pt]){grid-template-columns:repeat(4,minmax(0,1fr))}.fs-body .fs-chips:has([data-pt]) .fc2{padding:8px 4px!important;gap:4px}
+.tmq button{min-height:40px;padding:0 2px!important;border-radius:10px!important;border:1.5px solid var(--line)!important;background:#fff!important;color:var(--ink);font-weight:700;font-size:calc(12.5px + var(--fs-bump));white-space:nowrap}
+.tmq button.on{background:var(--haze-tint,#EEF2F7)!important;border-color:var(--haze-border,#C9D3E0)!important;color:#3F5470}
+.ph-wait{margin-top:6px}
 /* v18 照片 */
 .pmap .fc-h .pm-save{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:800;white-space:nowrap}
 .pm-tip{padding:10px 14px 14px;color:var(--mute);font-size:calc(13px + var(--fs-bump));font-weight:600;text-align:center}
@@ -1253,6 +1261,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
 </style>
 </head>
 <body>
+<datalist id="unitList"><option value="包"><option value="盒"><option value="瓶"><option value="罐"><option value="袋"><option value="箱"><option value="個"><option value="份"><option value="斤"><option value="公斤"><option value="組"><option value="串"></datalist>
 <input type="file" id="phFile" accept="image/*" multiple hidden>
 <div class="phv" id="phv"></div>
 <div class="alb" id="alb"></div>
@@ -1489,6 +1498,8 @@ function convert(d){
 }
 const byO=(a,b)=>(num(a.o)-num(b.o))||String(a.id).localeCompare(String(b.id));
 const members=()=>S.members.slice().sort(byO);
+const msMe=()=>{ const me=getMe(), a=members(); const i=a.findIndex(m=>m.id===me); if(i>0) a.unshift(a.splice(i,1)[0]); return a };
+const mOpt=m=>[m.id,esc(m.n||'(未命名)')+(m.id===getMe()?'<em class="me-tag">我</em>':'')];
 const cats=()=>S.cats.slice().sort(byDate);
 const nights=()=>S.nights.slice().sort(byDate);
 const itemsOf=cid=>S.items.filter(i=>i.c===cid).sort(byO);
@@ -1885,7 +1896,7 @@ function refreshSheet(){ if(!FS) return; const s=$('#fsheet'); if(!s) return;
   const b0=s.querySelector('.fs-body'), sc=b0?b0.scrollTop:0, d0=s.querySelector('details.fs-more'), op=d0&&d0.open;
   s.innerHTML=sheetHtml(); const b=s.querySelector('.fs-body'); if(b) b.scrollTop=sc; const d=s.querySelector('details.fs-more'); if(d&&op) d.open=true }
 function chipRow(attr,opts,cur){ return `<div class="fs-chips">${opts.map(([v,t,cls])=>`<button type="button" class="fc2 ${cls||''} ${cur===v?'on':''}" data-${attr}="${esc(v)}">${cur===v?'<i class="i i-check"></i>':''}<span>${t}</span></button>`).join('')}</div>` }
-const calcTxt=r=>!r.ok?'算式看不懂，請檢查一下':r.expr?'= '+fmt(r.v)+' 元':'要算的話，點上面的 ＋ － × ÷，例如 245 × 3';
+const calcTxt=r=>!r.ok?'算式看不懂，請檢查一下':r.expr||r.v>=1000?'= '+fmt(r.v)+' 元':'要算的話，點上面的 ＋ － × ÷，例如 245 × 3';
 const CALCBAR='<div class="calcbar" aria-label="計算">'+[['+','＋'],['-','－'],['×','×'],['÷','÷'],['C','清除']].map(([o,t])=>`<button type="button" class="cb ${o==='C'?'cb-c':''}" data-op="${o}" tabindex="-1">${t}</button>`).join('')+'</div>';
 document.addEventListener('pointerdown',e=>{ if(e.target.closest('[data-op]')) e.preventDefault() },true);
 document.addEventListener('mousedown',e=>{ if(e.target.closest('[data-op]')) e.preventDefault() },true);
@@ -1900,14 +1911,14 @@ function itemSheet(){ const i=S.items.find(x=>x.id===FS.id); if(!i) return ''; c
     <label class="fs-l">買了什麼</label>
     <input class="fs-in big" data-it="n" ${k('n')} value="${esc(i.n)}" placeholder="例：烤肉肉片、海鮮晚餐" data-autofocus enterkeyhint="next" autocomplete="off">
     <div class="fs-grid"><div class="fs-amt"><label class="fs-l">金額</label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-it="f" ${k('f')} value="${esc(i.f)}" inputmode="decimal" placeholder="0" enterkeyhint="done" autocomplete="off"></div>${CALCBAR}<div class="calc fs-calc ${r.ok?'':'bad'}" data-calc>${calcTxt(r)}</div></div>
-      <div><label class="fs-l">數量</label><input class="fs-in" data-it="q" ${k('q')} value="${esc(i.q)}" placeholder="例：2" autocomplete="off"></div>
-      <div><label class="fs-l">單位</label><input class="fs-in" data-it="u" ${k('u')} value="${esc(i.u)}" placeholder="例：包" autocomplete="off"></div></div>
+      <div><label class="fs-l">數量</label><input class="fs-in" data-it="q" ${k('q')} value="${esc(i.q)}" placeholder="例：2" inputmode="decimal" enterkeyhint="next" autocomplete="off"></div>
+      <div><label class="fs-l">單位</label><input class="fs-in" data-it="u" ${k('u')} value="${esc(i.u)}" placeholder="例：包" list="unitList" enterkeyhint="done" autocomplete="off"></div></div>
     <label class="fs-l">買了嗎？誰付的錢<span class="lbl">還沒買的不會算進分攤</span></label>
-    ${chipRow('itp',[['','還沒買','c-todo'],...ms.map(m=>[m.id,esc(m.n||'(未命名)')]),['__free','贊助・不計','c-free']],i.p||'')}
+    ${chipRow('itp',[['','還沒買','c-todo'],...msMe().map(mOpt),['__free','贊助・不計','c-free']],i.p||'')}
     ${ms.length?'':'<div class="lbl">還沒有成員，先到「成員」新增大家</div>'}
-    ${!i.p&&ms.length?`<label class="fs-l">預計誰去買<span class="lbl">會顯示在待買清單，大家就知道誰負責</span></label>${chipRow('itpb',[['','未定','c-free'],...ms.map(m=>[m.id,esc(m.n||'(未命名)')])],i.pb||'')}`:''}
-    ${i.p==='__free'&&ms.length?`<label class="fs-l">誰贊助的<span class="lbl">不算進分攤，只是記下來謝謝他</span></label>${chipRow('itsp',[['','不寫','c-free'],...ms.map(m=>[m.id,esc(m.n||'(未命名)')])],i.sp||'')}`:''}
-    ${(c.s==='own')?`<label class="fs-l">這是誰的？<span class="lbl">這組是「各付各的」</span></label>${chipRow('itw',ms.map(m=>[m.id,esc(m.n||'(未命名)')]),i.who||'')}`:''}
+    ${!i.p&&ms.length?`<label class="fs-l">預計誰去買<span class="lbl">會顯示在待買清單，大家就知道誰負責</span></label>${chipRow('itpb',[['','未定','c-free'],...msMe().map(mOpt)],i.pb||'')}`:''}
+    ${i.p==='__free'&&ms.length?`<label class="fs-l">誰贊助的<span class="lbl">不算進分攤，只是記下來謝謝他</span></label>${chipRow('itsp',[['','不寫','c-free'],...msMe().map(mOpt)],i.sp||'')}`:''}
+    ${(c.s==='own')?`<label class="fs-l">這是誰的？<span class="lbl">這組是「各付各的」</span></label>${chipRow('itw',msMe().map(mOpt),i.who||'')}`:''}
     ${cats().length>1?`<label class="fs-l">放在哪一組</label>${chipRow('itc',cats().map(x=>[x.id,`${esc(x.name||'未命名')}<small>${esc(FMODE_TXT(x))}</small>`,'c-grp']),i.c)}`:''}
     <details class="fs-more"${i.s||i.r?' open':''}><summary>購買地點、備註<i class="i i-chev-d"></i></summary><div class="fs-grid2"><div><label class="fs-l">購買地點</label><input class="fs-in" data-it="s" ${k('s')} value="${esc(i.s)}" placeholder="例：好市多" autocomplete="off"></div><div><label class="fs-l">備註</label><input class="fs-in" data-it="r" ${k('r')} value="${esc(i.r)}" autocomplete="off"></div></div></details>
   </div>
@@ -1955,7 +1966,7 @@ function bindSheet(s){
     if(e.target.closest('[data-itdel]')){ offerUndo(`品項「${it.n||''}」`,[snap('items',it)]); S.items=S.items.filter(x=>x!==it); remove('items/'+it.id); FS=null; fsHide(); renderAll(); return }
     if(e.target.closest('[data-itnext]')){ const cid=it.c; closeSheet(); newItem(cid); return }
   });
-  s.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeSheet(); return } if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); if(e.target.dataset.it==='n'){ const f=s.querySelector('[data-it="f"]'); f&&f.focus() } else e.target.blur() } });
+  s.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeSheet(); return } if(e.key==='Enter'&&e.target.tagName==='INPUT'){ if(e.isComposing||e.keyCode===229) return; e.preventDefault(); const ins=[...s.querySelectorAll('.fs-body input')].filter(x=>!['date','time','file','checkbox','hidden'].includes(x.type)&&x.offsetParent); const i=ins.indexOf(e.target); const nx=i>=0?ins[i+1]:null; if(nx&&e.target.getAttribute('enterkeyhint')!=='done') nx.focus(); else e.target.blur() } });
 }
 $('#addItem').onclick=()=>newItem();
 
@@ -2047,14 +2058,14 @@ function paySheet(){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return ''; con
   <div class="fs-body">
     <label class="fs-l">付了什麼</label>${chipRow('pt',PAYT.map(t=>[t,t]),x.t)}
     <label class="fs-l">金額</label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-pp="f" ${k('f')} value="${esc(x.f)}" inputmode="decimal" placeholder="0" data-autofocus autocomplete="off" enterkeyhint="done"></div>${CALCBAR}<div class="calc fs-calc ${v.ok?'':'bad'}" data-calc>${calcTxt(v)}</div>
-    <label class="fs-l">誰付的</label>${ms.length?chipRow('ppay',ms.map(m=>[m.id,esc(m.n||'(未命名)')]),x.p||''):'<div class="lbl">先到「成員」新增大家</div>'}
-    <div class="fs-grid2"><div><label class="fs-l">日期</label><input class="fs-in" data-pp="d" ${k('d')} value="${esc(x.d)}" placeholder="例：10/1" autocomplete="off"></div><div><label class="fs-l">備註</label><input class="fs-in" data-pp="r" ${k('r')} value="${esc(x.r)}" placeholder="例：轉帳給民宿" autocomplete="off"></div></div>
+    <label class="fs-l">誰付的</label>${ms.length?chipRow('ppay',msMe().map(mOpt),x.p||''):'<div class="lbl">先到「成員」新增大家</div>'}
+    <div class="fs-grid2"><div><label class="fs-l">日期</label>${!x.d||/^\d{4}-\d{2}-\d{2}$/.test(x.d)?`<input class="fs-in" type="date" data-pp="d" ${k('d')} value="${esc(x.d)}">`:`<input class="fs-in" data-pp="d" ${k('d')} value="${esc(x.d)}" placeholder="例：10/1" autocomplete="off">`}</div><div><label class="fs-l">備註</label><input class="fs-in" data-pp="r" ${k('r')} value="${esc(x.r)}" placeholder="例：轉帳給民宿" autocomplete="off"></div></div>
   </div>
   <div class="fs-f"><button type="button" class="fs-del" data-ppdel><i class="i i-x"></i>刪除</button><span class="sp"></span><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
 function newNight(){ if(lockGuard()) return; const g={id:nid(),name:'第 '+(S.nights.length+1)+' 晚',o:maxO(S.nights)}; S.nights.push(g); openMap[g.id]=true; saveOpen(); put('nights/'+g.id,{},true); renderAll(); openSheet('night',g.id,true); setTimeout(()=>{const i=$('#fsheet [data-ng]'); i&&i.select()},120) }
 function newRoom(gid){ if(lockGuard()) return; if(!gid||!S.nights.some(g=>g.id===gid)){ if(!S.nights.length){ newNight(); return } gid=nights()[nights().length-1].id }
   openMap[gid]=true; saveOpen(); const r={id:nid(),g:gid,n:'',f:'',p:'',m:[],s:'head',x:{},xa:{},r:'',o:maxO(roomsOf(gid))}; S.rooms.push(r); put('rooms/'+r.id,{},true); renderNights(); renderSummary(); openSheet('room',r.id,true) }
-function newPay(){ if(lockGuard()) return; const x={id:nid(),t:S.pays.length?'尾款':'押金',f:'',p:getMe(),d:'',r:'',o:maxO(S.pays)}; S.pays.push(x); put('pays/'+x.id,{},true); renderPays(); renderSummary(); openSheet('pay',x.id,true) }
+function newPay(){ if(lockGuard()) return; const x={id:nid(),t:S.pays.length?'尾款':'押金',f:'',p:getMe(),d:todayISO(),r:'',o:maxO(S.pays)}; S.pays.push(x); put('pays/'+x.id,{},true); renderPays(); renderSummary(); openSheet('pay',x.id,true) }
 const sheetAlive=()=>({item:S.items,group:S.cats,mem:S.members,room:S.rooms,night:S.nights,pay:S.pays,plan:S.plans||[]}[FS.k]||[]).some(x=>x.id===FS.id);
 function bindSheet2(s){
   s.addEventListener('input',e=>{ if(!FS) return; const t=e.target;
@@ -2218,7 +2229,7 @@ async function phFull(ph){ const k=phPath(ph); if(PIMG[k]) return PIMG[k]; if(ph
 function phStrip(phs){ const n=phs.length, sh=phs.slice(0,n>4?3:4);
   return `<span class="ph-strip">${sh.map(ph=>`<button type="button" class="ph-t" data-phv="${ph.id}"><img src="${phSrc(ph)}" alt="" loading="lazy"></button>`).join('')}${n>4?`<button type="button" class="ph-t more" data-phv="${phs[3].id}"><img src="${phSrc(phs[3])}" alt=""><b>+${n-3}</b></button>`:''}</span>` }
 function phGrid(p){ const phs=photosOf(p.id);
-  return `<div class="ph-grid">${phs.map(ph=>`<button type="button" class="ph-c" data-phv="${ph.id}"><img src="${phSrc(ph)}" alt=""></button>`).join('')}${PHOK()&&!LOCKED()?`<button type="button" class="ph-add" data-phadd="${p.id}"><i class="i i-plus"></i><span>加照片</span></button>`:''}</div>` }
+  return `<div class="ph-grid">${phs.map(ph=>`<button type="button" class="ph-c" data-phv="${ph.id}"><img src="${phSrc(ph)}" alt=""></button>`).join('')}${!LOCKED()?`<button type="button" class="ph-add" data-phadd="${p.id}"><i class="i i-plus"></i><span>加照片</span></button>`:''}</div>${PHOK()?'':'<div class="lbl ph-wait">照片要等雲端程式更新後才能放（更新步驟在聊天裡）</div>'}` }
 function loadImgFile(f){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(f); const im=new Image(); im.onload=()=>{ res(im); setTimeout(()=>URL.revokeObjectURL(u),1000) }; im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('bad image')) }; im.src=u }) }
 function encodeImg(im,maxL,q,lim){ const W=im.naturalWidth||im.width, H=im.naturalHeight||im.height; let L=maxL;
   for(let k=0;k<8;k++){ const sc=Math.min(1,L/Math.max(W,H)); const cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(W*sc)); cv.height=Math.max(1,Math.round(H*sc));
@@ -2271,6 +2282,7 @@ document.addEventListener('click',e=>{ const v=e.target.closest('[data-phv]'); i
 
 // ===== v12: 日期＋行程 =====
 const WK='日一二三四五六';
+const todayISO=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') };
 const fmtD=d=>{ if(!d) return ''; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d); if(!m) return d; const dt=new Date(+m[1],+m[2]-1,+m[3]); return `${+m[2]}/${+m[3]}（${WK[dt.getDay()]}）` };
 const byDate=(a,b)=>((a.d?0:1)-(b.d?0:1))||String(a.d||'').localeCompare(String(b.d||''))||byO(a,b);
 const dchip=d=>d?`<span class="dchip"><i class="i i-cal"></i>${fmtD(d)}</span>`:'';
@@ -2299,13 +2311,13 @@ function planSheet(){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return
     <div class="fs-grid2"><div><label class="fs-l">日期</label><input class="fs-in" type="date" data-pl="d" ${k('d')} value="${esc(p.d)}"></div><div><label class="fs-l">時間<span class="lbl">可不填</span></label><input class="fs-in" type="time" data-pl="t" ${k('t')} value="${esc(p.t)}"></div></div>
     <label class="fs-l">要做什麼</label><input class="fs-in big" data-pl="n" ${k('n')} value="${esc(p.n)}" placeholder="例：出發、午餐、太魯閣健行" data-autofocus autocomplete="off" enterkeyhint="next">
     <label class="fs-l">地點<span class="lbl">地址或店名都可以</span></label><input class="fs-in" data-pl="loc" ${k('loc')} value="${esc(p.loc)}" placeholder="例：花蓮東大門夜市、花蓮市中山路 1 號" autocomplete="off"><a class="loc-prev ${p.loc?'':'off'}" data-locprev href="${p.loc?mapUrl(p.loc):'#'}" target="_blank" rel="noopener"><i class="i i-map"></i><span>${p.loc?'確認位置：在 Google 地圖打開「'+esc(p.loc)+'」':'填好地點後，可以在這裡先確認位置'}</span><i class="i i-chev-r"></i></a>
-    <label class="fs-l">怎麼過去<span class="lbl">從前一個行程出發，可不填</span></label><div class="tm-chips" data-tmchips>${tmChips(p)}</div><div class="tm-min"><input class="fs-in" data-pl="tmin" ${k('tmin')} value="${esc(p.tmin)}" inputmode="numeric" placeholder="大約幾分鐘" autocomplete="off"><span>分鐘</span></div>
+    <label class="fs-l">怎麼過去<span class="lbl">從前一個行程出發，可不填</span></label><div class="tm-chips" data-tmchips>${tmChips(p)}</div><div class="tm-min"><input class="fs-in" data-pl="tmin" ${k('tmin')} value="${esc(p.tmin)}" inputmode="numeric" placeholder="大約幾分鐘" autocomplete="off"><span>分鐘</span></div><div class="tmq">${[10,20,30,60].map(v=>`<button type="button" class="${String(p.tmin)===String(v)?'on':''}" data-tmq="${v}">${v<60?v+' 分鐘':'1 小時'}</button>`).join('')}</div>
     <label class="fs-l">備註</label><input class="fs-in" data-pl="r" ${k('r')} value="${esc(p.r)}" placeholder="例：記得帶泳衣、要先訂位" autocomplete="off">
-    ${PHOK()||photosOf(p.id).length?`<label class="fs-l">照片<span class="lbl">地標、門口、菜單，先放上來大家都看得到</span></label>${phGrid(p)}`:''}
+    ${MODE==='shared'?`<label class="fs-l">照片<span class="lbl">地標、門口、菜單，先放上來大家都看得到</span></label>${phGrid(p)}`:''}
     <div class="cal-row" data-calrow>${calRow(p)}</div>
   </div>
   <div class="fs-f fs-f4"><button type="button" class="fs-del" data-pldel><i class="i i-x"></i>刪除</button><span class="sp"></span><button type="button" class="fs-next" data-pldup><i class="i i-copy"></i>複製一份</button><button type="button" class="fs-next" data-plnext><i class="i i-plus"></i>再加一個</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
-function newPlan(d){ if(lockGuard()) return; if(d===undefined) d=LASTPD||tripDays()[0]||''; const p={id:nid(),d,t:'',n:'',loc:'',r:'',o:maxO(S.plans||[])}; S.plans=S.plans||[]; S.plans.push(p); put('plans/'+p.id,{},true); renderPlans(); openSheet('plan',p.id,true) }
+function newPlan(d){ if(lockGuard()) return; if(d===undefined){ const td=todayISO(), ds=tripDays(); d=(ds.length&&td>=ds[0]&&td<=ds[ds.length-1])?td:(LASTPD||ds[0]||'') } const p={id:nid(),d,t:'',n:'',loc:'',r:'',o:maxO(S.plans||[])}; S.plans=S.plans||[]; S.plans.push(p); put('plans/'+p.id,{},true); renderPlans(); openSheet('plan',p.id,true) }
 function bindSheet3(s){
   const onIn=e=>{ if(!FS) return; const t=e.target;
     if(t.dataset.pl&&FS.k==='plan'){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return; const f=t.dataset.pl; if(p[f]===t.value) return; p[f]=t.value; if(f==='d') LASTPD=p.d; put('plans/'+p.id,{[f]:p[f]}); if((f==='t'||f==='d')&&(S.pso||{})[p.d]) placeByTime(p); renderPlans(); if(f==='d'||f==='t'||f==='n'){ const cr=s.querySelector('[data-calrow]'); if(cr) cr.innerHTML=calRow(p) } if(f==='loc'){ const a=s.querySelector('[data-locprev]'); if(a){ a.classList.toggle('off',!p.loc); a.href=p.loc?mapUrl(p.loc):'#'; a.querySelector('span').textContent=p.loc?'確認位置：在 Google 地圖打開「'+p.loc+'」':'填好地點後，可以在這裡先確認位置' } } if(f==='d'){ const sm=s.querySelector('.fs-tt small'); if(sm) sm.textContent=p.d?fmtD(p.d)+(dayNo(p.d)?'・Day '+dayNo(p.d):''):'還沒選日期' } return }
@@ -2315,6 +2327,7 @@ function bindSheet3(s){
   s.addEventListener('click',e=>{ if(!FS||FS.k!=='plan') return; const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return;
     if(e.target.closest('[data-pldel]')){ offerUndo(`行程「${p.n||''}」`,[snap('plans',p)]); S.plans=S.plans.filter(x=>x!==p); remove('plans/'+p.id); FS=null; fsHide(); renderAll(); return }
     if(e.target.closest('[data-plnext]')){ const d=p.d; closeSheet(); newPlan(d); return }
+    const tq=e.target.closest('[data-tmq]'); if(tq){ p.tmin=String(p.tmin)===tq.dataset.tmq?'':tq.dataset.tmq; put('plans/'+p.id,{tmin:p.tmin}); const mi=s.querySelector('[data-pl="tmin"]'); if(mi) mi.value=p.tmin; s.querySelectorAll('[data-tmq]').forEach(b=>b.classList.toggle('on',b.dataset.tmq===String(p.tmin))); renderPlans(); return }
     const tc=e.target.closest('[data-pltm]'); if(tc){ p.tm=p.tm===tc.dataset.pltm?'':tc.dataset.pltm; put('plans/'+p.id,{tm:p.tm}); const c=s.querySelector('[data-tmchips]'); if(c) c.innerHTML=tmChips(p); renderPlans(); return }
     if(e.target.closest('[data-pldup]')){ if(lockGuard()) return; const q={id:nid(),d:p.d,t:p.t,n:p.n,loc:p.loc,r:p.r,tm:p.tm||'',tmin:p.tmin||'',o:num(p.o)+0.01}; S.plans.push(q); put('plans/'+q.id,{},true); closeSheet(); renderPlans(); openSheet('plan',q.id,true); toast('已複製一份，可以改日期或時間'); return } });
 }
@@ -3147,7 +3160,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v20・2026.12.06';
+const APP_VER='v21・2026.12.06';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#insGo').style.display='' });
