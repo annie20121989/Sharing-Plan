@@ -1953,7 +1953,8 @@ function lodgeOvl(C){
 
 // ===== v11: 餐費（清單＋編輯視窗） =====
 const FMODE_TXT=c=>{const s=c.s||'all'; if(s==='all') return '全員分攤'; if(s==='own') return '各付各的'; const n=(c.m||[]).filter(id=>S.members.some(m=>m.id===id)); return n.length?n.map(mName).join('、')+' 分':'還沒選誰要分'};
-function frow(i){ const v=evalFee(i.f), ok=isBought(i); const meta=[[i.q,i.u].filter(Boolean).join(' '),i.s,i.r].filter(Boolean).map(esc).join('・');
+function itemW(i,c){ c=c||S.cats.find(x=>x.id===i.c)||{}; if((c.s||'all')==='own'||!Array.isArray(i.w)) return null; const ids=new Set(members().map(m=>m.id)); const w=i.w.filter(id=>ids.has(id)); return w.length?w:null }
+function frow(i){ const v=evalFee(i.f), ok=isBought(i); const iw=itemW(i); const meta=[iw?(iw.length===1?members().find(m=>m.id===iw[0]).n+' 自己的':iw.map(id=>members().find(m=>m.id===id).n).join('、')+' 分'):'',[i.q,i.u].filter(Boolean).join(' '),i.s,i.r].filter(Boolean).map(esc).join('・');
   return `<div class="frow ${itemCls(i)}" data-iid="${i.id}" data-iedit role="button" tabindex="0"><span class="fr-ck">${ok?(i.p==='__free'?'<i class="i i-gift"></i>':'<i class="i i-check"></i>'):''}</span><span class="fr-n"><b>${i.n?esc(i.n):'<span class="z">(未命名品項)</span>'}</b>${meta?`<small>${meta}</small>`:''}</span><span class="fr-amt">${!v.ok?'<span class="bad">算式錯</span>':v.v?CS()+fmt(v.v):'<span class="z">$ —</span>'}</span>${buyBtn(i)}</div>` }
 function renderCats(){
   $('#cats').innerHTML=cats().map(c=>{ const its=itemsOf(c.id), op=isOpen(c.id), s=c.s||'all', warn=s==='some'&&!(c.m||[]).filter(id=>S.members.some(m=>m.id===id)).length;
@@ -2008,6 +2009,7 @@ function itemSheet(){ const i=S.items.find(x=>x.id===FS.id); if(!i) return ''; c
     ${ms.length?'':'<div class="lbl">還沒有成員，先到「成員」新增大家</div>'}
     ${!i.p&&ms.length?`<label class="fs-l">預計誰去買<span class="lbl">會顯示在待買清單，大家就知道誰負責</span></label>${chipRow('itpb',[['','未定','c-free'],...msMe().map(mOpt)],i.pb||'')}`:''}
     ${i.p==='__free'&&ms.length?`<label class="fs-l">誰贊助的<span class="lbl">不算進分攤，只是記下來謝謝他</span></label>${chipRow('itsp',[['','不寫','c-free'],...msMe().map(mOpt)],i.sp||'')}`:''}
+    ${(c.s||'all')!=='own'&&ms.length>1?`<label class="fs-l">這筆誰要分<span class="lbl">沒選就照「${esc(c.name||'這組')}」：${esc(FMODE_TXT(c))}</span></label><div class="fs-chips">${[['','照分組','c-free'],...msMe().map(mOpt)].map(([v,t,cls])=>{ const on=v?(itemW(i)||[]).includes(v):!itemW(i); return `<button type="button" class="fc2 ${cls||''} ${on?'on':''}" data-itsh="${esc(v)}">${on?'<i class="i i-check"></i>':''}<span>${t}</span></button>` }).join('')}</div>`:''}
     ${(c.s==='own')?`<label class="fs-l">這是誰的？<span class="lbl">這組是「各付各的」</span></label>${chipRow('itw',msMe().map(mOpt),i.who||'')}`:''}
     ${cats().length>1?`<label class="fs-l">放在哪一組</label>${chipRow('itc',cats().map(x=>[x.id,`${esc(x.name||'未命名')}<small>${esc(FMODE_TXT(x))}</small>`,'c-grp']),i.c)}`:''}
     <details class="fs-more"${i.s||i.r?' open':''}><summary>購買地點、備註<i class="i i-chev-d"></i></summary><div class="fs-grid2"><div><label class="fs-l">購買地點</label><input class="fs-in" data-it="s" ${k('s')} value="${esc(i.s)}" placeholder="例：好市多" autocomplete="off"></div><div><label class="fs-l">備註</label><input class="fs-in" data-it="r" ${k('r')} value="${esc(i.r)}" autocomplete="off"></div></div></details>
@@ -2051,6 +2053,7 @@ function bindSheet(s){
     const p=e.target.closest('[data-itp]'); if(p){ it.p=p.dataset.itp; put('items/'+it.id,{p:it.p}); renderCats(); renderSummary(); return }
     const sp=e.target.closest('[data-itsp]'); if(sp){ it.sp=sp.dataset.itsp; put('items/'+it.id,{sp:it.sp}); renderCats(); renderSummary(); return }
     const pb=e.target.closest('[data-itpb]'); if(pb){ it.pb=pb.dataset.itpb; put('items/'+it.id,{pb:it.pb}); renderCats(); renderSummary(); return }
+    const sh=e.target.closest('[data-itsh]'); if(sh){ const v=sh.dataset.itsh; let w=itemW(it)||[]; if(!v) w=[]; else w=w.includes(v)?w.filter(x=>x!==v):[...w,v]; it.w=w; put('items/'+it.id,{w}); renderCats(); renderSummary(); refreshSheet(); return }
     const w=e.target.closest('[data-itw]'); if(w){ it.who=w.dataset.itw; put('items/'+it.id,{who:it.who}); renderCats(); renderSummary(); return }
     const c=e.target.closest('[data-itc]'); if(c){ if(c.dataset.itc!==it.c){ it.c=c.dataset.itc; it.o=maxO(itemsOf(it.c)); LASTCAT=it.c; openMap[it.c]=true; saveOpen(); put('items/'+it.id,{c:it.c,o:it.o}); renderCats(); renderSummary() } return }
     if(e.target.closest('[data-itdel]')){ offerUndo(`品項「${it.n||''}」`,[snap('items',it)]); S.items=S.items.filter(x=>x!==it); remove('items/'+it.id); FS=null; fsHide(); renderAll(); return }
@@ -2631,14 +2634,16 @@ function compute(){
   const totFW=ms.reduce((a,m)=>a+FW[m.id],0);
   // food
   const catById={}; S.cats.forEach(c=>catById[c.id]=c);
-  let planned=0, plannedN=0, foodPool=0, excluded=0, bad=0, orphan=0, allPool=0, foodUn=0, ownUnN=0; const catTot={}, catInfo={}, foodDet={}; ms.forEach(m=>foodDet[m.id]=[]);
+  let planned=0, plannedN=0, foodPool=0, excluded=0, bad=0, orphan=0, allPool=0, foodUn=0, ownUnN=0; const catTot={}, catAll={}, catOwnW={}, catInfo={}, foodDet={}; ms.forEach(m=>foodDet[m.id]=[]);
   const addF=(id,amt,label)=>{ if(!(id in food)) return; food[id]+=amt; const d=foodDet[id].find(x=>x.n===label); if(d) d.amt+=amt; else foodDet[id].push({n:label,amt}) };
   S.items.forEach(i=>{ const c=catById[i.c]; if(!c) return; const r=evalFee(i.f); if(!r.ok){bad++;return}
-    if(i.p&&ids.has(i.p)){ paid[i.p]+=r.v; paidF[i.p]+=r.v; foodPool+=r.v; catTot[i.c]=(catTot[i.c]||0)+r.v;
+    if(i.p&&ids.has(i.p)){ paid[i.p]+=r.v; paidF[i.p]+=r.v; foodPool+=r.v; catAll[i.c]=(catAll[i.c]||0)+r.v;
+      const iw=itemW(i,c); if(iw){ const tw=iw.reduce((a,id)=>a+FW[id],0)||iw.length; iw.forEach(id=>addF(id,r.v*(tw===iw.length&&!iw.some(x=>FW[x])?1:FW[id])/tw,i.n||c.name||'餐費')); catOwnW[i.c]=(catOwnW[i.c]||0)+r.v; return }
+      catTot[i.c]=(catTot[i.c]||0)+r.v;
       if((c.s||'all')==='own'){ if(i.who&&ids.has(i.who)) addF(i.who,r.v,c.name||'餐費'); else if(r.v){ foodUn+=r.v; ownUnN++ } } }
     else { if(i.p==='__free') excluded+=r.v; else if(!i.p){ planned+=r.v; plannedN++ } else orphan++; } });
   S.cats.forEach(c=>{ const tot=catTot[c.id]||0, s=c.s||'all', label=c.name||'餐費';
-    if(s==='own'){ catInfo[c.id]={s,tot}; return }
+    if(s==='own'){ catInfo[c.id]={s,tot:catAll[c.id]||0}; return }
     const occ=s==='all'?ms.map(m=>m.id):(c.m||[]).filter(id=>ids.has(id));
     const sm=s==='all'?'head':(c.sm||'head');
     const share={}; let assigned=0, sw=0;
@@ -2649,7 +2654,7 @@ function compute(){
     const diff=tot-assigned; if(Math.abs(diff)>=0.5) foodUn+=diff;
     if(s==='all') allPool+=tot;
     occ.forEach(id=>{ if(share[id]) addF(id,share[id],label) });
-    catInfo[c.id]={s,sm,occ:occ.length,sw,per:sw?tot/sw:0,tot,share,assigned,diff};
+    catInfo[c.id]={s,sm,occ:occ.length,sw,per:sw?tot/sw:0,tot:catAll[c.id]||0,splitTot:tot,iw:catOwnW[c.id]||0,share,assigned,diff};
   });
   // lodging
   const gIds=new Set(S.nights.map(g=>g.id)); const gName={}; S.nights.forEach(g=>gName[g.id]=g.name);
@@ -2675,7 +2680,7 @@ function compute(){
   const rows=ms.map(m=>({m,foodDet:foodDet[m.id],fw:FW[m.id],lw:LW[m.id],food:food[m.id],lodge:lodge[m.id],rooms:rooms[m.id],pd:paid[m.id],pdF:paidF[m.id],pdL:paidL[m.id],bal:food[m.id]+lodge[m.id]-paid[m.id]}));
   const notInRoom=S.rooms.length?ms.filter(m=>LW[m.id]>0&&!inRoom.has(m.id)).map(m=>m.n||'(未命名)'):[];
   const cnt={}; ms.forEach(m=>{if(m.n) cnt[m.n]=(cnt[m.n]||0)+1}); const dupes=Object.keys(cnt).filter(n=>cnt[n]>1);
-  return {rows,planned,plannedN,foodPool,allPool,foodUn,ownUnN,catInfo,totFW,lodgeTotal,excluded,bad,orphan,catTot,nightTot,roomInfo,unassigned,payBy,lodgePaid,payNoPayer,notInRoom,dupes};
+  return {rows,planned,plannedN,foodPool,allPool,foodUn,ownUnN,catInfo,totFW,lodgeTotal,excluded,bad,orphan,catTot:catAll,nightTot,roomInfo,unassigned,payBy,lodgePaid,payNoPayer,notInRoom,dupes};
 }
 const xMode=()=>'hub';
 function xHub(rows){ const id=S.xh; const m=id&&rows.find(r=>r.m.id===id); if(m) return m; let best=null; rows.forEach(r=>{ if(Math.round(r.bal)<0&&(!best||r.bal<best.bal)) best=r }); return best }
@@ -2735,7 +2740,7 @@ function renderSummary(){
     const i=C.catInfo[el.dataset.cid]; if(!i||i.s==='all'||i.s==='own') return;
     el.querySelectorAll('[data-famt]').forEach(s=>{s.textContent=CS()+fmt(i.share[s.dataset.famt]||0)});
     const sum=el.querySelector('[data-fsum]'); if(!sum) return;
-    sum.innerHTML=!i.tot?'<span class="lbl">在下面新增品項、填入費用後，會自動算出每人多少</span>':i.occ===1?`由 1 組全額負擔 <b>${CS()}${fmt(i.tot)}</b>`:i.sm==='custom'?(Math.abs(i.diff)<0.5?`<span class="ok"><i class="i i-check"></i> 合計 ${CS()}${fmt(i.assigned)}，剛好等於這筆餐費</span>`:`<span class="bad"><i class="i i-warn"></i>合計 ${CS()}${fmt(i.assigned)}，${i.diff>0?'還差':'多了'} ${CS()}${fmt(Math.abs(i.diff))}（餐費共 ${CS()}${fmt(i.tot)}）</span>`):i.sm==='group'?`${CS()}${fmt(i.tot)} ÷ ${i.occ} 組 ＝ <b>每組 ${CS()}${fmt(i.per)}</b>`:`${CS()}${fmt(i.tot)} ÷ ${r2(i.sw)} 人 ＝ <b>每人 ${CS()}${fmt(i.per)}</b>`; });
+    sum.innerHTML=!i.tot?'<span class="lbl">在下面新增品項、填入費用後，會自動算出每人多少</span>':(i.iw&&!i.splitTot)?`<span class="lbl">這組 ${CS()}${fmt(i.tot)} 都是每筆指定誰分的</span>`:i.occ===1?`由 1 組全額負擔 <b>${CS()}${fmt(i.splitTot??i.tot)}</b>`:(i.sm==='custom'?(Math.abs(i.diff)<0.5?`<span class="ok"><i class="i i-check"></i> 合計 ${CS()}${fmt(i.assigned)}，剛好等於這筆餐費</span>`:`<span class="bad"><i class="i i-warn"></i>合計 ${CS()}${fmt(i.assigned)}，${i.diff>0?'還差':'多了'} ${CS()}${fmt(Math.abs(i.diff))}（餐費共 ${CS()}${fmt(i.tot)}）</span>`):(i.sm==='group'?`${CS()}${fmt(i.splitTot??i.tot)} ÷ ${i.occ} 組 ＝ <b>每組 ${CS()}${fmt(i.per)}</b>`:`${CS()}${fmt(i.splitTot??i.tot)} ÷ ${r2(i.sw)} 人 ＝ <b>每人 ${CS()}${fmt(i.per)}</b>`))+(i.iw?`<div class="lbl">另有 ${CS()}${fmt(i.iw)} 是指定幾個人分的</div>`:''); });
   document.querySelectorAll('[data-gid]').forEach(el=>{const t=el.querySelector('[data-gtot]'); if(t) t.textContent=CS()+fmt(C.nightTot[el.dataset.gid]||0)});
   document.querySelectorAll('[data-rid]').forEach(el=>{const i=C.roomInfo[el.dataset.rid]; if(!i) return;
     el.querySelectorAll('[data-oamt]').forEach(s=>{s.textContent=i.hasFee?CS()+fmt(i.share[s.dataset.oamt]||0):'—'});
@@ -3294,7 +3299,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v34・2026.12.07';
+const APP_VER='v35・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
