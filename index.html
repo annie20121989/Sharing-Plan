@@ -1187,6 +1187,13 @@ details.logcard summary{flex-wrap:wrap;row-gap:2px}details.logcard summary .lg-t
 #mOk.danger{background:var(--danger);border-color:var(--danger)}
 @media (min-width:681px){ #xfer{display:grid;grid-template-columns:1fr 1fr;gap:8px}#xfer .xf-note,#xfer .xacc,#xfer>.lbl{grid-column:1/-1} }
 /* v16 */.me-x:empty{display:none}
+/* v21 轉帳方式 */
+.xm-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.xm-seg button{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px!important;border-radius:12px!important;border:1.5px solid var(--line)!important;background:#fff!important;color:var(--ink);min-height:58px}
+.xm-seg button b{font-size:calc(15px + var(--fs-bump))}.xm-seg button small{font-size:calc(12px + var(--fs-bump));color:var(--mute);font-weight:600;line-height:1.4}
+.xm-seg button.on{border-color:#9DB5A2!important;background:#EEF4EF!important}.xm-seg button.on b{color:#3F5A47}
+.xm-hub{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin-bottom:6px}.xm-hub span{font-weight:800;color:var(--plum)}.xm-hub select{min-height:44px;font-size:16px;max-width:360px}
+.xm-tip{margin-bottom:10px;line-height:1.6}
 /* v20 輸入 */
 .me-tag{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;background:var(--rose);color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:17px;vertical-align:1px}
 .fs-body .chips .chip .cn{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.fs-body .chips .chip small{flex:none;white-space:nowrap}
@@ -1363,7 +1370,8 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
     <tbody id="sumBody"></tbody>
   </table></div>
   <details class="hint tip"><summary><i class="i i-info"></i>說明</summary><div>結餘＝住宿應攤＋餐費應攤－已代墊（含住宿付款紀錄）。正數＝還要付錢；負數＝可以收錢回來。</div></details>
-  <h3>轉帳建議（最少筆數）<span class="lbl" style="font-weight:600">　轉完點一下打勾</span></h3>
+  <h3>轉帳建議<span class="lbl" style="font-weight:600">　轉完點一下打勾</span></h3>
+  <div id="xmode" class="noprint"></div>
   <div class="xfer" id="xfer"></div>
   <div id="warns"></div>
   <div id="closeBox" class="noprint"></div>
@@ -1463,7 +1471,7 @@ const PAYT=['押金','尾款','全額','其他'];
 
 // ---------- state ----------
 let S=blank();
-function blank(){return {title:'分帳',kidF:0.5,babyF:0,kidL:0.5,babyL:0.5,done:{},pso:{},ccy:'',rate:0,members:[],nights:[],rooms:[],pays:[],cats:[],items:[],plans:[],photos:[]}}
+function blank(){return {title:'分帳',kidF:0.5,babyF:0,kidL:0.5,babyL:0.5,done:{},pso:{},ccy:'',rate:0,xm:'',xh:'',members:[],nights:[],rooms:[],pays:[],cats:[],items:[],plans:[],photos:[]}}
 let MODE='init';
 let openMap={}; try{openMap=JSON.parse(localStorage.getItem(KEY+'-open')||'{}')}catch(e){}
 const isOpen=id=>openMap[id]!==false;
@@ -1478,7 +1486,7 @@ function evalFee(s){
 // accepts template / older exports / current exports
 function convert(d){
   const out=blank();
-  out.title=d.title||'分帳'; out.done=d.done||{}; out.pso=d.pso||{}; out.ccy=d.ccy||''; out.rate=+d.rate||0;
+  out.title=d.title||'分帳'; out.done=d.done||{}; out.pso=d.pso||{}; out.ccy=d.ccy||''; out.rate=+d.rate||0; out.xm=d.xm||''; out.xh=d.xh||'';
   out.kidF=d.kidF??d.kid??0.5; out.babyF=d.babyF??0; out.kidL=d.kidL??d.kid??0.5; out.babyL=d.babyL??out.kidL;
   const byName={};
   (d.members||[]).forEach((m,i)=>{const id=m.id||nid(); byName[m.n]=id; out.members.push({id,n:m.n??'',pay:m.pay??'',a:m.a??'',k:m.k??'',b:m.b??0,w:(m.w===''||m.w===undefined)?null:m.w,lw:(m.lw===''||m.lw===undefined)?null:m.lw,o:m.o??i})});
@@ -1569,7 +1577,7 @@ function schedFlush(ms){clearTimeout(flushT); flushT=setTimeout(flushAll,ms)}
 function fullDoc(g){
   if(g.startsWith('events/')){ const e=EVENTS.find(x=>x.id===g.split('/')[1]); return e?{name:e.name||'',d:e.d||'',o:e.o||0,closed:e.closed||0}:null }
   const s=g.split('/'); const col=s[1], id=s[2];
-  if(col==='meta') return {kidF:S.kidF,babyF:S.babyF,kidL:S.kidL,babyL:S.babyL,done:S.done||{},pso:S.pso||{},ccy:S.ccy||'',rate:S.rate||0};
+  if(col==='meta') return {kidF:S.kidF,babyF:S.babyF,kidL:S.kidL,babyL:S.babyL,done:S.done||{},pso:S.pso||{},ccy:S.ccy||'',rate:S.rate||0,xm:S.xm||'',xh:S.xh||''};
   const o=(S[col]||[]).find(x=>x.id===id); if(!o) return null;
   const d=strip(o); for(const k in d) if(d[k]===undefined) d[k]=null; return d;
 }
@@ -1621,7 +1629,7 @@ function applyDocs(docs){
     if(!g.startsWith(pre)) return;
     const [col,id]=g.slice(pre.length).split('/');
     const mine=!!(d.be&&ME&&d.be===ME);
-    if(col==='meta'){ if(d.data){ for(const k of ['kidF','babyF','kidL','babyL','done','pso','ccy','rate']) if(d.data[k]!==undefined&&d.data[k]!==null) S[k]=d.data[k]; if(d.data.kid!==undefined&&d.data.kidF===undefined){S.kidF=d.data.kid} changed++ } return }
+    if(col==='meta'){ if(d.data){ for(const k of ['kidF','babyF','kidL','babyL','done','pso','ccy','rate','xm','xh']) if(d.data[k]!==undefined&&d.data[k]!==null) S[k]=d.data[k]; if(d.data.kid!==undefined&&d.data.kidF===undefined){S.kidF=d.data.kid} changed++ } return }
     const arr=S[col]; if(!arr) return; const k=arr.findIndex(x=>x.id===id);
     const nd=d.data?{id,...d.data}:null;
     if(!initialLoad&&!mine&&nd) FLASH[id]=Date.now();
@@ -1713,7 +1721,7 @@ $('#ovl').addEventListener('click',e=>{ if(e.target.id==='ovl'){ closeOvl(); ret
   if(e.target.closest('[data-ovcopy]')){ copyText(ovlCopyText(),'已複製清單，可以貼到 LINE'); return }
   const j=e.target.closest('[data-jump]'); if(j){ jumpTo(j.dataset.jump,j.dataset.id); return }
   const md=e.target.closest('[data-mdid]'); if(md){ openMember(md.dataset.mdid); return }
-  const xb=e.target.closest('[data-xk]'); if(xb){ const k=xb.dataset.xk, v=+xb.dataset.xv; const D={...(S.done||{})}; if(D[k]===v) delete D[k]; else D[k]=v; S.done=D; put('meta/main',{done:D}); renderSummary(); } });
+  const xb=e.target.closest('[data-xk]'); if(xb){ const k=xb.dataset.xk, v=+xb.dataset.xv; const D={...(S.done||{})}; if(xb.dataset.xd) delete D[k]; else D[k]=xMode()==='hub'?(+D[k]||0)+v:v; S.done=D; put('meta/main',{done:D}); renderSummary(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&OVL) closeOvl() });
 // ---------- 品項：誰買的（還沒買／贊助／成員） ----------
 const isBought=i=>!!i.p&&(i.p==='__free'||S.members.some(m=>m.id===i.p));
@@ -1805,7 +1813,7 @@ const sepAt=(rows,i)=>i>0&&pplN(rows[i].m)<=1&&pplN(rows[i-1].m)>1?'sep':'';
 const balCell=(b,r)=>(r&&!Math.round(r.lodge)&&!Math.round(r.food)&&!Math.round(r.pd))?'<td class="bal zero"><span class="z">—</span></td>':`<td class="bal ${b>0?'pay':b<0?'get':'zero'}">${b>0?'<span class="dl">應</span>付 '+fmt(b):b<0?'<span class="dl">應</span>收 '+fmt(-b):'已結清'}</td>`;
 function memberOvl(C){
   const hc=headCount(); const tot=C.rows.reduce((a,r)=>a+r.lodge+r.food,0); const D=S.done||{}; const X=transfers(C.rows);
-  const xdone=X.filter(x=>D[x.from+'>'+x.to]===x.v).length; const lwT=C.rows.reduce((a,r)=>a+r.lw,0); const me=getMe();
+  const xdone=X.filter(x=>x.done).length; const lwT=C.rows.reduce((a,r)=>a+r.lw,0); const me=getMe();
   let h=`<div class="ostats">${stat('人數總計',hc.t+' 人','s-rose',`${hc.g} 組・大人 ${hc.a}・小孩 ${hc.k}・幼兒 ${hc.b}`)}${stat('計費人數',r2(C.totFW)+' 人','s-plum',`吃飯 ${r2(C.totFW)}・住宿 ${r2(lwT)}`)}${stat('全部花費',CS()+fmt(tot),'s-haze',`餐費 ${CS()}${fmt(C.foodPool)}・住宿 ${CS()}${fmt(C.lodgeTotal)}`)}${stat('轉帳進度',X.length?xdone+'/'+X.length+' 筆':'—',!X.length?'':xdone===X.length?'s-sage':'s-warn',X.length?(xdone===X.length?'全部完成 <i class="i i-check"></i>':'還有 '+(X.length-xdone)+' 筆沒轉'):'不需要轉帳')}</div>`;
   if(!C.rows.length) return h+`<div class="oempty">還沒有成員。到「成員」新增大家吧！</div>`;
   const R=C.rows;
@@ -1817,7 +1825,7 @@ function memberOvl(C){
     `<th class="xn">成員</th><th>餐費</th><th>住宿</th><th>應攤合計</th><th>已付</th><th>結餘</th>`,
     R.map((r,i)=>`<tr class="${sepAt(R,i)} ${r.m.id===me?'me':''}" data-mdid="${r.m.id}"><td class="xn">${esc(r.m.n||'(未命名)')}</td><td>${mz(r.food)}</td><td>${mz(r.lodge)}</td><td><b>${mz(r.food+r.lodge)}</b></td><td>${mz(r.pd)}</td>${balCell(Math.round(r.bal),r)}</tr>`).join(''),
     `<td class="xn">合計</td><td>${fmt(R.reduce((a,r)=>a+r.food,0))}</td><td>${fmt(R.reduce((a,r)=>a+r.lodge,0))}</td><td>${fmt(tot)}</td><td>${fmt(R.reduce((a,r)=>a+r.pd,0))}</td><td>${fmt(R.reduce((a,r)=>a+r.bal,0))}</td>`));
-  if(X.length) h+=xsec('轉帳清單','點一下打勾',`<div class="xfer">${X.map(x=>{const k=x.from+'>'+x.to, ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${esc(x.from)} → ${esc(x.to)}</span><b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')}</div>`);
+  if(X.length) h+=xsec('轉帳清單','點一下打勾',`<div class="xfer">${X.map(x=>{const k=x.from+'>'+x.to, ok=x.done; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${x.done?1:''}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${esc(x.from)} → ${esc(x.to)}</span><b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')}</div>`);
   return h;
 }
 const catShare=(C,c,mid)=>{ const s=c.s||'all'; if(s==='own') return itemsOf(c.id).filter(i=>i.who===mid&&i.p&&S.members.some(m=>m.id===i.p)).reduce((a,i)=>a+(evalFee(i.f).v||0),0); const inf=C.catInfo[c.id]; return inf&&inf.share?(inf.share[mid]||0):0 };
@@ -1973,7 +1981,7 @@ $('#addItem').onclick=()=>newItem();
 // ===== v11.1: 成員卡片＋編輯視窗 =====
 function renderMembers(){ const g=$('#memGrid'); if(!g) return; const C=compute(), X=transfers(C.rows), D=S.done||{}, me=getMe();
   g.innerHTML=C.rows.map(r=>{const m=r.m, b=Math.round(r.bal), nm=m.n||'(未命名)';
-    const xs=X.filter(x=>x.from===nm||x.to===nm); const done=xs.filter(x=>D[x.from+'>'+x.to]===x.v).length;
+    const xs=X.filter(x=>x.from===nm||x.to===nm); const done=xs.filter(x=>x.done).length;
     const none=!(Math.round(r.lodge)||Math.round(r.food)||Math.round(r.pd));
     const xb=!xs.length?'':done===xs.length?'<span class="ovc-x ok"><i class="i i-check"></i> 轉帳完成</span>':`<span class="ovc-x wait">${b>0?'待轉帳':'待收款'} ${done}/${xs.length}</span>`;
     return `<button type="button" class="ovc mcard ${m.id===me?'me':''}" data-medit="${m.id}" title="點一下修改">${m.id===me?'<span class="ovc-me">你</span>':(MODE==='shared'&&!m.seen&&!LOCKED())?'<span class="ovc-me un" title="還沒打開連結、選自己是誰">未開啟</span>':''}
@@ -2195,7 +2203,7 @@ function ovlImageSpec(C,K){
   const R=C.rows, X=transfers(R), D=S.done||{};
   return {title:`${title}｜結算`,sub:`${R.length} 組・${pplSum()}・全部花費 ${CS()}${fmt(R.reduce((a,r)=>a+r.lodge+r.food,0))}`,w:660,blocks:[{type:'table',cols:[{w:2,a:'l'},{w:.8,a:'c'},{w:.8,a:'c'},{w:.8,a:'c'},{w:.9,a:'c'},{w:1.4,a:'r'},{w:1.4,a:'r'},{w:1.5,a:'r'},{w:1.5,a:'r'},{w:2,a:'r'}],head:['成員','大人','小孩','幼兒','人數','餐費','住宿','應攤','已付','結餘'],
     rows:[...R.map(r=>{const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',...pplCells(r.m),fmt(r.food),fmt(r.lodge),{t:fmt(r.food+r.lodge),b:true},fmt(r.pd),b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:'已結清',c:'#8A7D83'}]}}),{cls:'foot',cells:['合計',...pplFoot(),fmt(R.reduce((a,r)=>a+r.food,0)),fmt(R.reduce((a,r)=>a+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.food+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']}]},
-    ...(X.length?[{type:'text',title:'轉帳清單',lines:X.map(t=>`${D[t.from+'>'+t.to]===t.v?'✓ ':''}${t.from} → ${t.to}　${CS()}${fmt(t.v)}${payOf(t.to)&&D[t.from+'>'+t.to]!==t.v?'　（'+t.to+'收款：'+payOf(t.to)+'）':''}`)}]:[])]} }
+    ...(X.length?[{type:'text',title:'轉帳清單',lines:X.map(t=>`${t.done?'✓ ':''}${t.from} → ${t.to}　${CS()}${fmt(t.v)}${payOf(t.to)&&!t.done?'　（'+t.to+'收款：'+payOf(t.to)+'）':''}`)}]:[])]} }
 let IMGBLOB=null,IMGNAME='';
 function openImg(K,CV,NAME){ const {C}=renderSummary(); const cv=CV||drawTable((K||OVL)==='plan'?planImageSpec():(K||OVL)==='all'?allImageSpec(C):ovlImageSpec(C,K||OVL)); const url=cv.toDataURL('image/png');
   let m=$('#imgModal'); if(!m){ m=document.createElement('div'); m.id='imgModal'; m.className='img-modal'; document.body.appendChild(m);
@@ -2509,7 +2517,7 @@ const payOf=name=>{ const m=S.members.find(z=>(z.n||'')===name); return m&&Strin
 // ===== v17: 轉帳提醒文字 =====
 function remindText(who){
   const C=compute(), X=transfers(C.rows), D=S.done||{}; const url=shareUrl();
-  const left=X.filter(x=>D[x.from+'>'+x.to]!==x.v&&(!who||x.from===who)); if(!left.length) return '';
+  const left=X.filter(x=>!x.done&&(!who||x.from===who)); if(!left.length) return '';
   const payers=[...new Set(left.map(x=>x.from))];
   let t=`【${S.title||'分帳'}】轉帳提醒\n`;
   payers.forEach(nm=>{ const r=C.rows.find(z=>(z.m.n||'(未命名)')===nm);
@@ -2520,7 +2528,7 @@ function remindText(who){
   t+=`\n轉完請到分帳小幫手點一下打勾 ✓`+(url?`\n${url}`:'');
   return t }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-remind]'); if(!b) return; const t=remindText(b.dataset.remind); if(!t){ toast('大家都轉完了'); return } copyText(t,'已複製轉帳提醒，可以貼到 LINE') });
-function accHtml(x){ const p=payOf(x.to); const ok=(S.done||{})[x.from+'>'+x.to]===x.v; if(!p||ok) return '';
+function accHtml(x){ const p=payOf(x.to); const ok=x.done; if(!p||ok) return '';
   return `<span class="xacc"><i class="i i-bank"></i><span>${esc(x.to)} 收款：<b>${esc(p)}</b></span><button type="button" class="xacc-cp" data-cpacc="${esc(p)}" data-cpamt="${x.v}">複製</button></span>` }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-cpacc]'); if(!b) return; e.preventDefault(); e.stopPropagation(); copyText(b.dataset.cpacc,'已複製收款帳號，金額 '+CS()+fmt(+b.dataset.cpamt)) },true);
 // 待處理：具體列出
@@ -2567,7 +2575,7 @@ function allImageSpec(C){ const h=headCount(), R=C.rows, X=transfers(R), D=S.don
     {l:'每 1 計費人約',v:C.totFW?CS()+fmt(C.allPool/C.totFW):'—',sub:'全員分攤部分',bg:'#F5ECEE',bd:'#E5CFD5',lc:'#8C6870'},
     {l:days.length?'天數':'轉帳',v:days.length?`${days.length} 天`:`${X.length} 筆`,sub:days.length?`${fmtD(days[0])} 起`:'',bg:'#EFF4F1',bd:'#CFE0D6',lc:'#546A5E'}];
   const blocks=[{type:'kpi',cols:2,items:kp}];
-  if(X.length) blocks.push({type:'xfer',title:'誰要轉給誰',hint:`已完成 ${X.filter(x=>D[x.from+'>'+x.to]===x.v).length}／${X.length} 筆`,items:X.map(x=>({from:x.from,to:x.to,amt:CS()+fmt(x.v),sub:NT(x.v),ok:D[x.from+'>'+x.to]===x.v}))});
+  if(X.length) blocks.push({type:'xfer',title:'誰要轉給誰',hint:`已完成 ${X.filter(x=>x.done).length}／${X.length} 筆`,items:X.map(x=>({from:x.from,to:x.to,amt:CS()+fmt(x.v),sub:NT(x.v),ok:x.done}))});
   blocks.push({type:'gap',h:6},{type:'table',cols:[{w:2,a:'l'},{w:1,a:'c'},{w:2,a:'r'},{w:2,a:'r'},{w:2,a:'r'}],head:['成員','人數','應攤','已付','結餘'],
     rows:[...R.map(r=>{ const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',{t:(num(r.m.a)+num(r.m.k)+num(r.m.b))+' 人',b:false,c:'#7D7176'},{t:fmt(r.lodge+r.food),b:true},{t:fmt(r.pd),b:false},b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:'已結清',c:'#8A7D83',b:false}]} }),
       {cls:'foot',cells:['合計',h.t+' 人',fmt(R.reduce((a,r)=>a+r.lodge+r.food,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']}]});
@@ -2630,7 +2638,25 @@ function compute(){
   const cnt={}; ms.forEach(m=>{if(m.n) cnt[m.n]=(cnt[m.n]||0)+1}); const dupes=Object.keys(cnt).filter(n=>cnt[n]>1);
   return {rows,planned,plannedN,foodPool,allPool,foodUn,ownUnN,catInfo,totFW,lodgeTotal,excluded,bad,orphan,catTot,nightTot,roomInfo,unassigned,payBy,lodgePaid,payNoPayer,notInRoom,dupes};
 }
+const xMode=()=>S.xm==='min'?'min':'hub';
+function xHub(rows){ const id=S.xh; const m=id&&rows.find(r=>r.m.id===id); if(m) return m; let best=null; rows.forEach(r=>{ if(Math.round(r.bal)<0&&(!best||r.bal<best.bal)) best=r }); return best }
 function transfers(rows){
+  const D=S.done||{};
+  if(xMode()==='min') return transfersMin(rows).map(x=>({...x,done:x.done}));
+  // 每人只轉一次：已打勾的當成已付，剩下的都轉給（或由）統一收款人
+  const nm=r=>r.m.n||'(未命名)'; const bal={}; rows.forEach(r=>{ bal[nm(r)]=Math.round(r.bal) });
+  const done=[]; Object.keys(D).forEach(k=>{ const [f,t]=k.split('>'); const v=+D[k]; if(!v||!(f in bal)&&!(t in bal)) return; done.push({from:f,to:t,v,done:true}); if(f in bal) bal[f]-=v; if(t in bal) bal[t]+=v });
+  const H=xHub(rows); if(!H) return done; const hn=nm(H); const pay=[], get=[];
+  rows.forEach(r=>{ const n=nm(r); if(n===hn) return; const v=Math.round(bal[n]); if(v>=1) pay.push({from:n,to:hn,v,done:false}); else if(v<=-1) get.push({from:hn,to:n,v:-v,done:false}) });
+  pay.sort((a,b)=>b.v-a.v); get.sort((a,b)=>b.v-a.v);
+  return [...pay,...get,...done] }
+function renderXmode(C){ const box=$('#xmode'); if(!box) return; if(!C.rows.some(r=>Math.round(r.bal))){ box.innerHTML=''; return }
+  const H=xHub(C.rows), hub=xMode()==='hub';
+  box.innerHTML=`<div class="xm-seg"><button type="button" class="${hub?'on':''}" data-xm="hub"><b>每人只轉一次</b><small>大家都轉給同一個人</small></button><button type="button" class="${hub?'':'on'}" data-xm="min"><b>總筆數最少</b><small>有人要轉給好幾人</small></button></div>
+  ${hub&&H?`<div class="xm-hub"><span>統一收款人</span><select id="xmHub">${C.rows.map(r=>`<option value="${r.m.id}" ${r.m.id===H.m.id?'selected':''}>${esc(r.m.n||'(未命名)')}${!S.xh&&r.m.id===H.m.id?'（自動）':''}</option>`).join('')}</select></div><div class="lbl xm-tip">大家先把要付的錢轉給 <b>${esc(H.m.n||'')}</b>，${esc(H.m.n||'')} 再轉給其他先墊錢的人。每個人最多只要轉一次。</div>`:''}` }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-xm]'); if(!b) return; if(lockGuard()) return; S.xm=b.dataset.xm==='min'?'min':''; put('meta/main',{xm:S.xm}); renderSummary() });
+document.addEventListener('change',e=>{ if(e.target.id!=='xmHub') return; S.xh=e.target.value; put('meta/main',{xh:S.xh}); renderSummary() });
+function transfersMin(rows){
   const d=rows.map(r=>({n:r.m.n||'(未命名)',v:Math.round(r.bal)})).filter(x=>x.v!==0);
   const pay=d.filter(x=>x.v>0).sort((a,b)=>b.v-a.v), get=d.filter(x=>x.v<0).map(x=>({n:x.n,v:-x.v})).sort((a,b)=>b.v-a.v);
   const out=[]; let i=0,j=0;
@@ -2680,9 +2706,10 @@ function renderSummary(){
     <td class="r bal ${b>0?'pay':b<0?'get':''}" data-l="結餘">${b>0?'應付 ':b<0?'應收 ':''}${fmt(Math.abs(r.bal))}${b&&NT(Math.abs(r.bal))?`<div class="sm nt">${NT(Math.abs(r.bal))}</div>`:''}</td></tr>`}).join('')
     + `<tr class="total"><td class="w6 sname" data-l="">總計</td><td class="r w3" data-l="住宿">${fmt(C.rows.reduce((a,r)=>a+r.lodge,0))}</td><td class="r w3" data-l="餐費">${fmt(C.rows.reduce((a,r)=>a+r.food,0))}</td><td class="r" data-l="合計">${fmt(C.rows.reduce((a,r)=>a+r.lodge+r.food,0))}</td><td class="r" data-l="已代墊">${fmt(C.rows.reduce((a,r)=>a+r.pd,0))}</td><td class="r" data-l="結餘">${fmt(C.rows.reduce((a,r)=>a+r.bal,0))}</td></tr>`;
   const X=transfers(C.rows);
-  const D=S.done||{}; const nDone=X.filter(x=>D[x.from+'>'+x.to]===x.v).length;
-  $('#xfer').innerHTML=X.length?X.map(x=>{const k=x.from+'>'+x.to; const ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" title="${ok?'點一下取消':'轉完帳後點一下標記'}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${esc(x.from)} → ${esc(x.to)}</span><b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')
-    +`<div class="xf-note">${nDone===X.length?'<span class="ok"><i class="i i-check"></i> 全部都轉完了！</span>':`已完成 ${nDone}／${X.length} 筆，轉完帳點一下打勾（金額變動後勾選會自動取消）`}</div>`+(nDone<X.length?`<button type="button" class="remind-b noprint" data-remind=""><i class="i i-copy"></i>複製轉帳提醒（貼到 LINE）</button>`:''):'<span class="lbl">目前沒有需要轉帳的款項。</span>';
+  const D=S.done||{}; const nDone=X.filter(x=>x.done).length;
+  renderXmode(C);
+  $('#xfer').innerHTML=X.length?X.map(x=>{const k=x.from+'>'+x.to; const ok=x.done; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${x.done?1:''}" title="${ok?'點一下取消':'轉完帳後點一下標記'}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${esc(x.from)} → ${esc(x.to)}</span><b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')
+    +`<div class="xf-note">${nDone===X.length?'<span class="ok"><i class="i i-check"></i> 全部都轉完了！</span>':`已完成 ${nDone}／${X.length} 筆，轉完帳點一下打勾${xMode()==='min'?'（金額變動後勾選會自動取消）':''}`}</div>`+(nDone<X.length?`<button type="button" class="remind-b noprint" data-remind=""><i class="i i-copy"></i>複製轉帳提醒（貼到 LINE）</button>`:''):'<span class="lbl">目前沒有需要轉帳的款項。</span>';
   const w=[];
   const ld=C.lodgeTotal-C.lodgePaid;
   if(C.lodgeTotal&&Math.abs(ld)>=0.5) w.push(ld>0?`住宿總額 ${CS()}${fmt(C.lodgeTotal)}，付款紀錄目前只記了 ${CS()}${fmt(C.lodgePaid)}，還差 ${CS()}${fmt(ld)}（還沒付或還沒記），所以大家的結餘加起來不會是 0。`:`住宿付款紀錄 ${CS()}${fmt(C.lodgePaid)} 比住宿總額 ${CS()}${fmt(C.lodgeTotal)} 多了 ${CS()}${fmt(-ld)}，請確認房價或付款金額。`);
@@ -2711,7 +2738,7 @@ function renderLock(){
   const L=LOCKED(); document.body.classList.toggle('locked',L); $('#title').readOnly=L;
   $('#lockBar').innerHTML=L?`<div class="lk-t"><b>這個活動已經結束</b><span>只能查看、存圖片和複製文字，不能再修改。</span></div><button type="button" id="lkOpen">重新開啟</button>`:'';
   const cb=$('#closeBox'); if(cb){ if(MODE!=='shared'||!EID||!S.members.length||L){ cb.innerHTML='' } else {
-    const C=compute(), X=transfers(C.rows), D=S.done||{}; const all=X.length&&X.every(x=>D[x.from+'>'+x.to]===x.v);
+    const C=compute(), X=transfers(C.rows), D=S.done||{}; const all=X.length&&X.every(x=>x.done);
     cb.innerHTML=`<div class="close-card ${all?'ready':''}"><div><b>${all?'大家都轉完帳了！':'活動結束了嗎？'}</b><span>${all?'可以結束這個活動，之後只能查看，就不會被誤改。':'結束後大家只能查看、存圖片，不能再修改；之後還可以重新開啟。'}</span></div><button type="button" id="evClose2">結束活動</button></div>` } }
   const sb=$('#ovSeen'); if(sb){ const me=getMe(); const un=members().filter(m=>!m.seen&&m.id!==me&&(m.n||'').trim());
     sb.innerHTML=(MODE!=='shared'||L||S.members.length<2||!un.length)?'':`<div class="sn-t"><b>還有 ${un.length} 位還沒打開連結</b><span>${un.slice(0,6).map(m=>esc(m.n)).join('、')}${un.length>6?` 等 ${un.length} 位`:''}</span><small>他們打開連結、選了自己是誰之後，就會從這裡消失。</small></div><button type="button" id="snShare">傳連結</button>`; }
@@ -2739,7 +2766,7 @@ function renderMe(C,X){
   box.innerHTML=`<div class="me-top"><span class="me-hi">嗨，${esc(nm)}</span><span class="sp"></span><span class="lbl">我是</span><select id="meSel">${opts}</select></div>
   <div class="me-main"><div class="me-big ${cls}"><span class="lbl">${b>0?'你還要付':b<0?'你可以收回':'目前'}</span><span class="v">${none?'還沒有帳目':b===0?'已結清 <i class="i i-check"></i>':CS()+fmt(Math.abs(b))}</span>
     ${none?'<div class="me-eq">有人付了錢、記上「誰付的」之後，這裡就會算出你要付多少。</div>':''}<div class="me-eq" ${none?'style="display:none"':''}><span class="nw">住宿 <b>${fmt(r.lodge)}</b></span> ＋ <span class="nw">餐費 <b>${fmt(r.food)}</b></span> － <span class="nw">你已先付 <b>${fmt(r.pd)}</b></span>${r.rooms.length?`<br>住：${r.rooms.map(x=>esc(x.n)).join('、')}`:''}</div></div>
-    <div class="me-x">${mine.length?`<span class="t">${b>0?'請轉帳給':'會收到'}</span>`+mine.map(x=>{const k=x.from+'>'+x.to; const ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給你'}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')+'<span class="lbl">轉完點一下打勾，大家都看得到</span>':none?'':'<span class="lbl">目前沒有需要轉帳的款項。</span>'}</div></div>`;
+    <div class="me-x">${mine.length?`<span class="t">${b>0?'請轉帳給':'會收到'}</span>`+mine.map(x=>{const k=x.from+'>'+x.to; const ok=x.done; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${x.done?1:''}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給你'}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join('')+'<span class="lbl">轉完點一下打勾，大家都看得到</span>':none?'':'<span class="lbl">目前沒有需要轉帳的款項。</span>'}</div></div>`;
 }
 const pplText=m=>{const a=num(m.a),k=num(m.k),b=num(m.b); return [a?a+' 大':'',k?k+' 小':'',b?b+' 幼':''].filter(Boolean).join(' ')||'0 人'};
 function renderOverview(C,X,todo){
@@ -2751,7 +2778,7 @@ function renderOverview(C,X,todo){
   if(!C.rows.length){ g.innerHTML='<div class="empty">還沒有成員。到「成員」新增大家吧！</div>'; return }
   const R=C.rows, tot=R.reduce((a,r)=>a+r.lodge+r.food,0), hc=headCount();
   g.innerHTML=xtable(`<th class="xn">成員</th><th class="mh">人數</th><th class="ms">餐費</th><th class="ms">住宿</th><th>應攤</th><th>已付</th><th>結餘</th><th class="mh">轉帳</th>`,
-    R.map((r,i)=>{const m=r.m, b=Math.round(r.bal), nm=m.n||'(未命名)'; const xs=X.filter(x=>x.from===nm||x.to===nm); const dn=xs.filter(x=>D[x.from+'>'+x.to]===x.v).length;
+    R.map((r,i)=>{const m=r.m, b=Math.round(r.bal), nm=m.n||'(未命名)'; const xs=X.filter(x=>x.from===nm||x.to===nm); const dn=xs.filter(x=>x.done).length;
       const xb=!xs.length?'<span class="z">—</span>':dn===xs.length?'<span class="xok"><i class="i i-check"></i>完成</span>':`<span class="xw">${b>0?'待轉':'待收'} ${dn}/${xs.length}</span>`;
       return `<tr class="${sepAt(R,i)} ${m.id===me?'me':''}" data-mdid="${m.id}"><td class="xn">${esc(nm)}${m.id===me?'<span class="you">你</span>':''}</td><td class="mh">${pplText(m)}</td><td class="ms">${mz(r.food)}</td><td class="ms">${mz(r.lodge)}</td><td><b>${mz(r.food+r.lodge)}</b></td><td>${mz(r.pd)}</td>${balCell(b,r)}<td class="mh">${xb}</td></tr>`}).join(''),
     `<td class="xn">合計 ${hc.g} 組</td><td class="mh">${hc.t} 人</td><td class="ms">${fmt(R.reduce((a,r)=>a+r.food,0))}</td><td class="ms">${fmt(R.reduce((a,r)=>a+r.lodge,0))}</td><td>${fmt(tot)}</td><td>${fmt(R.reduce((a,r)=>a+r.pd,0))}</td><td></td><td class="mh"></td>`,'xt-ov');
@@ -2768,8 +2795,8 @@ function openMember(id){
    <div class="md-sec"><h5>住宿 ${CS()}${fmt(r.lodge)}</h5>${r.rooms.length?r.rooms.map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>${CS()}${fmt(x.amt)}</b></div>`).join(''):'<div class="lbl">沒有排到房間</div>'}<div class="lbl">住宿算 ${r2(r.lw)} 人</div></div>
    <div class="md-sec"><h5>餐費・採購 ${CS()}${fmt(r.food)}</h5>${r.foodDet.length?r.foodDet.map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>${CS()}${fmt(x.amt)}</b></div>`).join(''):'<div class="lbl">沒有分攤到餐費</div>'}<div class="lbl">吃飯算 ${r2(r.fw)} 人</div></div>
    <div class="md-sec"><h5>已先付 ${CS()}${fmt(r.pd)}</h5>${[...ps,...its].length?[...ps,...its].map(x=>`<div class="md-row"><span>${esc(x.n)}</span><b>${CS()}${fmt(x.v)}</b></div>`).join(''):'<div class="lbl">還沒有代墊任何費用</div>'}</div>
-   <div class="md-sec"><h5>轉帳</h5>${xs.length?xs.map(x=>{const k=x.from+'>'+x.to, ok=D[k]===x.v; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" style="margin:3px 0"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給 '+esc(nm)}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join(''):'<div class="lbl">不需要轉帳</div>'}</div>
-   ${xs.some(x=>x.from===nm&&D[x.from+'>'+x.to]!==x.v)?`<button type="button" class="remind-b" data-remind="${esc(nm)}"><i class="i i-copy"></i>複製給 ${esc(nm)} 的轉帳提醒</button>`:''}
+   <div class="md-sec"><h5>轉帳</h5>${xs.length?xs.map(x=>{const k=x.from+'>'+x.to, ok=x.done; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${x.done?1:''}" style="margin:3px 0"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給 '+esc(nm)}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}</button>${accHtml(x)}`}).join(''):'<div class="lbl">不需要轉帳</div>'}</div>
+   ${xs.some(x=>x.from===nm&&!x.done)?`<button type="button" class="remind-b" data-remind="${esc(nm)}"><i class="i i-copy"></i>複製給 ${esc(nm)} 的轉帳提醒</button>`:''}
    ${id!==getMe()?`<button type="button" id="mdIsMe">這是我（設為「你是哪一位」）</button>`:''}`;
   $('#mdModal').dataset.mid=id; $('#mdModal').classList.add('on');
 }
@@ -2933,17 +2960,17 @@ function summaryText(){
   let t=`【${S.title}】結算\n${S.ccy?`金額單位：${ccyName(S.ccy)}${S.rate?`（1 ${S.ccy} ≈ ${S.rate} 台幣）`:''}\n`:''}住宿 ${CS()}${fmt(C.lodgeTotal)}＋餐費・採購 ${CS()}${fmt(C.foodPool)}＝${CS()}${fmt(C.lodgeTotal+C.foodPool)}\n\n`;
   C.rows.forEach(r=>{const b=Math.round(r.bal); t+=`${r.m.n||'(未命名)'}：住宿 ${fmt(r.lodge)}＋餐費 ${fmt(r.food)}，已付 ${fmt(r.pd)} → ${b>0?'應付 '+CS()+fmt(b):b<0?'應收 '+CS()+fmt(-b):'已結清'}\n`});
   if(C.lodgePaid) t+=`\n住宿付款：${S.pays.filter(x=>x.p).map(x=>`${mName(x.p)} ${x.t} ${CS()}${fmt(evalFee(x.f).v)}`).join('、')}\n`;
-  if(X.length){t+='\n轉帳：\n'; X.forEach(x=>t+=`${(S.done||{})[x.from+'>'+x.to]===x.v?'✅':'⬜'} ${x.from} → ${x.to} ${CS()}${fmt(x.v)}${NT(x.v)?'（'+NT(x.v)+'）':''}${payOf(x.to)?'（'+x.to+'收款：'+payOf(x.to)+'）':''}\n`)}
+  if(X.length){t+='\n轉帳：\n'; X.forEach(x=>t+=`${x.done?'✅':'⬜'} ${x.from} → ${x.to} ${CS()}${fmt(x.v)}${NT(x.v)?'（'+NT(x.v)+'）':''}${payOf(x.to)?'（'+x.to+'收款：'+payOf(x.to)+'）':''}\n`)}
   return t.trim();
 }
-$('#xfer').addEventListener('click',e=>{const b=e.target.closest('[data-xk]'); if(!b) return; const k=b.dataset.xk, v=+b.dataset.xv; const D={...(S.done||{})}; if(D[k]===v) delete D[k]; else D[k]=v; S.done=D; put('meta/main',{done:D}); renderSummary(); });
+$('#xfer').addEventListener('click',e=>{const b=e.target.closest('[data-xk]'); if(!b) return; const k=b.dataset.xk, v=+b.dataset.xv; const D={...(S.done||{})}; if(b.dataset.xd) delete D[k]; else D[k]=xMode()==='hub'?(+D[k]||0)+v:v; S.done=D; put('meta/main',{done:D}); renderSummary(); });
 $('#undo button').onclick=doUndo;
 $('#ovGrid').addEventListener('click',e=>{const c=e.target.closest('[data-mdid]'); if(c) openMember(c.dataset.mdid)});
 $('#sec-ov').addEventListener('click',e=>{const g=e.target.closest('[data-gotab]'); if(g) goSection('warns')});
 $('#mdClose').onclick=()=>$('#mdModal').classList.remove('on');
 $('#mdModal').addEventListener('click',e=>{ if(e.target.id==='mdModal'){$('#mdModal').classList.remove('on');return}
   if(e.target.id==='mdIsMe'){ setMe($('#mdModal').dataset.mid); openMember($('#mdModal').dataset.mid); toast('已設定'); return }
-  const b=e.target.closest('[data-xk]'); if(b){ const k=b.dataset.xk, v=+b.dataset.xv; const D={...(S.done||{})}; if(D[k]===v) delete D[k]; else D[k]=v; S.done=D; put('meta/main',{done:D}); renderSummary(); openMember($('#mdModal').dataset.mid) } });
+  const b=e.target.closest('[data-xk]'); if(b){ const k=b.dataset.xk, v=+b.dataset.xv; const D={...(S.done||{})}; if(b.dataset.xd) delete D[k]; else D[k]=xMode()==='hub'?(+D[k]||0)+v:v; S.done=D; put('meta/main',{done:D}); renderSummary(); openMember($('#mdModal').dataset.mid) } });
 // ---- 手機分頁 ----
 const TAB_OF={'sec-ov':'ov','sec-plan':'plan','sec-mem':'mem','sec-lodge':'lodge','sec-items':'food','sec-sum':'sum','warns':'sum','logBox':'sum'};
 const mq=window.matchMedia('(max-width:680px)');
@@ -2957,7 +2984,7 @@ function goSection(id){ const el=document.getElementById(id); if(!el) return; co
 $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-t]'); if(b) setTab(b.dataset.t)});
 (mq.addEventListener?mq.addEventListener('change',applyTab):mq.addListener(applyTab)); applyTab();
 $('#meCard').addEventListener('change',e=>{ if(e.target.id==='meSel') setMe(e.target.value) });
-$('#meCard').addEventListener('click',e=>{const b=e.target.closest('[data-xk]'); if(!b) return; const k=b.dataset.xk, v=+b.dataset.xv; const D={...(S.done||{})}; if(D[k]===v) delete D[k]; else D[k]=v; S.done=D; put('meta/main',{done:D}); renderSummary(); });
+$('#meCard').addEventListener('click',e=>{const b=e.target.closest('[data-xk]'); if(!b) return; const k=b.dataset.xk, v=+b.dataset.xv; const D={...(S.done||{})}; if(b.dataset.xd) delete D[k]; else D[k]=xMode()==='hub'?(+D[k]||0)+v:v; S.done=D; put('meta/main',{done:D}); renderSummary(); });
 document.querySelector('.secnav').addEventListener('click',e=>{const a=e.target.closest('[data-go]'); if(a) goSection(a.dataset.go) });
 $('#bMore').onclick=e=>{ e.stopPropagation(); $('#menu').classList.toggle('on') };
 document.addEventListener('click',e=>{ if(!e.target.closest('.more')) $('#menu').classList.remove('on') });
@@ -3160,7 +3187,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v21・2026.12.06';
+const APP_VER='v22・2026.12.06';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#insGo').style.display='' });
