@@ -2643,16 +2643,23 @@ function xHub(rows){ const id=S.xh; const m=id&&rows.find(r=>r.m.id===id); if(m)
 function transfers(rows){
   const D=S.done||{};
   if(xMode()==='min') return transfersMin(rows).map(x=>({...x,done:x.done}));
-  // 每人只轉一次：已打勾的當成已付，剩下的都轉給（或由）統一收款人
-  const nm=r=>r.m.n||'(未命名)'; const bal={}; rows.forEach(r=>{ bal[nm(r)]=Math.round(r.bal) });
-  const done=[]; Object.keys(D).forEach(k=>{ const [f,t]=k.split('>'); const v=+D[k]; if(!v||!(f in bal)&&!(t in bal)) return; done.push({from:f,to:t,v,done:true}); if(f in bal) bal[f]-=v; if(t in bal) bal[t]+=v });
-  const H=xHub(rows); if(!H) return done; const hn=nm(H); const pay=[], get=[];
-  rows.forEach(r=>{ const n=nm(r); if(n===hn) return; const v=Math.round(bal[n]); if(v>=1) pay.push({from:n,to:hn,v,done:false}); else if(v<=-1) get.push({from:hn,to:n,v:-v,done:false}) });
-  pay.sort((a,b)=>b.v-a.v); get.sort((a,b)=>b.v-a.v);
-  return [...pay,...get,...done] }
+  // 每人只轉一次（接力）：大家轉給收款人，收款人把多的轉給下一位先墊錢的人，一個接一個
+  const nm=r=>r.m.n||'(未命名)'; const base={}; rows.forEach(r=>{ base[nm(r)]=Math.round(r.bal) });
+  const H=xHub(rows); const hn=H?nm(H):'';
+  const chain=bal=>{ const out=[]; if(!hn) return out; const cr=[];
+    Object.keys(bal).forEach(n=>{ if(n===hn) return; const v=Math.round(bal[n]); if(v>=1) out.push({from:n,to:hn,v}); else if(v<=-1) cr.push({n,v:-v}) });
+    out.sort((a,b)=>b.v-a.v); cr.sort((a,b)=>b.v-a.v); let rest=cr.reduce((a,c)=>a+c.v,0), prev=hn;
+    cr.forEach(c=>{ out.push({from:prev,to:c.n,v:rest}); rest-=c.v; prev=c.n }); return out };
+  let legacy=Object.keys(D), plan=[];
+  for(let it=0;it<5;it++){ const bal={...base}; legacy.forEach(k=>{ const [f,t]=k.split('>'), v=+D[k]||0; if(f in bal) bal[f]-=v; if(t in bal) bal[t]+=v });
+    plan=chain(bal); const keys=new Set(plan.map(x=>x.from+'>'+x.to)); const nl=Object.keys(D).filter(k=>!keys.has(k)); if(nl.join('|')===legacy.join('|')) break; legacy=nl }
+  const pend=[], done=[];
+  plan.forEach(x=>{ const k=x.from+'>'+x.to, paid=+D[k]||0; if(paid>=x.v-0.5) done.push({...x,v:paid,done:true}); else { if(paid>0) done.push({...x,v:paid,done:true}); pend.push({...x,v:x.v-paid,done:false}) } });
+  legacy.forEach(k=>{ const [f,t]=k.split('>'), v=+D[k]||0; if(v&&((f in base)||(t in base))) done.push({from:f,to:t,v,done:true}) });
+  return [...pend,...done] }
 function renderXmode(C){ const box=$('#xmode'); if(!box) return; if(!C.rows.some(r=>Math.round(r.bal))){ box.innerHTML=''; return }
   const H=xHub(C.rows), hub=xMode()==='hub';
-  box.innerHTML=`${hub&&H?`<div class="xm-hub"><span>統一收款人</span><select id="xmHub">${C.rows.map(r=>`<option value="${r.m.id}" ${r.m.id===H.m.id?'selected':''}>${esc(r.m.n||'(未命名)')}${!S.xh&&r.m.id===H.m.id?'（自動）':''}</option>`).join('')}</select></div><div class="lbl xm-tip">大家先把要付的錢轉給 <b>${esc(H.m.n||'')}</b>，${esc(H.m.n||'')} 再轉給其他先墊錢的人。每個人最多只要轉一次。</div>`:''}` }
+  box.innerHTML=`${hub&&H?`<div class="xm-hub"><span>統一收款人</span><select id="xmHub">${C.rows.map(r=>`<option value="${r.m.id}" ${r.m.id===H.m.id?'selected':''}>${esc(r.m.n||'(未命名)')}${!S.xh&&r.m.id===H.m.id?'（自動）':''}</option>`).join('')}</select></div><div class="lbl xm-tip">大家把要付的錢轉給 <b>${esc(H.m.n||'')}</b>，${esc(H.m.n||'')} 留下自己的部分，把多的轉給下一位先墊錢的人，像接力一樣。<b>每個人最多只要轉一次。</b></div>`:''}` }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-xm]'); if(!b) return; if(lockGuard()) return; S.xm=b.dataset.xm==='min'?'min':''; put('meta/main',{xm:S.xm}); renderSummary() });
 document.addEventListener('change',e=>{ if(e.target.id!=='xmHub') return; S.xh=e.target.value; put('meta/main',{xh:S.xh}); renderSummary() });
 function transfersMin(rows){
@@ -3186,7 +3193,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v23・2026.12.06';
+const APP_VER='v24・2026.12.06';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#insGo').style.display='' });
