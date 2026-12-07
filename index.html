@@ -439,8 +439,8 @@ body{min-height:100vh}
 .ev-new-t{font-weight:800;color:var(--rose-dark)}
 .evf,.evc-form label{display:flex;flex-direction:column;gap:4px}
 .evf span,.evc-form label span{font-size:calc(12.5px + var(--fs-bump));font-weight:700;color:var(--mute)}
-.ev-copy{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);font-size:calc(14px + var(--fs-bump))}
-.ev-copy input{width:18px;height:18px}
+.ev-copy select{text-overflow:ellipsis}
+
 .ev-new-btns{display:flex;justify-content:flex-end;gap:8px}
 .ev-sec-t{font-size:calc(12.5px + var(--fs-bump));font-weight:700;color:var(--mute);margin-top:2px}
 .ev-list{display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:52vh}
@@ -1124,7 +1124,7 @@ input.fs-in,select.fs-in{height:48px!important;min-height:48px!important}
 .ms-c input.fs-in{height:44px!important;min-height:44px!important}
 @media (max-width:680px){
  .sec-sum h2{flex-wrap:wrap}.sec-sum .h2acts{flex-basis:100%;display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
- .sec-sum .h2acts button{justify-content:center;min-height:42px}.sec-sum .h2acts #bCopy{grid-column:1/-1}
+ .sec-sum .h2acts button{justify-content:center;min-height:42px}.sec-sum .h2acts #bCopy{grid-column:auto}
  .sumtbl tr{grid-template-columns:1fr 1fr!important;row-gap:12px;padding:14px!important}
  .sumtbl td{grid-column:auto!important;text-align:left!important;font-weight:800;font-size:16px}
  .sumtbl td.w6{grid-column:1/-1!important}
@@ -1612,7 +1612,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <details class="hint tip"><summary><i class="i i-info"></i>說明</summary><div>按「新增行程」選日期、時間，寫下要做什麼、去哪裡。地點打地址或店名都可以，存好後那一列右邊會出現「看地圖」按鈕。住宿每一晚、餐費分組只要設定日期，也會自動出現在那一天。按「存成圖片」可以把整份行程傳到群組。下面的「路線插畫地圖」會照每天的順序把行程畫成手繪風路線圖，圈圈裡的數字是當天第幾站；按「存成圖片」時，行程表和地圖會拼成同一張圖。</div></details>
 </section>
 <section class="card summary sec-sum" id="sec-sum" data-tab="sum">
-  <h2><span class="n">4</span>結算<span class="sp"></span><span class="h2acts"><button class="noprint" data-allimg><i class="i i-image"></i>一張圖總整理</button><button class="noprint" id="bCopyImg"><i class="i i-image"></i>存成圖片</button><button class="pri noprint" id="bCopy">複製結算文字</button></span></h2>
+  <h2><span class="n">4</span>結算<span class="sp"></span><span class="h2acts"><button class="noprint" data-allimg><i class="i i-image"></i>一張圖總整理</button><button class="noprint" id="bCopyImg"><i class="i i-image"></i>存成圖片</button><button class="noprint" id="bXlsx"><i class="i i-grid"></i>匯出 Excel</button><button class="pri noprint" id="bCopy">複製結算文字</button></span></h2>
   <div id="sumTodo"></div>
   <div class="kpis" id="kpis"></div>
   <div class="sum-empty"><b>還沒有任何金額</b>到「住宿」「餐費」記帳後，這裡會自動算好</div>
@@ -1662,7 +1662,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
     <label class="evf"><span>活動名稱</span><input id="evNew" placeholder="例如：維也納 10 天、墾丁三天兩夜" maxlength="40" enterkeyhint="go" autocomplete="off"></label>
     <div class="evf-2"><label class="evf"><span>出發日<small>可不填</small></span><input type="date" id="evNewS"></label><label class="evf"><span>回程日</span><input type="date" id="evNewE"></label></div>
     <label class="evf"><span>花錢用的幣別</span><select id="evNewC"></select></label>
-    <label class="ev-copy"><input type="checkbox" id="evCopy" checked> 沿用目前活動的成員名單</label>
+    <label class="evf ev-copy"><span>成員</span><select id="evMemSrc"></select></label>
     <div class="ev-new-btns"><button type="button" id="evCancel">取消</button><button class="pri" id="evCreate">建立並開啟</button></div>
   </div>
   <div class="ev-sec-t" id="evListT">點一下切換活動・往左滑可以刪除</div>
@@ -3472,6 +3472,45 @@ document.getElementById('wrap').addEventListener('keydown',e=>{
   else if(tr.dataset.id) $('#addMem').click();
   else if(tr.dataset.pid) $('#addPay').click();
 });
+
+// ===== v58：匯出 Excel（.xlsx，無外部套件） =====
+const CRCT=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0 } return t })();
+const crc32=b=>{ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRCT[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0 };
+function zipStore(files){ const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  files.forEach(([name,txt])=>{ const nb=enc.encode(name), db=enc.encode(txt), crc=crc32(db);
+    const h=new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint32(14,crc,true); h.setUint32(18,db.length,true); h.setUint32(22,db.length,true); h.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(h.buffer),nb,db);
+    const c=new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint32(16,crc,true); c.setUint32(20,db.length,true); c.setUint32(24,db.length,true); c.setUint16(28,nb.length,true); c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nb); off+=30+nb.length+db.length });
+  const cl=cen.reduce((a,x)=>a+x.length,0); const e=new DataView(new ArrayBuffer(22)); e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cl,true); e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}) }
+const xEsc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+const xCol=i=>{ let s=''; i++; while(i){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26) } return s };
+function xSheet(rows,widths){ const r=rows.map((row,ri)=>`<row r="${ri+1}">${row.map((v,ci)=>{ const ref=xCol(ci)+(ri+1), st=ri===0?' s="1"':(typeof v==='number'?' s="2"':''); if(v===''||v==null) return ''; return typeof v==='number'&&isFinite(v)?`<c r="${ref}"${st}><v>${Math.round(v*100)/100}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xEsc(v)}</t></is></c>` }).join('')}</row>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${(widths||[]).map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${r}</sheetData></worksheet>` }
+function buildXlsx(sheets){ const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((x,i)=>`<sheet name="${xEsc(x.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((x,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.##"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3ECF0"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((x,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+  const root=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  return zipStore([['[Content_Types].xml',ct],['_rels/.rels',root],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',rels],['xl/styles.xml',styles],...sheets.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,xSheet(x.rows,x.w)])]) }
+function xlsxSheets(){ const C=compute(), cur=S.ccy||'TWD', R=x=>Math.round(x*100)/100; const X=transfers(C.rows);
+  const sum=[['成員','人數','餐費','住宿','應攤',`已付`,'應付','應收','收款方式'],...C.rows.map(r=>{ const b=R(r.bal); return [r.m.n||'(未命名)',pplAKB(r.m),R(r.food),R(r.lodge),R(r.food+r.lodge),R(r.pd),b>0?b:'',b<0?-b:'',r.m.pay||''] }),
+    ['合計',pplTotAKB(),R(C.rows.reduce((a,r)=>a+r.food,0)),R(C.rows.reduce((a,r)=>a+r.lodge,0)),R(C.rows.reduce((a,r)=>a+r.food+r.lodge,0)),R(C.rows.reduce((a,r)=>a+r.pd,0)),'','','']];
+  if(C.kon) sum.push([],['公費',`${mName(C.kh)} 保管`,'收',R(C.poolIn),'用',R(C.poolUsed),'剩',R(C.poolIn-C.poolUsed),'']);
+  const xf=[['誰轉','轉給','金額','狀態','備註'],...X.map(x=>[mName(x.from)||x.from,mName(x.to)||x.to,R(x.v),x.done?'已轉':'還沒轉',x.note||''])];
+  const catById=Object.fromEntries(S.cats.map(c=>[c.id,c]));
+  const food=[['分組','日期','品項','數量','單位','金額',`幣別`,`換算（${cur}）`,'誰付的','備註'],...cats().flatMap(c=>itemsOf(c.id).map(i=>{ const v=fv(i), raw=evalFee(i.f); return [c.name||'',c.d||'',i.n||'',i.q||'',i.u||'',raw.ok?raw.v:(i.f||''),cyOf(i),v.ok?R(v.v):'',i.p==='__free'?'贊助／不計':mName(i.p)||'還沒買',[i.s,i.r].filter(Boolean).join('・')] }))];
+  const lodge=[['日期','住宿','房間','金額','住的人','備註'],...nights().flatMap(g=>roomsOf(g.id).map(r=>{ const v=evalFee(r.f); return [g.d||'',g.name||'',r.n||'',v.ok?v.v:(r.f||''),(r.m||[]).map(mName).filter(Boolean).join('、'),r.r||''] }))];
+  const pays=[['項目','日期','金額','幣別',`換算（${cur}）`,'誰付的','備註'],...S.pays.slice().sort(byO).map(x=>{ const v=fv(x), raw=evalFee(x.f); return [x.t||'',x.d||'',raw.ok?raw.v:(x.f||''),cyOf(x),v.ok?R(v.v):'',mName(x.p)||'',x.r||''] })];
+  const plan=[['日期','時間','行程','地點','航班','備註'],...plansAll().map(p=>[p.d||'',p.t||'',p.n||'',p.loc||'',flTxt(p.fl),p.r||''])];
+  const out=[{name:'結算',rows:sum,w:[14,12,12,12,12,12,12,12,28]},{name:'轉帳',rows:xf,w:[14,14,12,10,30]},{name:'餐費明細',rows:food,w:[14,12,20,8,8,12,8,14,12,24]}];
+  if(lodge.length>1) out.push({name:'住宿',rows:lodge,w:[12,20,16,12,30,20]}); if(pays.length>1) out.push({name:'住宿付款',rows:pays,w:[12,12,12,8,14,12,20]}); if(plan.length>1) out.push({name:'行程',rows:plan,w:[12,8,24,24,28,24]});
+  return out }
+async function exportXlsx(){ const name=(S.title||'分帳')+'_帳目.xlsx'; const blob=buildXlsx(xlsxSheets()); const f=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){ try{ await navigator.share({files:[f],title:name}); return }catch(e){ if(e&&e.name==='AbortError') return } }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast('已下載 Excel') }
+document.addEventListener('click',e=>{ if(e.target.closest('#bXlsx')) exportXlsx() });
 $('#bCopy').onclick=async()=>{const t=summaryText(); try{await navigator.clipboard.writeText(t);toast('已複製結算文字')}catch(e){openModal('copy')}};
 
 // ---------- presence ----------
@@ -3559,7 +3598,12 @@ function eventGone(){ EID=''; S=blank(); $('#wrap').classList.add('noev'); rende
 const evSorted=()=>EVENTS.slice().sort((a,b)=>num(b.o)-num(a.o));
 function renderEvBtn(){ const b=$('#evBtn'); if(!b) return; $('#bShare').style.display=(MODE==='shared'&&EID)?'':'none'; if(MODE!=='shared'){b.style.display='none';return} b.style.display=''; const ev=EVENTS.find(x=>x.id===EID); $('#evName0').textContent=ev?(ev.name||'(未命名活動)'):'選擇活動'; }
 let EVEDIT='';
-function evNewOpen(on){ $('#evNewBox').style.display=on?'':'none'; $('#evAddBtn').style.display=on?'none':''; if(on){ $('#evCancel').style.display=EVENTS.length?'':'none'; $('.ev-copy').style.display=(EID&&S.members.length)?'':'none'; setTimeout(()=>$('#evNew').focus(),50) } }
+function memSrcList(){ const out=[]; const ok=ms=>(ms||[]).filter(m=>m&&String(m.n||'').trim());
+  if(EID&&S.members.length) out.push({id:EID,name:S.title||(curEv()||{}).name||'目前活動',ms:ok(members()),o:Infinity});
+  EVENTS.forEach(e=>{ if(e.id===EID||(KNOWN&&!KNOWN.includes(e.id))) return; const sn=loadSnap(e.id); const ms=sn&&sn.S?ok(sn.S.members):[]; if(ms.length) out.push({id:e.id,name:e.name||'活動',ms,o:e.o||0}) });
+  const seen=new Set(); return out.filter(x=>x.ms.length).sort((a,b)=>b.o-a.o).filter(x=>{ const k=x.ms.map(m=>m.n).sort().join('|'); if(seen.has(k)) return false; seen.add(k); return true }) }
+function evMemFill(){ const sel=$('#evMemSrc'); if(!sel) return; const L=memSrcList(); sel.innerHTML=`<option value="">從頭開始，之後再加</option>`+L.map(x=>`<option value="${esc(x.id)}">沿用「${esc(x.name)}」的 ${x.ms.length} 組：${esc(x.ms.slice(0,4).map(m=>m.n).join('、'))}${x.ms.length>4?'…':''}</option>`).join(''); sel.value=L.length?L[0].id:''; sel.closest('.ev-copy').style.display=L.length?'':'none' }
+function evNewOpen(on){ $('#evNewBox').style.display=on?'':'none'; $('#evAddBtn').style.display=on?'none':''; if(on){ $('#evCancel').style.display=EVENTS.length?'':'none'; evMemFill(); setTimeout(()=>$('#evNew').focus(),50) } }
 function openEvModal(force){ EVEDIT=''; renderEvList(); evNewOpen(!EVENTS.length); $('#evModal').classList.add('on'); $('#evClose').style.display=(force||!EID)?'none':''; $('#evNoneMsg').style.display=EVENTS.length?'none':''; }
 // ===== v17: 活動列表只顯示自己建立或打開過的 =====
 let KNOWN=null, EVALL=false;
@@ -3638,7 +3682,7 @@ $('#evCreate').onclick=async()=>{
   const name=$('#evNew').value.trim(); if(!name){ $('#evNew').focus(); toast('請先輸入活動名稱'); return }
   const id='e'+Math.random().toString(36).slice(2,7); const es=$('#evNewS').value, ee=$('#evNewE').value||es; const ev={id,name,d:evRange(es,ee),s:es,e:es?ee:'',o:Date.now()}; EVENTS.push(ev); put('events/'+id,{},true);
   const seed=blank(); seed.kidF=S.kidF??0.5; seed.babyF=S.babyF??0;
-  if($('#evCopy').checked&&EID) seed.members=members().map((m,i)=>({id:nid(),n:m.n,a:m.a,k:m.k,b:m.b,w:null,lw:null,o:i}));
+  { const src=memSrcList().find(x=>x.id===$('#evMemSrc').value); if(src) seed.members=src.ms.map((m,i)=>({id:nid(),n:m.n,a:m.a,k:m.k,b:m.b,pay:m.pay||'',w:null,lw:null,o:i})) }
   seed.nights=[]; seed.cats=[]; seed.ccy=$('#evNewC').value||''; seed.rate=0;
   $('#evNew').value=''; $('#evNewS').value=''; $('#evNewE').value=''; $('#evNewC').value=''; delete $('#evNewC').dataset.touched; $('#evModal').classList.remove('on');
   try{ localStorage.setItem(KEY+'-start-'+id,JSON.stringify({seen:1})) }catch(e){}
@@ -3680,7 +3724,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v57・2026.12.07';
+const APP_VER='v58・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
