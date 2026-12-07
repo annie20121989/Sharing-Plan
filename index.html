@@ -2376,7 +2376,7 @@ function ovlImageSpec(C,K){
   return {title:`${title}｜結算`,sub:`${R.length} 組・${hc.t} 人・全部花費 ${CS()}${fmt(R.reduce((a,r)=>a+r.lodge+r.food,0))}`,w:620,blocks:[
     ...(X.length?[{type:'xfer',title:'誰要轉給誰',hint:`已完成 ${X.filter(x=>x.done).length}／${X.length} 筆`,items:X.map(x=>({from:x.from,to:x.to,amt:CS()+fmt(x.v),sub:NT(x.v),ok:x.done,note:x.note||''}))},...accBlk(X),{type:'gap',h:6}]:[]),
     {type:'table',cols:[{w:1.8,a:'l'},{w:1.6,a:'c'},{w:1.5,a:'r'},{w:1.5,a:'r'},{w:1.6,a:'r'},{w:1.6,a:'r'},{w:2.1,a:'r'}],head:['成員','人數','餐費','住宿','應攤','已付','結餘'],
-    rows:[...R.map(r=>{const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',ppl(r.m),fmt(r.food),fmt(r.lodge),{t:fmt(r.food+r.lodge),b:true},fmt(r.pd),b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:'已結清',c:'#8A7D83'}]}}),{cls:'foot',cells:['合計',{t:pplTotAKB(),b:true},fmt(R.reduce((a,r)=>a+r.food,0)),fmt(R.reduce((a,r)=>a+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.food+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']}]}]} }
+    rows:[...R.map(r=>{const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',ppl(r.m),fmt(r.food),fmt(r.lodge),{t:fmt(r.food+r.lodge),b:true},fmt(r.pd),b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:'已結清',c:'#8A7D83'}]}}),{cls:'foot',cells:['合計',hc.t+' 人',fmt(R.reduce((a,r)=>a+r.food,0)),fmt(R.reduce((a,r)=>a+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.food+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']},{cls:'foot',cells:['',{t:pplTotAKB(),b:false,c:'#7D7176'},'','','','','']}]}]} }
 const pplAKB=m=>{const a=num(m.a),k=num(m.k),b=num(m.b); return [a?a+'大':'',k?k+'小':'',b?b+'幼':''].join('')||'0'};
 const pplTotAKB=()=>{const h=headCount(); return `${h.a}大${h.k}小${h.b}幼`};
 const accBlk=X=>{ const t=[...new Set(X.filter(x=>!x.done&&payOf(x.to)).map(x=>x.to))]; return t.length?[{type:'text',title:'收款帳號',lines:t.map(n=>`${n}：${payOf(n)}`)}]:[] };
@@ -2714,7 +2714,7 @@ function allImageSpec(C){ const h=headCount(), R=C.rows, X=transfers(R), D=S.don
   if(X.length) blocks.push({type:'xfer',title:'誰要轉給誰',hint:`已完成 ${X.filter(x=>x.done).length}／${X.length} 筆`,items:X.map(x=>({from:x.from,to:x.to,amt:CS()+fmt(x.v),sub:NT(x.v),ok:x.done,note:x.note||''}))},...accBlk(X));
   blocks.push({type:'gap',h:6},{type:'table',cols:[{w:1.7,a:'l'},{w:2.3,a:'c'},{w:1.7,a:'r'},{w:1.7,a:'r'},{w:2,a:'r'}],head:['成員','人數','應攤','已付','結餘'],
     rows:[...R.map(r=>{ const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',{t:(num(r.m.a)+num(r.m.k)+num(r.m.b))+' 人',b:false,c:'#7D7176'},{t:fmt(r.lodge+r.food),b:true},{t:fmt(r.pd),b:false},b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:'已結清',c:'#8A7D83',b:false}]} }),
-      {cls:'foot',cells:['合計',{t:pplTotAKB(),b:true},fmt(R.reduce((a,r)=>a+r.lodge+r.food,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']}]});
+      {cls:'foot',cells:['合計',h.t+' 人',fmt(R.reduce((a,r)=>a+r.lodge+r.food,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']},{cls:'foot',cells:['',{t:pplTotAKB(),b:false,c:'#7D7176'},'','','']}]});
   const st=mapStops(); if(st.length) blocks.push({type:'img',title:'行程路線',cv:drawPlanMap(true)});
   const seen=new Set(), qi=st.filter(s=>s.p.loc&&!seen.has(s.p.loc)&&seen.add(s.p.loc)).map(s=>({cv:qrCanvas('https://maps.google.com/?q='+encodeURIComponent(s.p.loc)),hue:MHX[MAP_HUES[s.di%8]],tag:`Day ${dayNo(s.d)}・${s.k}`,time:s.p.t||'',name:s.p.n||'(未命名行程)',loc:s.p.loc}));
   if(qi.length) blocks.push({type:'qr2',title:'Google 地圖 QR Code',items:qi});
@@ -3406,7 +3406,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v51・2026.12.07';
+const APP_VER='v52・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
