@@ -1483,7 +1483,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
 .tk-code{display:inline-flex!important;align-items:center;gap:4px;min-height:36px;padding:0 10px!important;font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:13.5px;letter-spacing:.5px;max-width:140px;overflow:hidden}
 .tk-code .i{width:14px;height:14px;flex:none}
 .fempty{padding:14px;color:var(--mute);font-size:13.5px;font-weight:600;text-align:center}
-.tinfo{border:1px solid var(--line);border-radius:14px;background:#fff;margin:0 0 12px;overflow:hidden}
+.tinfo{border:1px solid var(--line);border-radius:14px;background:#fff;margin:12px 0;overflow:hidden}
 .ti-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 12px}
 .ti-t>div{display:flex;flex-direction:column;background:#FAF6F8;border-radius:10px;padding:6px 8px}
 .ti-t small{font-size:12px;color:var(--mute);font-weight:700}.ti-t b{font-size:16px;font-variant-numeric:tabular-nums}
@@ -1556,7 +1556,6 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
 <div id="roNote"></div>
 <div id="lockBar" class="lockbar"></div>
 <div id="meCard" class="mecard" data-tab="ov" style="display:none"></div>
-<div id="tinfo" data-tab="ov"></div>
 <section class="card sec-ov" id="sec-ov" data-tab="ov">
   <h2><span class="n"><i class="i i-grid"></i></span>成員總覽<span class="sp"></span><span class="lbl" id="ovStat"></span><button class="noprint ov-all" data-allimg><i class="i i-image"></i>一張圖總整理</button></h2>
   <div id="ovStart"></div>
@@ -1566,6 +1565,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <div class="ovgrid" id="ovGrid"></div>
   
 </section>
+<div id="tinfo" data-tab="ov"></div>
 
 <section class="card" id="sec-mem" data-tab="mem">
   <h2><span class="n">1</span>成員<button type="button" class="ovbtn ov-mem" data-ov="mem" title="成員總表"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>總表</button><span class="sp"></span>
@@ -2574,10 +2574,15 @@ document.addEventListener('click',e=>{
   const v=e.target.closest('[data-pkv]'); if(v){ e.stopPropagation(); if(lockGuard()) return; const me=getMe(); if(!me){ toast('先選你是哪一位'); return } const x=(S.pocket||[]).find(p=>p.id===v.dataset.pkv); if(!x) return; const a=x.v||[]; x.v=a.includes(me)?a.filter(i=>i!==me):[...a,me]; put('pocket/'+x.id,{v:x.v}); renderPocket(); return }
   const r=e.target.closest('[data-pkid]'); if(r&&!e.target.closest('#fsheet')){ openSheet('pocket',r.dataset.pkid); return }
   if(!FS||FS.k!=='pocket') return; const x=(S.pocket||[]).find(p=>p.id===FS.id); if(!x) return;
-  const t=e.target.closest('[data-pkty]'); if(t&&e.target.closest('#fsheet')){ x.ty=t.dataset.pkty; put('pocket/'+x.id,{ty:x.ty}); refreshSheet(); renderPocket(); return }
+  const t=e.target.closest('[data-pkty]'); if(t&&e.target.closest('#fsheet')){ PKTY_SET=x.id; x.ty=t.dataset.pkty; put('pocket/'+x.id,{ty:x.ty}); refreshSheet(); renderPocket(); return }
   if(e.target.closest('[data-pkdel]')){ offerUndo(`「${x.n||'想去的地方'}」`,[snap('pocket',x)]); S.pocket=S.pocket.filter(p=>p!==x); remove('pocket/'+x.id); FS=null; fsHide(); renderPocket(); return }
   const d=e.target.closest('[data-pkday]'); if(d){ if(lockGuard()) return; const p={id:nid(),d:d.dataset.pkday,t:'',n:x.n||'',loc:x.loc||'',r:x.r||'',o:maxO(S.plans||[])}; ['al','off'].forEach(k=>{ if(x[k]) p[k]=x[k] }); S.plans.push(p); put('plans/'+p.id,{},true); S.pocket=S.pocket.filter(q=>q!==x); remove('pocket/'+x.id); FS=null; fsHide(); renderPlans(); renderPocket(); openSheet('plan',p.id,true); toast('已排進行程，可以再補時間'); return } });
-document.addEventListener('input',e=>{ const t=e.target.closest('[data-pk]'); if(!t||!FS||FS.k!=='pocket') return; const x=(S.pocket||[]).find(p=>p.id===FS.id); if(!x) return; x[t.dataset.pk]=t.value; put('pocket/'+x.id,{[t.dataset.pk]:t.value}); renderPocket() });
+const PKG=[['food',/吃|餐|麵|拉麵|燒肉|烤肉|壽司|丼|咖啡|café|cafe|甜點|蛋糕|早午餐|居酒屋|酒吧|bar|小吃|夜市|火鍋|牛排|披薩|pizza|bakery|麵包|restaurant|食堂/i],['shop',/買|超市|百貨|outlet|藥妝|市場|商店|mall|購物|伴手禮|唐吉|免稅/i],['move',/站$|車站|機場|airport|巴士|bus|渡輪|纜車|租車/i],['stay',/飯店|酒店|旅館|民宿|hotel|hostel|airbnb/i]];
+const pkGuess=n=>{ const g=PKG.find(([,re])=>re.test(n||'')); return g?g[0]:'' };
+let PKTY_SET=null;
+document.addEventListener('input',e=>{ const t=e.target.closest('[data-pk]'); if(!t||!FS||FS.k!=='pocket') return; const x=(S.pocket||[]).find(p=>p.id===FS.id); if(!x) return; x[t.dataset.pk]=t.value; const pt={[t.dataset.pk]:t.value};
+  if(t.dataset.pk==='n'&&FS.isNew&&PKTY_SET!==x.id){ const g=pkGuess(t.value)||'spot'; if(g!==x.ty){ x.ty=g; pt.ty=g; document.querySelectorAll('#fsheet [data-pkty]').forEach(b=>{ const on=b.dataset.pkty===g; b.classList.toggle('on',on); b.innerHTML=(on?'<i class="i i-check"></i>':'')+b.querySelector('span').outerHTML }) } }
+  put('pocket/'+x.id,pt); renderPocket() });
 // 票券夾
 function renderTix(){ const b=$('#tixBox'); if(!b) return; if(!CAPOK('tix')||!EID&&MODE==='shared'){ b.innerHTML=''; return } const td=todayISO();
   const L=(S.tix||[]).slice().sort((a,c)=>((a.d===td?0:1)-(c.d===td?0:1))||((a.d?0:1)-(c.d?0:1))||String(a.d||'').localeCompare(String(c.d||''))||num(a.at)-num(c.at));
@@ -2694,7 +2699,7 @@ function renderAlbum(){ const ps=plansAll(); const by={}; (S.photos||[]).forEach
 function openAlbum(){ ALB=true; renderAlbum(); $('#alb').classList.add('on'); document.body.classList.add('alb-open') }
 function closeAlb(){ ALB=false; $('#alb').classList.remove('on'); document.body.classList.remove('alb-open') }
 // 手機返回鍵／左滑返回：關掉最上層的視窗，而不是離開頁面（所有彈出視窗通用）
-const OV_CLOSE=[['#phv',()=>closePhv()],['#alb',()=>closeAlb()],['.img-modal',el=>el.classList.remove('on')],['#buyPop',()=>buyClose()],['#fsheet',()=>closeSheet()],['#ovl',()=>closeOvl()],
+const OV_CLOSE=[['#drv',()=>closeDrv()],['#phv',()=>closePhv()],['#alb',()=>closeAlb()],['.img-modal',el=>el.classList.remove('on')],['#buyPop',()=>buyClose()],['#fsheet',()=>closeSheet()],['#ovl',()=>closeOvl()],
   ['#evModal',el=>{ if(!EID) return false; el.classList.remove('on') }],['#modal,#mdModal,#shareModal,#insModal,#hiModal',el=>el.classList.remove('on')]];
 const OV_OPEN=[]; let OV_SKIP=0;
 function ovCloser(el){ const c=OV_CLOSE.find(([q])=>el.matches(q)); return c?c[1]:null }
@@ -3614,7 +3619,13 @@ const guessCcy=t=>{ for(const [c,re] of CCYG) if(re.test(t||'')) return c; retur
 $('#evNewC').innerHTML=CCYS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
 $('#evNew').addEventListener('input',e=>{ const c=$('#evNewC'); if(c.dataset.touched) return; const g=guessCcy(e.target.value); if(g!==c.value) c.value=g });
 $('#evNewC').addEventListener('change',e=>{ e.target.dataset.touched=1 });
-$('#evNewS').addEventListener('change',e=>{ const a=e.target.value, b=$('#evNewE'); if(!a) return; const n=+((/(\d+)\s*天/.exec($('#evNew').value)||[])[1]||0); if(!b.value||b.value<a) b.value=n>1&&n<60?addDays(a,n-1):a; b.min=a });
+const CNUM={'一':1,'兩':2,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+const cnNum=t=>{ if(/^\d+$/.test(t)) return +t; if(t.length===1) return CNUM[t]||0; if(t[0]==='十') return 10+(CNUM[t[1]]||0); if(t[1]==='十') return (CNUM[t[0]]||0)*10+(CNUM[t[2]]||0); return 0 };
+const daysOfName=v=>{ v=String(v||''); let m=/(\d+|[一二兩三四五六七八九十]{1,3})\s*天/.exec(v); if(m) return cnNum(m[1]); m=/(\d+|[一二兩三四五六七八九十]{1,3})\s*[夜晚]/.exec(v); if(m){ const n=cnNum(m[1]); return n?n+1:0 } return 0 };
+let evEAuto='';
+function evAutoEnd(){ const a=$('#evNewS').value, b=$('#evNewE'); if(!a) return; if(b.value&&b.value!==evEAuto&&b.value>=a) return; const n=daysOfName($('#evNew').value); b.value=n>1&&n<60?addDays(a,n-1):a; evEAuto=b.value; b.min=a }
+$('#evNewS').addEventListener('change',evAutoEnd);
+$('#evNew').addEventListener('input',evAutoEnd);
 $('#evNewE').addEventListener('change',e=>{ const a=$('#evNewS'); if(e.target.value&&a.value&&e.target.value<a.value) e.target.value=a.value });
 $('#evCreate').onclick=async()=>{
   const name=$('#evNew').value.trim(); if(!name){ $('#evNew').focus(); toast('請先輸入活動名稱'); return }
@@ -3662,7 +3673,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v54・2026.12.07';
+const APP_VER='v55・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
