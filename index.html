@@ -1264,6 +1264,19 @@ body.locked #tgAll{display:none!important}
 .ev-new-btns:has(#evCancel[style*="none"]){grid-template-columns:minmax(0,1fr)}
 .ev-new-btns button{min-height:48px;width:100%;justify-content:center}
 /* v41 轉帳放進每人卡片 */
+#xbar{display:none}
+@media (max-width:680px){
+ #xbar{display:block;margin:4px 0 12px}
+ .sec-sum h3:has(+#xmode),#xmode,#xfer{display:none!important}
+ .ovquick{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .ovquick .oq{flex-direction:row;align-items:center;gap:8px;padding:10px!important;min-height:52px}
+ .ovquick .oq svg{width:30px;height:30px;padding:6px}
+ .ovquick .oq small,.ovquick .oq em{display:none}
+}
+.xbar{border:1.5px solid var(--sage-border);border-radius:14px;background:#F6FAF6;padding:12px;display:flex;flex-direction:column;gap:10px}
+.xb-t{display:flex;flex-direction:column;gap:2px}.xb-t b{font-size:16px;color:#3F5A47;display:flex;align-items:center;gap:4px}.xb-t span{font-size:12.5px;color:var(--mute);font-weight:600}
+.xb-p{height:6px;border-radius:99px;background:#E3ECE4;overflow:hidden}.xb-p i{display:block;height:100%;background:var(--sage,#6E9277);border-radius:99px}
+.xbar .remind-b{min-height:44px;width:100%;justify-content:center;display:flex;align-items:center;gap:6px}
 .sumtbl .sline{display:none;font-size:12.5px;color:var(--mute);font-weight:600}
 @media (max-width:680px){ .sumtbl:not(.det) .sline{display:block} }
 .sumtbl td.xtcell{display:none}
@@ -1296,6 +1309,13 @@ body.locked #tgAll{display:none!important}
 .xs-in>span{color:var(--mute);font-weight:700}
 .xs-in em{font-style:normal;font-weight:700;background:var(--soft);border-radius:999px;padding:3px 10px;display:inline-flex;align-items:center;gap:3px}
 .xs-in em.done{background:#E7F0E8;color:#3F5A47}.xs-in em .i{width:12px;height:12px}
+@media (max-width:680px){
+ #cats .frow{grid-template-columns:22px minmax(0,1fr) auto;row-gap:6px;align-items:center}
+ #cats .frow>.fr-ck{grid-row:1/3}
+ #cats .frow>.fr-n{grid-row:1/3;align-self:center}
+ #cats .frow>.fr-amt{grid-column:3;grid-row:1;justify-self:end;align-self:end}
+ #cats .frow>.buy{grid-column:3!important;grid-row:2;justify-self:end!important;align-self:start;margin-top:0!important;min-height:36px!important;max-width:124px!important}
+}
 /* 往左滑刪除 */
 .evc.evsw{position:relative;display:block}
 .evc-sw{position:absolute;right:0;top:0;bottom:0;width:92px;border:none;border-radius:0;background:var(--danger);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:calc(13.5px + var(--fs-bump));padding:0}
@@ -1477,6 +1497,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <div id="ccyBar"></div>
   <div class="kpis" id="kpis"></div>
   <div class="sum-empty"><b>還沒有任何金額</b>到「住宿」填房價、到「餐費」記上誰付了多少，這裡就會自動算出每個人要付多少、誰該轉給誰。</div>
+  <div id="xbar" class="noprint"></div>
   <div class="sum-dt noprint"><span class="lbl">每個人的結算和轉帳</span><button type="button" id="sumDet"><i class="i i-chev-d"></i><span>顯示細項</span></button></div>
   <div class="tbl mcw"><table class="mc sumtbl">
     <thead><tr><th class="sum-name" style="width:14%">成員</th><th class="r c-lodge" style="width:30%">住宿應攤</th><th class="r c-food">餐費應攤</th><th class="r">應分攤合計</th><th class="r">已代墊</th><th class="r">結餘</th></tr></thead>
@@ -2827,6 +2848,7 @@ function renderSummary(){
   const X=transfers(C.rows);
   const D=S.done||{}; const nDone=X.filter(x=>x.done).length;
   renderXmode(C);
+  $('#xbar').innerHTML=X.length?`<div class="xbar"><div class="xb-t"><b>${nDone===X.length?'<i class="i i-check"></i> 全部都轉完了！':`轉帳進度 ${nDone}／${X.length} 筆`}</b><span>每個人最多只轉一次，轉完在自己的卡片點一下打勾</span></div><div class="xb-p"><i style="width:${Math.round(nDone/X.length*100)}%"></i></div>${nDone<X.length?'<button type="button" class="remind-b" data-remind=""><i class="i i-copy"></i>複製轉帳提醒（貼到 LINE）</button>':''}</div>`:'';
   $('#xfer').innerHTML=X.length?X.map(x=>{const k=x.from+'>'+x.to; const ok=x.done; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${x.done?1:''}" title="${ok?'點一下取消':'轉完帳後點一下標記'}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${esc(x.from)} → ${esc(x.to)}</span><b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}${x.note?`<em class="xnote">${esc(x.note)}</em>`:''}</button>${accHtml(x)}`}).join('')
     +`<div class="xf-note">${nDone===X.length?'<span class="ok"><i class="i i-check"></i> 全部都轉完了！</span>':`已完成 ${nDone}／${X.length} 筆，轉完帳點一下打勾${xMode()==='min'?'（金額變動後勾選會自動取消）':''}`}</div>`+(nDone<X.length?`<button type="button" class="remind-b noprint" data-remind=""><i class="i i-copy"></i>複製轉帳提醒（貼到 LINE）</button>`:''):'<span class="lbl">目前沒有需要轉帳的款項。</span>';
   const w=[];
@@ -3356,7 +3378,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v41・2026.12.07';
+const APP_VER='v42・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
