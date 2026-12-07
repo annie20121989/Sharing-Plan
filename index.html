@@ -1257,6 +1257,12 @@ body.noplans #planAlbum,body.noplans #planIcs,body.noplans #planTxt,body.noplans
 .xf .xnote{grid-column:2/-1;font-style:normal;font-size:12px;color:#9A6B2F;font-weight:700;display:block;text-align:left}
 body.locked #tgAll{display:none!important}
 .pl-nt{font-style:normal;font-size:12px;font-weight:700;color:var(--haze-dark,#5E7088);background:#EEF2F7;border-radius:999px;padding:1px 8px;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin:2px 0}.pl-nt .i{width:13px;height:13px}
+.ppfill{margin-top:8px;min-height:40px;width:100%;justify-content:center;display:flex;align-items:center;gap:6px;border:1.5px dashed var(--line)!important;background:#fff;color:var(--haze-dark,#5E7088);font-weight:800}
+#evModal .evf input,#evModal .evf select,#evModal .evc-form input,#hiName{min-height:48px;box-sizing:border-box}
+#hiOk{min-height:48px}
+.ev-new-btns{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+.ev-new-btns:has(#evCancel[style*="none"]){grid-template-columns:minmax(0,1fr)}
+.ev-new-btns button{min-height:48px;width:100%;justify-content:center}
 /* 往左滑刪除 */
 .evc.evsw{position:relative;display:block}
 .evc-sw{position:absolute;right:0;top:0;bottom:0;width:92px;border:none;border-radius:0;background:var(--danger);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:calc(13.5px + var(--fs-bump));padding:0}
@@ -1478,7 +1484,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <button type="button" class="ev-add" id="evAddBtn"><i class="i i-plus"></i>建立新活動</button>
   <div class="ev-new" id="evNewBox" style="display:none">
     <div class="ev-new-t">建立新活動</div>
-    <label class="evf"><span>活動名稱</span><input id="evNew" placeholder="例如：2027 墾丁三天兩夜" maxlength="40"></label>
+    <label class="evf"><span>活動名稱</span><input id="evNew" placeholder="例如：維也納 10 天、墾丁三天兩夜" maxlength="40" enterkeyhint="go" autocomplete="off"></label>
     <div class="evf-2"><label class="evf"><span>出發日<small>可不填</small></span><input type="date" id="evNewS"></label><label class="evf"><span>回程日</span><input type="date" id="evNewE"></label></div>
     <label class="evf"><span>花錢用的幣別<small>出國選當地的，結算會換算台幣</small></span><select id="evNewC"></select></label>
     <label class="ev-copy"><input type="checkbox" id="evCopy" checked> 沿用目前活動的成員名單</label>
@@ -1504,7 +1510,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <b>歡迎！你是哪一位？</b>
   <div class="lbl">選你自己（或你的家庭），大家就知道是誰在修改，上方也會直接算出你要付多少。</div>
   <div class="hi-list" id="hiList"></div>
-  <div class="sh-row"><input id="hiName" placeholder="不在名單上？輸入你的名字" maxlength="20"><button class="pri" id="hiOk">確定</button></div>
+  <div class="sh-row"><input id="hiName" placeholder="不在名單上？輸入你的名字" maxlength="20" enterkeyhint="done" autocomplete="off"><button class="pri" id="hiOk">確定</button></div>
   <button class="me-change" id="hiSkip" style="align-self:flex-end">先略過</button>
 </div></div>
 <div class="modal" id="mdModal"><div class="box md-box">
@@ -2003,7 +2009,7 @@ function itemSheet(){ const i=S.items.find(x=>x.id===FS.id); if(!i) return ''; c
   return `<div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'記一筆':'編輯品項'}</b><small>${esc(c.name||'')}・${esc(FMODE_TXT(c))}</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
     <label class="fs-l">買了什麼</label>
-    <input class="fs-in big" data-it="n" ${k('n')} value="${esc(i.n)}" placeholder="例：烤肉肉片、海鮮晚餐" data-autofocus enterkeyhint="next" autocomplete="off">
+    <input class="fs-in big" data-it="n" ${k('n')} value="${esc(i.n)}" placeholder="例：晚餐、超市、門票、計程車" data-autofocus enterkeyhint="next" autocomplete="off">
     <div class="fs-grid"><div class="fs-amt"><label class="fs-l">金額</label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-it="f" ${k('f')} value="${esc(i.f)}" inputmode="decimal" placeholder="0" enterkeyhint="done" autocomplete="off"></div>${CALCBAR}<div class="calc fs-calc ${r.ok?'':'bad'}" data-calc>${calcTxt(r)}</div></div>
       <div><label class="fs-l">數量</label><input class="fs-in" data-it="q" ${k('q')} value="${esc(i.q)}" placeholder="例：2" inputmode="decimal" enterkeyhint="next" autocomplete="off"></div>
       <div><label class="fs-l">單位</label><input class="fs-in" data-it="u" ${k('u')} value="${esc(i.u)}" placeholder="例：包" list="unitList" enterkeyhint="done" autocomplete="off"></div></div>
@@ -2022,7 +2028,7 @@ function groupSheet(){ const c=S.cats.find(x=>x.id===FS.id); if(!c) return ''; c
   const MD=[['all','全員一起分',`所有人都分，依吃飯計費人數（小孩 ×${esc(S.kidF)}）`,'例：一起買的食材、零食、飲料'],['some','只有部分人分','勾選有參加的人，只算他們','例：只有幾家去的餐廳、某一餐'],['own','各付各的','每個品項指定是誰的，誰的誰負擔','例：各自點的東西、代買']];
   return `<div data-cid="${c.id}"><div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'新增分組':'分組設定'}</b><small>${n} 個品項</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
-    <label class="fs-l">分組名稱</label><input class="fs-in big" data-cf="name" data-key="cats/${c.id}|name" value="${esc(c.name)}" placeholder="例：烤肉採購、第一天晚餐" data-autofocus autocomplete="off">
+    <label class="fs-l">分組名稱</label><input class="fs-in big" data-cf="name" data-key="cats/${c.id}|name" value="${esc(c.name)}" placeholder="例：第一天晚餐、門票" data-autofocus autocomplete="off">
     <label class="fs-l">哪一天<span class="lbl">可不填；選了會依日期排序，也會出現在行程</span></label>${evDays().length>1?`<div class="dq">${evDays().map((d,i)=>`<button type="button" class="${d===c.d?'on':''}" data-cdq="${d}"><b>D${i+1}</b><small>${mdS(d)}</small></button>`).join('')}</div>`:''}<input class="fs-in" type="date" data-cd data-key="cats/${c.id}|d" value="${esc(c.d||'')}">
     <label class="fs-l">這組的錢怎麼分？</label>
     <div class="gmodes">${MD.map(([k,t,d,ex])=>`<button type="button" class="gmode ${s===k?'on':''}" data-fmode="${k}" data-key="cats/${c.id}|s"><span class="gm-r">${s===k?'<i class="i i-check"></i>':''}</span><span class="gm-t"><b>${t}</b><small>${d}</small><em>${ex}</em></span></button>`).join('')}</div>
@@ -2153,7 +2159,7 @@ function paySheet(){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return ''; con
   return `<div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'記一筆住宿付款':'編輯付款'}</b><small>押金、尾款或全額</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
     <label class="fs-l">付了什麼</label>${chipRow('pt',PAYT.map(t=>[t,t]),x.t)}
-    <label class="fs-l">金額</label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-pp="f" ${k('f')} value="${esc(x.f)}" inputmode="decimal" placeholder="0" data-autofocus autocomplete="off" enterkeyhint="done"></div>${CALCBAR}<div class="calc fs-calc ${v.ok?'':'bad'}" data-calc>${calcTxt(v)}</div>
+    <label class="fs-l">金額</label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-pp="f" ${k('f')} value="${esc(x.f)}" inputmode="decimal" placeholder="0" data-autofocus autocomplete="off" enterkeyhint="done"></div>${CALCBAR}<div class="calc fs-calc ${v.ok?'':'bad'}" data-calc>${calcTxt(v)}</div>${(()=>{ const C0=compute(), rem=Math.round((C0.lodgeTotal-C0.lodgePaid+(v.ok?v.v:0))*100)/100; return rem>0&&String(rem)!==String(x.f).trim()?`<button type="button" class="ppfill" data-ppfill="${rem}"><i class="i i-plus"></i>填入還沒付的 ${CS()}${fmt(rem)}</button>`:'' })()}
     <label class="fs-l">誰付的</label>${ms.length?chipRow('ppay',msMe().map(mOpt),x.p||''):'<div class="lbl">先到「成員」新增大家</div>'}
     <div class="fs-grid2"><div><label class="fs-l">日期</label>${!x.d||/^\d{4}-\d{2}-\d{2}$/.test(x.d)?`<input class="fs-in" type="date" data-pp="d" ${k('d')} value="${esc(x.d)}">`:`<input class="fs-in" data-pp="d" ${k('d')} value="${esc(x.d)}" placeholder="例：10/1" autocomplete="off">`}</div><div><label class="fs-l">備註</label><input class="fs-in" data-pp="r" ${k('r')} value="${esc(x.r)}" placeholder="例：轉帳給民宿" autocomplete="off"></div></div>
   </div>
@@ -2161,7 +2167,7 @@ function paySheet(){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return ''; con
 function newNight(){ if(lockGuard()) return; const ns=nights().filter(x=>x.d).map(x=>x.d).sort(), ev=curEv(); const d=ns.length?addDays(ns[ns.length-1],1):(ev&&ev.s)||''; const g={id:nid(),name:d?fmtD(d):'第 '+(S.nights.length+1)+' 晚',d,o:maxO(S.nights)}; S.nights.push(g); openMap[g.id]=true; saveOpen(); put('nights/'+g.id,{},true); renderAll(); openSheet('night',g.id,true); setTimeout(()=>{const i=$('#fsheet [data-ng]'); i&&i.select()},120) }
 function newRoom(gid){ if(lockGuard()) return; if(!gid||!S.nights.some(g=>g.id===gid)){ if(!S.nights.length){ newNight(); return } gid=nights()[nights().length-1].id }
   openMap[gid]=true; saveOpen(); const r={id:nid(),g:gid,n:'',f:'',p:'',m:[],s:'head',x:{},xa:{},r:'',o:maxO(roomsOf(gid))}; S.rooms.push(r); put('rooms/'+r.id,{},true); renderNights(); renderSummary(); openSheet('room',r.id,true) }
-function newPay(){ if(lockGuard()) return; const C0=compute(), rem=Math.round((C0.lodgeTotal-C0.lodgePaid)*100)/100; const x={id:nid(),t:S.pays.length?'尾款':'全額',f:rem>0?String(rem):'',p:getMe(),d:todayISO(),r:'',o:maxO(S.pays)}; S.pays.push(x); put('pays/'+x.id,{},true); renderPays(); renderSummary(); openSheet('pay',x.id,true) }
+function newPay(){ if(lockGuard()) return; const x={id:nid(),t:S.pays.length?'尾款':'全額',f:'',p:getMe(),d:todayISO(),r:'',o:maxO(S.pays)}; S.pays.push(x); put('pays/'+x.id,{},true); renderPays(); renderSummary(); openSheet('pay',x.id,true) }
 const sheetAlive=()=>({item:S.items,group:S.cats,mem:S.members,room:S.rooms,night:S.nights,pay:S.pays,plan:S.plans||[]}[FS.k]||[]).some(x=>x.id===FS.id);
 function bindSheet2(s){
   s.addEventListener('input',e=>{ if(!FS) return; const t=e.target;
@@ -2176,6 +2182,7 @@ function bindSheet2(s){
     if(FS.k==='night'){ if(t.closest('[data-nnext]')){ const gid=FS.id; closeSheet(); newRoom(gid); return } if(t.closest('[data-gcopy]')){ FS=null; fsHide(); return } }
     if(FS.k==='pay'){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return;
       const pt=t.closest('[data-pt]'); if(pt){ x.t=pt.dataset.pt; put('pays/'+x.id,{t:x.t}); renderPays(); renderSummary(); refreshSheet(); return }
+      const pf=t.closest('[data-ppfill]'); if(pf){ x.f=pf.dataset.ppfill; put('pays/'+x.id,{f:x.f}); renderPays(); renderSummary(); refreshSheet(); return }
       const pp=t.closest('[data-ppay]'); if(pp){ x.p=pp.dataset.ppay; put('pays/'+x.id,{p:x.p}); renderPays(); renderSummary(); refreshSheet(); return }
       if(t.closest('[data-ppdel]')){ offerUndo(`一筆${x.t}`,[snap('pays',x)]); S.pays=S.pays.filter(p=>p!==x); remove('pays/'+x.id); FS=null; fsHide(); renderAll(); return } } });
 }
@@ -2420,8 +2427,8 @@ function planSheet(){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return
   <div class="fs-body">
     ${evDays().length>1?`<label class="fs-l">第幾天</label><div class="dq">${evDays().map((d,i)=>`<button type="button" class="${d===p.d?'on':''}" data-pdq="${d}"><b>D${i+1}</b><small>${mdS(d)}</small></button>`).join('')}</div>`:''}
     <div class="fs-grid2"><div><label class="fs-l">日期</label><input class="fs-in" type="date" data-pl="d" ${k('d')} value="${esc(p.d)}"></div><div><label class="fs-l">時間<span class="lbl">可不填</span></label><input class="fs-in" type="time" data-pl="t" ${k('t')} value="${esc(p.t)}"></div></div>
-    <label class="fs-l">要做什麼</label><input class="fs-in big" data-pl="n" ${k('n')} value="${esc(p.n)}" placeholder="例：出發、午餐、太魯閣健行" data-autofocus autocomplete="off" enterkeyhint="next">
-    <label class="fs-l">地點<span class="lbl">地址或店名都可以</span></label><input class="fs-in" data-pl="loc" ${k('loc')} value="${esc(p.loc)}" placeholder="例：花蓮東大門夜市、花蓮市中山路 1 號" autocomplete="off"><a class="loc-prev ${p.loc?'':'off'}" data-locprev href="${p.loc?mapUrl(p.loc):'#'}" target="_blank" rel="noopener"><i class="i i-map"></i><span>${p.loc?'確認位置：在 Google 地圖打開「'+esc(p.loc)+'」':'填好地點後，可以在這裡先確認位置'}</span><i class="i i-chev-r"></i></a>
+    <label class="fs-l">要做什麼</label><input class="fs-in big" data-pl="n" ${k('n')} value="${esc(p.n)}" placeholder="例：出發、午餐、逛博物館" data-autofocus autocomplete="off" enterkeyhint="next">
+    <label class="fs-l">地點<span class="lbl">地址或店名都可以</span></label><input class="fs-in" data-pl="loc" ${k('loc')} value="${esc(p.loc)}" placeholder="例：店名、景點名稱或地址" autocomplete="off"><a class="loc-prev ${p.loc?'':'off'}" data-locprev href="${p.loc?mapUrl(p.loc):'#'}" target="_blank" rel="noopener"><i class="i i-map"></i><span>${p.loc?'確認位置：在 Google 地圖打開「'+esc(p.loc)+'」':'填好地點後，可以在這裡先確認位置'}</span><i class="i i-chev-r"></i></a>
     <label class="fs-l">怎麼過去<span class="lbl">從前一個行程出發，可不填</span></label><div class="tm-chips" data-tmchips>${tmChips(p)}</div><div class="tm-min"><input class="fs-in" data-pl="tmin" ${k('tmin')} value="${esc(p.tmin)}" inputmode="numeric" placeholder="大約幾分鐘" autocomplete="off"><span>分鐘</span></div><div class="tmq">${[10,20,30,60].map(v=>`<button type="button" class="${String(p.tmin)===String(v)?'on':''}" data-tmq="${v}">${v<60?v+' 分鐘':'1 小時'}</button>`).join('')}</div>
     <label class="fs-l">備註</label><input class="fs-in" data-pl="r" ${k('r')} value="${esc(p.r)}" placeholder="例：記得帶泳衣、要先訂位" autocomplete="off">
     ${MODE==='shared'?`<label class="fs-l">照片<span class="lbl">地標、門口、菜單，先放上來大家都看得到</span></label>${phGrid(p)}`:''}
@@ -3139,6 +3146,7 @@ function maybeHi(){ if(MODE!=='shared'||!EID||NICK||hiShown) return; hiShown=tru
   $('#hiList').innerHTML=members().map(m=>`<button type="button" data-hid="${m.id}">${esc(m.n||'(未命名)')}</button>`).join(''); $('#hiName').placeholder=members().length?'不在名單上？輸入你的名字':'輸入你的名字（或你家的稱呼）';
   $('#hiModal').classList.add('on'); }
 $('#hiList').addEventListener('click',e=>{const b=e.target.closest('[data-hid]'); if(!b) return; $('#hiModal').classList.remove('on'); setMe(b.dataset.hid); toast('嗨，'+NICK+'！') });
+$('#hiName').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); $('#hiOk').click() } });
 $('#hiOk').onclick=()=>{ const v=$('#hiName').value.trim(); if(!v){ $('#hiName').focus(); return } NICK=v.slice(0,20);
   if(EID){ let m=S.members.find(x=>(x.n||'').trim()===NICK); if(!m){ m={id:nid(),n:NICK,a:1,k:0,b:0,w:null,lw:null,o:maxO(S.members)}; S.members.push(m); put('members/'+m.id,{},true); renderAll() } setMe(m.id) } try{localStorage.setItem(KEY+'-nick',NICK)}catch(e){} $('#nick').value=NICK; $('#hiModal').classList.remove('on'); paintPeers(); poll(); toast('嗨，'+NICK+'！') };
 $('#hiSkip').onclick=()=>$('#hiModal').classList.remove('on');
@@ -3309,7 +3317,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v39・2026.12.07';
+const APP_VER='v40・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
