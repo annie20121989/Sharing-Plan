@@ -2784,7 +2784,7 @@ function transfers(rows){
   legacy.forEach(k=>{ const [f,t]=k.split('>'), v=+D[k]||0; if(v&&((f in base)||(t in base))) done.push({from:f,to:t,v,done:true,lg:1}) });
   { const outD={},inD={}; done.forEach(x=>{ (outD[x.from]=outD[x.from]||[]).push(x); if(x.lg) (inD[x.to]=inD[x.to]||[]).push(x) });
     pend.forEach(x=>{ const same=(outD[x.from]||[]).find(y=>y.to===x.to);
-      if(same||outD[x.from]||(inD[x.from]&&base[x.from]<0&&inD[x.from].reduce((a,y)=>a+y.v,0)>-base[x.from]+0.5)) x.note=`金額有變，要多轉 ${CS()}${fmt(x.v)}`; }); }
+      if(same) x.note=`之前已轉 ${CS()}${fmt(same.v)}，補差額 ${CS()}${fmt(x.v)}`; }); }
   const res=[...pend,...done]; TRC.k=ck; TRC.v=res.map(x=>({...x})); return res }
 function renderXmode(C){ const box=$('#xmode'); if(!box) return; if(!C.rows.some(r=>Math.round(r.bal))){ box.innerHTML=''; return }
   const H=xHub(C.rows), hub=xMode()==='hub';
@@ -3375,7 +3375,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v45・2026.12.07';
+const APP_VER='v46・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
