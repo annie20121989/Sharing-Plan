@@ -1283,6 +1283,30 @@ body.locked #tgAll{display:none!important}
 }
 .mcard .ovc-nums,.mcard .ovc-x{display:none!important}
 .mcard .ovc-bal{margin-top:2px}
+/* v53 公費・幣別 */
+.cytg{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:2;min-height:36px!important;padding:0 8px!important;border-radius:9px!important;display:inline-flex!important;align-items:center;gap:3px;font-weight:800;font-size:15px;background:var(--soft)!important;border:1px solid var(--line)!important;color:var(--ink)}
+.cytg .i{width:14px;height:14px;opacity:.6}
+.fs-money{position:relative}
+.fc2.c-pool,.buy.b-pool{background:#EEF3F8!important;border-color:#C9D6E4!important;color:#3F5873!important}
+.fc2.c-pool.on{background:#3F5873!important;color:#fff!important}
+.k-on{display:flex!important;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 14px!important;margin:12px 0 0;border:1.5px dashed var(--line)!important;border-radius:14px!important;background:#fff!important;text-align:left}
+.k-on>.i{width:22px;height:22px;color:#3F5873;flex:none}.k-on span{flex:1;display:flex;flex-direction:column;gap:2px}.k-on b{font-size:15.5px}.k-on small{font-size:12.5px;color:var(--mute);font-weight:600}
+.kcard{border:1.5px solid #C9D6E4;border-radius:14px;background:#F6F9FC;margin:12px 0 0;overflow:hidden}
+.kcard>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:12px 14px;cursor:pointer}
+.kcard>summary::-webkit-details-marker{display:none}
+.k-t{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;color:#3F5873}.k-t .i{width:20px;height:20px}.k-t small{font-size:12.5px;color:var(--mute);font-weight:600;margin-left:4px}
+.k-chev{width:18px;height:18px;transition:transform .2s;grid-column:2;grid-row:1}.kcard[open] .k-chev{transform:rotate(180deg)}
+.k-sum{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.k-sum>span{background:#fff;border:1px solid #DCE5EF;border-radius:10px;padding:6px 8px;font-size:12.5px;color:var(--mute);font-weight:700;display:flex;flex-direction:column}
+.k-sum b{font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums}.k-sum .neg b{color:#B2475E}
+.k-body{padding:0 14px 14px;border-top:1px solid #DCE5EF}
+.k-fill{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.k-fill button{min-height:48px;padding:0 12px!important;white-space:nowrap}
+.k-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.k-row{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:10px}
+.k-row>span{font-weight:700;display:flex;flex-direction:column}.k-row small{font-size:12px;color:var(--mute);font-weight:600}
+.k-off{margin-top:14px;min-height:44px;display:inline-flex!important;align-items:center;gap:6px;color:var(--mute)}
+@media (max-width:680px){ .k-fill{grid-template-columns:1fr 1fr}.k-fill .fs-money{grid-column:1/-1} }
 /* v41 轉帳放進每人卡片 */
 #xbar{display:none}
 @media (max-width:680px){
@@ -1527,6 +1551,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <h3>轉帳建議</h3>
   <div id="xmode" class="noprint"></div>
   <div class="xfer" id="xfer"></div>
+  <div id="kitty"></div>
   <div id="warns"></div>
   <div id="ccyBar"></div>
   <div id="closeBox" class="noprint"></div>
@@ -1635,7 +1660,7 @@ const PAYT=['押金','尾款','全額','其他'];
 
 // ---------- state ----------
 let S=blank();
-function blank(){return {title:'分帳',kidF:0.5,babyF:0,kidL:0.5,babyL:0.5,done:{},pso:{},ccy:'',rate:0,xm:'',xh:'',members:[],nights:[],rooms:[],pays:[],cats:[],items:[],plans:[],photos:[]}}
+function blank(){return {title:'分帳',kidF:0.5,babyF:0,kidL:0.5,babyL:0.5,done:{},pso:{},ccy:'',rate:0,xm:'',xh:'',kh:'',kc:{},members:[],nights:[],rooms:[],pays:[],cats:[],items:[],plans:[],photos:[]}}
 let MODE='init';
 let openMap={}; try{openMap=JSON.parse(localStorage.getItem(KEY+'-open')||'{}')}catch(e){}
 const isOpen=id=>openMap[id]!==false;
@@ -1681,7 +1706,12 @@ const maxO=arr=>arr.reduce((a,x)=>Math.max(a,num(x.o)),0)+1;
 const isAuto=v=>v===null||v===undefined||v==='';
 const foodW=m=>isAuto(m.w)?num(m.a)+num(m.k)*num(S.kidF)+num(m.b)*num(S.babyF):num(m.w);
 const lodgeW=m=>isAuto(m.lw)?num(m.a)+num(m.k)+num(m.b):num(m.lw);
-const mName=id=>{const m=S.members.find(x=>x.id===id);return m?(m.n||'(未命名)'):''};
+const mName=id=>{ if(id==='__pool') return '公費'; const m=S.members.find(x=>x.id===id);return m?(m.n||'(未命名)'):''};
+const KON=()=>!!(S.kh&&S.members.some(m=>m.id===S.kh));
+const isTW=o=>!!S.ccy&&!!o&&o.cy==='TWD';
+const fv=o=>{ const r=evalFee(o.f); if(r.ok&&isTW(o)){ const rt=num(S.rate); return {...r,v:rt?r.v/rt:0,tw:r.v,norate:!rt} } return r };
+const symOf=o=>isTW(o)?'NT$':CS();
+const cTxt=o=>{ const r=evalFee(o.f); if(isTW(o)){ if(!r.ok) return '算式看不懂，請檢查一下'; if(!r.v) return ''; return num(S.rate)?`NT$${fmt(r.v)} ≈ ${CS()}${fmt(fv(o).v)}`:'先在結算頁填匯率，才能換算'; } return calcTxt(r) };
 
 // ---------- persistence (Google Apps Script backend) ----------
 const OUT={}; let INFLIGHT={};
@@ -1741,7 +1771,7 @@ function schedFlush(ms){clearTimeout(flushT); flushT=setTimeout(flushAll,ms)}
 function fullDoc(g){
   if(g.startsWith('events/')){ const e=EVENTS.find(x=>x.id===g.split('/')[1]); return e?{name:e.name||'',d:e.d||'',s:e.s||'',e:e.e||'',o:e.o||0,closed:e.closed||0}:null }
   const s=g.split('/'); const col=s[1], id=s[2];
-  if(col==='meta') return {kidF:S.kidF,babyF:S.babyF,kidL:S.kidL,babyL:S.babyL,done:S.done||{},pso:S.pso||{},ccy:S.ccy||'',rate:S.rate||0,xm:S.xm||'',xh:S.xh||''};
+  if(col==='meta') return {kidF:S.kidF,babyF:S.babyF,kidL:S.kidL,babyL:S.babyL,done:S.done||{},pso:S.pso||{},ccy:S.ccy||'',rate:S.rate||0,xm:S.xm||'',xh:S.xh||'',kh:S.kh||'',kc:S.kc||{}};
   const o=(S[col]||[]).find(x=>x.id===id); if(!o) return null;
   const d=strip(o); for(const k in d) if(d[k]===undefined) d[k]=null; return d;
 }
@@ -1793,7 +1823,7 @@ function applyDocs(docs){
     if(!g.startsWith(pre)) return;
     const [col,id]=g.slice(pre.length).split('/');
     const mine=!!(d.be&&ME&&d.be===ME);
-    if(col==='meta'){ if(d.data){ for(const k of ['kidF','babyF','kidL','babyL','done','pso','ccy','rate','xm','xh']) if(d.data[k]!==undefined&&d.data[k]!==null) S[k]=d.data[k]; if(d.data.kid!==undefined&&d.data.kidF===undefined){S.kidF=d.data.kid} changed++ } return }
+    if(col==='meta'){ if(d.data){ for(const k of ['kidF','babyF','kidL','babyL','done','pso','ccy','rate','xm','xh','kh','kc']) if(d.data[k]!==undefined&&d.data[k]!==null) S[k]=d.data[k]; if(d.data.kid!==undefined&&d.data.kidF===undefined){S.kidF=d.data.kid} changed++ } return }
     const arr=S[col]; if(!arr) return; const k=arr.findIndex(x=>x.id===id);
     const nd=d.data?{id,...d.data}:null;
     if(!initialLoad&&!mine&&nd) FLASH[id]=Date.now();
@@ -1867,7 +1897,7 @@ function renderOvl(){
   $('#ovlTools').innerHTML=OVL==='food'?`<div class="fseg">${[['all','全部'],['todo','待買'],['done','已買']].map(([k,t])=>`<button type="button" class="${FOV===k?'on':''}" data-fov="${k}">${t}</button>`).join('')}</div><button type="button" class="ovl-copy" data-ovcopy><i class="i i-copy"></i>複製${FOV==='done'?'已買':'待買'}文字</button><button type="button" class="ovl-copy" data-ovimg><i class="i i-image"></i>存成圖片</button>`:`<span class="sp"></span>${OVL==='plan'?'<button type="button" class="ovl-copy" data-plics><i class="i i-cal"></i>加到行事曆</button><button type="button" class="ovl-copy" id="planTxt2"><i class="i i-copy"></i>複製文字</button>':''}<button type="button" class="ovl-copy" data-ovimg><i class="i i-image"></i>存成圖片</button>`;
 }
 function ovlCopyText(){ const st=isBought; const want=FOV==='done'; let t=`【${S.title}】${want?'已買清單':'待買清單'}\n`; let n=0;
-  cats().forEach(c=>{ const its=itemsOf(c.id).filter(i=>want?st(i):!st(i)); if(!its.length) return; t+=`\n▍${c.name||'未命名'}\n`; its.forEach(i=>{ n++; const qty=[i.q,i.u].filter(Boolean).join(''); t+=`${want?'✅':'⬜'} ${i.n||'(未命名)'}${qty?' ×'+qty:''}${i.s?'（'+i.s+'）':''}${want?(i.p&&i.p!=='__free'?' — '+mName(i.p)+' '+CS()+fmt(evalFee(i.f).v):' — '+(i.sp&&mName(i.sp)?mName(i.sp):'')+'贊助'):(evalFee(i.f).v?' 預估 '+CS()+fmt(evalFee(i.f).v):'')+(i.pb&&mName(i.pb)?' 👉 '+mName(i.pb)+'去買':'')}\n` }) });
+  cats().forEach(c=>{ const its=itemsOf(c.id).filter(i=>want?st(i):!st(i)); if(!its.length) return; t+=`\n▍${c.name||'未命名'}\n`; its.forEach(i=>{ n++; const qty=[i.q,i.u].filter(Boolean).join(''); t+=`${want?'✅':'⬜'} ${i.n||'(未命名)'}${qty?' ×'+qty:''}${i.s?'（'+i.s+'）':''}${want?(i.p&&i.p!=='__free'?' — '+mName(i.p)+' '+CS()+fmt(fv(i).v):' — '+(i.sp&&mName(i.sp)?mName(i.sp):'')+'贊助'):(fv(i).v?' 預估 '+CS()+fmt(fv(i).v):'')+(i.pb&&mName(i.pb)?' 👉 '+mName(i.pb)+'去買':'')}\n` }) });
   if(!want&&n){ const by={}; cats().forEach(c=>itemsOf(c.id).filter(i=>!st(i)).forEach(i=>{ const k=i.pb&&mName(i.pb)?mName(i.pb):'未定'; (by[k]=by[k]||[]).push(i.n||'(未命名)') })); t+='\n【誰去買】\n'+Object.entries(by).sort((a,b)=>a[0]==='未定'?1:b[0]==='未定'?-1:0).map(([k,v])=>`${k}：${v.join('、')}`).join('\n')+'\n' }
   return n?t.trim():(want?'目前還沒有已買的品項':'全部都買齊了 🎉') }
 function jumpTo(kind,id){
@@ -1888,10 +1918,11 @@ $('#ovl').addEventListener('click',e=>{ if(e.target.id==='ovl'){ closeOvl(); ret
   const xb=e.target.closest('[data-xk]'); if(xb){ const k=xb.dataset.xk, v=+xb.dataset.xv; const D={...(S.done||{})}; if(xb.dataset.xd) delete D[k]; else D[k]=xMode()==='hub'?(+D[k]||0)+v:v; S.done=D; put('meta/main',{done:D}); renderSummary(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&OVL) closeOvl() });
 // ---------- 品項：誰買的（還沒買／贊助／成員） ----------
-const isBought=i=>!!i.p&&(i.p==='__free'||S.members.some(m=>m.id===i.p));
+const isBought=i=>!!i.p&&(i.p==='__free'||(i.p==='__pool'&&KON())||S.members.some(m=>m.id===i.p));
 function buyBtn(i){ const ch='<i class="i i-chev-d bc"></i>';
   if(!i.p) return `<button type="button" class="buy b-todo" data-buy="${i.id}" title="點一下標記已買"><i class="i i-cart"></i><span>${i.pb&&mName(i.pb)?esc(mName(i.pb))+' 去買':'還沒買'}</span>${ch}</button>`;
   if(i.p==='__free') return `<button type="button" class="buy b-free" data-buy="${i.id}"><i class="i i-gift"></i><span>${i.sp&&mName(i.sp)?esc(mName(i.sp))+' 贊助':'贊助・不計'}</span>${ch}</button>`;
+  if(i.p==='__pool') return `<button type="button" class="buy b-done b-pool ${KON()?'':'b-bad'}" data-buy="${i.id}"><i class="i i-bank"></i><span>公費付</span>${ch}</button>`;
   const m=members().find(x=>x.id===i.p); return `<button type="button" class="buy b-done ${m?'':'b-bad'}" data-buy="${i.id}"><i class="i i-check"></i><span>${m?esc(m.n||'(未命名)')+' 付':'已刪除的成員'}</span>${ch}</button>`; }
 let BUYP=null;
 function buyClose(){ const p=$('#buyPop'); if(p) p.classList.remove('on'); const g=$('#buyBg'); if(g) g.classList.remove('on'); BUYP=null }
@@ -1901,7 +1932,7 @@ function buyOpen(btn){ const it=S.items.find(x=>x.id===btn.dataset.buy); if(!it)
   pop.innerHTML=`<div class="bp-h"><div class="bp-t"><b>${esc(it.n||'這個品項')}</b><small>${f?CS()+fmt(f):'還沒填金額'}</small></div><button type="button" class="bp-x" data-bpx aria-label="關閉"><i class="i i-x"></i></button></div>
     <div class="bp-q">買好了嗎？點選誰付的錢</div>
     <div class="bp-ms">${ms.length?ms.map(m=>`<button type="button" data-bpv="${m.id}" class="${it.p===m.id?'on':''}"><i class="i i-check"></i><span>${esc(m.n||'(未命名)')}</span></button>`).join(''):'<div class="lbl">還沒有成員，先到「成員」新增</div>'}</div>
-    <div class="bp-alt"><button type="button" data-bpv="" class="${!it.p?'on':''}"><i class="i i-cart"></i>還沒買</button><button type="button" data-bpv="__free" class="${it.p==='__free'?'on':''}"><i class="i i-gift"></i>贊助・不計</button></div>`;
+    <div class="bp-alt"><button type="button" data-bpv="" class="${!it.p?'on':''}"><i class="i i-cart"></i>還沒買</button>${KON()||it.p==='__pool'?`<button type="button" data-bpv="__pool" class="${it.p==='__pool'?'on':''}"><i class="i i-bank"></i>公費付</button>`:''}<button type="button" data-bpv="__free" class="${it.p==='__free'?'on':''}"><i class="i i-gift"></i>贊助・不計</button></div>`;
   const mob=matchMedia('(max-width:680px)').matches; pop.classList.toggle('sheet',mob); $('#buyBg').classList.toggle('dim',mob);
   pop.style.left=pop.style.top=pop.style.width='';
   pop.classList.add('on'); $('#buyBg').classList.add('on');
@@ -1992,18 +2023,18 @@ function memberOvl(C){
   if(X.length) h+=xsec('轉帳清單','點一下打勾',`<div class="xfer">${X.map(x=>{const k=x.from+'>'+x.to, ok=x.done; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${x.done?1:''}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${esc(x.from)} → ${esc(x.to)}</span><b>${CS()}${fmt(x.v)}</b>${NT(x.v)?`<em class="xnt">${NT(x.v)}</em>`:''}${ok?'<small>已轉</small>':''}${x.note?`<em class="xnote">${esc(x.note)}</em>`:''}</button>${accHtml(x)}`}).join('')}</div>`);
   return h;
 }
-const catShare=(C,c,mid)=>{ const s=c.s||'all'; if(s==='own') return itemsOf(c.id).filter(i=>i.who===mid&&i.p&&S.members.some(m=>m.id===i.p)).reduce((a,i)=>a+(evalFee(i.f).v||0),0); const inf=C.catInfo[c.id]; return inf&&inf.share?(inf.share[mid]||0):0 };
+const catShare=(C,c,mid)=>{ const s=c.s||'all'; if(s==='own') return itemsOf(c.id).filter(i=>i.who===mid&&i.p&&S.members.some(m=>m.id===i.p)).reduce((a,i)=>a+(fv(i).v||0),0); const inf=C.catInfo[c.id]; return inf&&inf.share?(inf.share[mid]||0):0 };
 function foodOvl(C){
   const sP=FOV!=='todo', sB=FOV!=='done';
   const cs=cats(); let all=0,done=0,todoN=0; const st=isBought; let est=0;
-  S.items.forEach(i=>{ if(!S.cats.some(c=>c.id===i.c)) return; all++; if(st(i)) done++; else { todoN++; est+=evalFee(i.f).v||0 } });
+  S.items.forEach(i=>{ if(!S.cats.some(c=>c.id===i.c)) return; all++; if(st(i)) done++; else { todoN++; est+=fv(i).v||0 } });
   let h=`<div class="ostats">${stat('餐費總額',CS()+fmt(C.foodPool),'s-plum')}${stat('已買',done+' 項','s-sage')}${stat('待買',todoN+' 項',todoN?'s-warn':'s-sage',est?'預估 '+CS()+fmt(est):'')}${stat('分組',cs.length+' 組','s-rose',`共 ${all} 項`)}</div>`;
   if(!cs.length) return h+`<div class="oempty">還沒有餐費資料。到「餐費」按「＋ 記一筆」開始。</div>`;
   let body='', shown=0;
   cs.forEach(c=>{ const allIts=itemsOf(c.id); const its=allIts.filter(i=>FOV==='all'||(FOV==='done'?st(i):!st(i))); const dn=allIts.filter(st).length; const s=c.s||'all';
     if(FOV!=='all'&&!its.length) return;
     body+=`<tr class="grp"><td colspan="${4+sP+sB}"><div class="grp-in">${dchip(c.d)}<b>${esc(c.name||'未命名')}</b><span class="mode-pill m-${s}">${esc(FMODE_TXT(c))}</span><span class="lbl">${dn}/${allIts.length} 已買</span><span class="sp"></span><b>${CS()}${fmt(C.catTot[c.id]||0)}</b></div></td></tr>`;
-    body+=its.map(i=>{ shown++; const ok=st(i), v=evalFee(i.f).v, qty=[i.q,i.u].filter(Boolean).join(' ');
+    body+=its.map(i=>{ shown++; const ok=st(i), v=fv(i).v, qty=[i.q,i.u].filter(Boolean).join(' ');
       return `<tr class="${ok?'ok':'todo'}" data-jump="item" data-id="${i.id}"><td class="xn"><span class="st">${ok?(i.p==='__free'?'<i class="i i-gift"></i>':'<i class="i i-check"></i>'):''}</span>${i.n?esc(i.n):'<span class="z">(未命名)</span>'}</td><td class="mh">${esc(qty)}</td><td class="r">${ok?fmt(v):(v?'<span class="est">預估 '+fmt(v)+'</span>':'<span class="z">—</span>')}</td>${sP?`<td>${ok?(i.p==='__free'?(i.sp&&mName(i.sp)?'<span class="z">'+esc(mName(i.sp))+' 贊助</span>':'<span class="z">贊助</span>'):esc(mName(i.p))):'<span class="tdo">還沒買</span>'}${s==='own'&&i.who?`<small>給 ${esc(mName(i.who))}</small>`:''}</td>`:''}${sB?`<td>${ok?'<span class="z">—</span>':i.pb&&mName(i.pb)?`<b class="pbn">${esc(mName(i.pb))}</b>`:'<span class="z">未定</span>'}</td>`:''}<td class="l mh">${[i.s,i.r].filter(Boolean).map(esc).join('・')}</td></tr>` }).join('')||`<tr><td colspan="${4+sP+sB}" class="z" style="text-align:left">這組還沒有品項</td></tr>`; });
   h+=xsec(FOV==='todo'?'待買清單':FOV==='done'?'已買清單':'品項清單','點一列可以直接修改',body?xtable(`<th class="xn">品名</th><th class="mh">數量</th><th>金額</th>${sP?'<th>誰付的</th>':''}${sB?'<th>預計誰買</th>':''}<th class="l mh">地點／備註</th>`,body,FOV==='all'?`<td class="xn">已買合計</td><td class="mh"></td><td class="r">${fmt(C.foodPool)}</td>${sP?'<td></td>':''}${sB?'<td></td>':''}<td class="mh"></td>`:'','xt-items'):'<div class="oempty">沒有符合的品項</div>');
   const R=C.rows; if(R.length) h+=xsec('每人餐費',`依各組的分法計算・小孩吃飯 ×${esc(S.kidF)}`,xtable(
@@ -2030,7 +2061,7 @@ function lodgeOvl(C){
     R.map((r,i)=>`<tr class="${sepAt(R,i)}" data-mdid="${r.m.id}"><td class="xn">${esc(r.m.n||'(未命名)')}</td><td class="hl">${r2(r.lw)}</td>${gs.map(g=>`<td>${mz(nShare(g,r.m.id))}</td>`).join('')}<td><b>${mz(r.lodge)}</b></td><td>${mz(r.pdL)}</td></tr>`).join(''),
     `<td class="xn">合計</td><td class="hl">${r2(R.reduce((a,r)=>a+r.lw,0))}</td>${gs.map(g=>`<td>${fmt(nTot(g))}</td>`).join('')}<td>${fmt(R.reduce((a,r)=>a+r.lodge,0))}</td><td>${fmt(C.lodgePaid)}</td>`));
   if(S.pays.length) h+=xsec('付款紀錄','押金、尾款、全額',xtable(`<th class="xn">類型</th><th>誰付的</th><th>日期</th><th class="l">備註</th><th>金額</th>`,
-    pays().map(x=>{const v=evalFee(x.f); return `<tr data-jump="pay" data-id="${x.id}"><td class="xn">${esc(x.t||'')}</td><td>${x.p?esc(nm(x.p)):'<span class="tdo">未選</span>'}</td><td>${esc(x.d||'')}</td><td class="l">${esc(x.r||'')}</td><td class="r">${v.v?fmt(v.v):'<span class="tdo">未填</span>'}</td></tr>`}).join(''),
+    pays().map(x=>{const v=fv(x); return `<tr data-jump="pay" data-id="${x.id}"><td class="xn">${esc(x.t||'')}</td><td>${x.p?esc(nm(x.p)):'<span class="tdo">未選</span>'}</td><td>${esc(x.d||'')}</td><td class="l">${esc(x.r||'')}</td><td class="r">${v.v?fmt(v.v):'<span class="tdo">未填</span>'}</td></tr>`}).join(''),
     `<td class="xn">合計</td><td></td><td></td><td></td><td class="r">${fmt(C.lodgePaid)}</td>`));
   return h;
 }
@@ -2038,7 +2069,7 @@ function lodgeOvl(C){
 // ===== v11: 餐費（清單＋編輯視窗） =====
 const FMODE_TXT=c=>{const s=c.s||'all'; if(s==='all') return '全員分攤'; if(s==='own') return '各付各的'; const n=(c.m||[]).filter(id=>S.members.some(m=>m.id===id)); return n.length?n.map(mName).join('、')+' 分':'還沒選誰要分'};
 function itemW(i,c){ c=c||S.cats.find(x=>x.id===i.c)||{}; if((c.s||'all')==='own'||!Array.isArray(i.w)) return null; const ids=new Set(members().map(m=>m.id)); const w=i.w.filter(id=>ids.has(id)); return w.length?w:null }
-function frow(i){ const v=evalFee(i.f), ok=isBought(i); const iw=itemW(i); const meta=[iw?(iw.length===1?members().find(m=>m.id===iw[0]).n+' 自己的':iw.map(id=>members().find(m=>m.id===id).n).join('、')+' 分'):'',[i.q,i.u].filter(Boolean).join(' '),i.s,i.r].filter(Boolean).map(esc).join('・');
+function frow(i){ const v=fv(i), ok=isBought(i); const iw=itemW(i); const meta=[iw?(iw.length===1?members().find(m=>m.id===iw[0]).n+' 自己的':iw.map(id=>members().find(m=>m.id===id).n).join('、')+' 分'):'',[i.q,i.u].filter(Boolean).join(' '),i.s,i.r,isTW(i)&&num(i.f)?'NT$'+fmt(evalFee(i.f).v):'',photosOf('rc'+i.id).length?'有收據':''].filter(Boolean).map(esc).join('・');
   return `<div class="frow ${itemCls(i)}" data-iid="${i.id}" data-iedit role="button" tabindex="0"><span class="fr-ck">${ok?(i.p==='__free'?'<i class="i i-gift"></i>':'<i class="i i-check"></i>'):''}</span><span class="fr-n"><b>${i.n?esc(i.n):'<span class="z">(未命名品項)</span>'}</b>${meta?`<small>${meta}</small>`:''}</span><span class="fr-amt">${!v.ok?'<span class="bad">算式錯</span>':v.v?CS()+fmt(v.v):'<span class="z">$ —</span>'}</span>${buyBtn(i)}</div>` }
 function renderCats(){
   $('#cats').innerHTML=cats().map(c=>{ const its=itemsOf(c.id), op=isOpen(c.id), s=c.s||'all', warn=s==='some'&&!(c.m||[]).filter(id=>S.members.some(m=>m.id===id)).length;
@@ -2080,17 +2111,18 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-op]'); if
   if(op==='C'){ v=''; s=0 } else { const before=v.slice(0,s).replace(/[+\-×÷*/]$/,''); v=before+op+v.slice(en); s=before.length+1 }
   inp.value=v; inp.focus(); try{ inp.setSelectionRange(s,s) }catch(_){} inp.dispatchEvent(new Event('input',{bubbles:true})) });
 
-function itemSheet(){ const i=S.items.find(x=>x.id===FS.id); if(!i) return ''; const c=S.cats.find(x=>x.id===i.c)||{}; const ms=members(); const k=f=>`data-key="items/${i.id}|${f}"`; const r=evalFee(i.f);
+function itemSheet(){ const i=S.items.find(x=>x.id===FS.id); if(!i) return ''; const c=S.cats.find(x=>x.id===i.c)||{}; const ms=members(); const k=f=>`data-key="items/${i.id}|${f}"`; const r=fv(i);
   return `<div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'記一筆':'編輯品項'}</b><small>${esc(c.name||'')}・${esc(FMODE_TXT(c))}</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
     <label class="fs-l">買了什麼</label>
     <input class="fs-in big" data-it="n" ${k('n')} value="${esc(i.n)}" placeholder="例：晚餐、超市、門票、計程車" data-autofocus enterkeyhint="next" autocomplete="off">
-    <div class="fs-grid"><div class="fs-amt"><label class="fs-l">金額</label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-it="f" ${k('f')} value="${esc(i.f)}" inputmode="decimal" placeholder="0" enterkeyhint="done" autocomplete="off"></div>${CALCBAR}<div class="calc fs-calc ${r.ok?'':'bad'}" data-calc>${calcTxt(r)}</div></div>
+    <div class="fs-grid"><div class="fs-amt"><label class="fs-l">金額</label><div class="fs-money">${S.ccy?`<button type="button" class="cytg" data-cytg="item" title="切換幣別">${symOf(i)}<i class="i i-swap"></i></button>`:`<span>${CS()}</span>`}<input class="fs-in num" style="padding-left:${S.ccy?(symOf(i).length*10+40):(14+CS().length*10)}px!important" data-it="f" ${k('f')} value="${esc(i.f)}" inputmode="decimal" placeholder="0" enterkeyhint="done" autocomplete="off"></div>${CALCBAR}<div class="calc fs-calc ${r.ok?'':'bad'}" data-calc>${cTxt(i)}</div></div>
       <div><label class="fs-l">數量</label><input class="fs-in" data-it="q" ${k('q')} value="${esc(i.q)}" placeholder="例：2" inputmode="decimal" enterkeyhint="next" autocomplete="off"></div>
       <div><label class="fs-l">單位</label><input class="fs-in" data-it="u" ${k('u')} value="${esc(i.u)}" placeholder="例：包" list="unitList" enterkeyhint="done" autocomplete="off"></div></div>
     <label class="fs-l">買了嗎？誰付的錢<span class="lbl">還沒買的不會算進分攤</span></label>
-    ${chipRow('itp',[['','還沒買','c-todo'],...msMe().map(mOpt),['__free','贊助・不計','c-free']],i.p||'')}
+    ${chipRow('itp',[['','還沒買','c-todo'],...msMe().map(mOpt),...(KON()||i.p==='__pool'?[['__pool','公費','c-pool']]:[]),['__free','贊助・不計','c-free']],i.p||'')}
     ${ms.length?'':'<div class="lbl">還沒有成員，先到「成員」新增大家</div>'}
+    ${PHOK()&&i.p&&i.p!=='__free'?`<label class="fs-l">收據</label>${phGrid({id:'rc'+i.id},'拍收據')}`:''}
     ${!i.p&&ms.length?`<label class="fs-l">預計誰去買</label>${chipRow('itpb',[['','未定','c-free'],...msMe().map(mOpt)],i.pb||'')}`:''}
     ${i.p==='__free'&&ms.length?`<label class="fs-l">誰贊助的</label>${chipRow('itsp',[['','不寫','c-free'],...msMe().map(mOpt)],i.sp||'')}`:''}
     ${(c.s||'all')!=='own'&&ms.length>1?`<label class="fs-l">這筆誰要分<span class="lbl">沒選就照「${esc(c.name||'這組')}」：${esc(FMODE_TXT(c))}</span></label><div class="fs-chips">${[['','照分組','c-free'],...msMe().map(mOpt)].map(([v,t,cls])=>{ const on=v?(itemW(i)||[]).includes(v):!itemW(i); return `<button type="button" class="fc2 ${cls||''} ${on?'on':''}" data-itsh="${esc(v)}">${on?'<i class="i i-check"></i>':''}<span>${t}</span></button>` }).join('')}</div>`:''}
@@ -2129,7 +2161,7 @@ function bindSheet(s){
     const d=e.target.closest('[data-mdel]'); if(d){ if(FS.isNew&&!String(m.n||'').trim()){ S.members=S.members.filter(x=>x!==m); remove('members/'+m.id); FS=null; fsHide(); renderAll(); return } memDelete(m,d); return }
     if(e.target.closest('[data-mnext]')){ closeSheet(); newMember(); return } });
   s.addEventListener('input',e=>{ const f=e.target.dataset.it; if(!f||!FS||FS.k!=='item') return; const it=S.items.find(x=>x.id===FS.id); if(!it) return; it[f]=e.target.value;
-    if(f==='f'){ const h=s.querySelector('[data-calc]'); const r=evalFee(it.f); h.className='calc fs-calc'+(r.ok?'':' bad'); h.textContent=calcTxt(r) }
+    if(f==='f'){ const h=s.querySelector('[data-calc]'); const r=fv(it); h.className='calc fs-calc'+(r.ok?'':' bad'); h.textContent=cTxt(it) }
     put('items/'+it.id,{[f]:it[f]}); renderCats(); renderSummary() });
   s.addEventListener('click',e=>{
     if(e.target.closest('[data-fsx]')){ closeSheet(); return }
@@ -2224,18 +2256,19 @@ function nightSheet(){ const g=S.nights.find(x=>x.id===FS.id); if(!g) return '';
     ${FS.isNew?'':`<div class="nacts"><button type="button" class="nact" data-gcopy><i class="i i-copy"></i><span><b>複製這一晚</b></span></button>${nights().indexOf(g)>0?'<button type="button" class="nact" data-gup><i class="i i-up"></i><span><b>往前移</b><small>調整晚的順序</small></span></button>':''}</div>`}
   </div>
   <div class="fs-f"><button type="button" class="fs-del" data-gdel><i class="i i-trash"></i>刪除這一晚</button><span class="sp"></span>${FS.isNew?'<button type="button" class="pri fs-ok" data-nnext>下一步：加房間</button>':'<button type="button" class="pri fs-ok" data-fsx>完成</button>'}</div></div>` }
-function payrow(x){ const v=evalFee(x.f); return `<div class="frow prow ${x.p&&v.v?'bought':'plan'}" data-pid="${x.id}" data-pyedit role="button" tabindex="0"><span class="ptag">${esc(x.t||'')}</span><span class="fr-n"><b>${x.p?esc(mName(x.p)||'（已刪除的成員）')+' 付':'<span class="tdo">還沒選誰付</span>'}</b>${x.d||x.r?`<small>${[x.d,x.r].filter(Boolean).map(esc).join('・')}</small>`:''}</span><span class="fr-amt">${!v.ok?'<span class="bad">算式錯</span>':v.v?CS()+fmt(v.v):'<span class="tdo">未填</span>'}</span></div>` }
+function payrow(x){ const v=fv(x); return `<div class="frow prow ${x.p&&v.v?'bought':'plan'}" data-pid="${x.id}" data-pyedit role="button" tabindex="0"><span class="ptag">${esc(x.t||'')}</span><span class="fr-n"><b>${x.p?esc(mName(x.p)||'（已刪除的成員）')+' 付':'<span class="tdo">還沒選誰付</span>'}</b>${(()=>{ const mt=[x.d,x.r,isTW(x)&&num(x.f)?'NT$'+fmt(evalFee(x.f).v):'',photosOf('rc'+x.id).length?'有收據':''].filter(Boolean); return mt.length?`<small>${mt.map(esc).join('・')}</small>`:'' })()}</span><span class="fr-amt">${!v.ok?'<span class="bad">算式錯</span>':v.v?CS()+fmt(v.v):'<span class="tdo">未填</span>'}</span></div>` }
 function renderPays(){ const ps=pays(); $('#pays').style.display=(!ps.length&&!S.nights.length)?'none':'';
   $('#pays').innerHTML=`<div class="pay-h"><span class="pay-t">住宿付款紀錄</span><span class="sp"></span><button class="noprint" id="addPay"><i class="i i-plus"></i>記一筆付款</button></div>
   ${ps.length?`<div class="fcard"><div class="flist">${ps.map(payrow).join('')}</div></div>`:`<div class="empty" style="margin:0">還沒有付款紀錄</div>`}
   <div class="pay-sum" id="paySum"></div>`;
 }
-function paySheet(){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return ''; const k=f=>`data-key="pays/${x.id}|${f}"`; const v=evalFee(x.f); const ms=members();
+function paySheet(){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return ''; const k=f=>`data-key="pays/${x.id}|${f}"`; const v=fv(x); const ms=members();
   return `<div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'記一筆住宿付款':'編輯付款'}</b><small>押金、尾款或全額</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body">
     <label class="fs-l">付了什麼</label>${chipRow('pt',PAYT.map(t=>[t,t]),x.t)}
-    <label class="fs-l">金額</label><div class="fs-money"><span>${CS()}</span><input class="fs-in num" style="padding-left:${14+CS().length*10}px!important" data-pp="f" ${k('f')} value="${esc(x.f)}" inputmode="decimal" placeholder="0" data-autofocus autocomplete="off" enterkeyhint="done"></div>${CALCBAR}<div class="calc fs-calc ${v.ok?'':'bad'}" data-calc>${calcTxt(v)}</div>${(()=>{ const C0=compute(), rem=Math.round((C0.lodgeTotal-C0.lodgePaid+(v.ok?v.v:0))*100)/100; return rem>0&&String(rem)!==String(x.f).trim()?`<button type="button" class="ppfill" data-ppfill="${rem}"><i class="i i-plus"></i>填入還沒付的 ${CS()}${fmt(rem)}</button>`:'' })()}
-    <label class="fs-l">誰付的</label>${ms.length?chipRow('ppay',msMe().map(mOpt),x.p||''):'<div class="lbl">先到「成員」新增大家</div>'}
+    <label class="fs-l">金額</label><div class="fs-money">${S.ccy?`<button type="button" class="cytg" data-cytg="pay" title="切換幣別">${symOf(x)}<i class="i i-swap"></i></button>`:`<span>${CS()}</span>`}<input class="fs-in num" style="padding-left:${S.ccy?(symOf(x).length*10+40):(14+CS().length*10)}px!important" data-pp="f" ${k('f')} value="${esc(x.f)}" inputmode="decimal" placeholder="0" data-autofocus autocomplete="off" enterkeyhint="done"></div>${CALCBAR}<div class="calc fs-calc ${v.ok?'':'bad'}" data-calc>${cTxt(x)}</div>${(()=>{ const C0=compute(), rem=Math.round((C0.lodgeTotal-C0.lodgePaid+(v.ok?v.v:0))*100)/100; return rem>0&&String(rem)!==String(x.f).trim()?`<button type="button" class="ppfill" data-ppfill="${rem}"><i class="i i-plus"></i>填入還沒付的 ${CS()}${fmt(rem)}</button>`:'' })()}
+    <label class="fs-l">誰付的</label>${ms.length?chipRow('ppay',[...msMe().map(mOpt),...(KON()||x.p==='__pool'?[['__pool','公費','c-pool']]:[])],x.p||''):'<div class="lbl">先到「成員」新增大家</div>'}
+    ${PHOK()?`<label class="fs-l">收據</label>${phGrid({id:'rc'+x.id},'拍收據')}`:''}
     <div class="fs-grid2"><div><label class="fs-l">日期</label>${!x.d||/^\d{4}-\d{2}-\d{2}$/.test(x.d)?`<input class="fs-in" type="date" data-pp="d" ${k('d')} value="${esc(x.d)}">`:`<input class="fs-in" data-pp="d" ${k('d')} value="${esc(x.d)}" placeholder="例：10/1" autocomplete="off">`}</div><div><label class="fs-l">備註</label><input class="fs-in" data-pp="r" ${k('r')} value="${esc(x.r)}" placeholder="例：轉帳給民宿" autocomplete="off"></div></div>
   </div>
   <div class="fs-f"><button type="button" class="fs-del" data-ppdel><i class="i i-trash"></i>刪除</button><span class="sp"></span><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
@@ -2248,7 +2281,7 @@ function bindSheet2(s){
   s.addEventListener('input',e=>{ if(!FS) return; const t=e.target;
     if(t.dataset.rr&&FS.k==='room'){ const r=S.rooms.find(x=>x.id===FS.id); if(!r) return; const f=t.dataset.rr; r[f]=t.value; if(f==='f'){ const h=s.querySelector('[data-calc]'); const v=evalFee(r.f); h.className='calc fs-calc'+(v.ok?'':' bad'); h.textContent=calcTxt(v) } put('rooms/'+r.id,{[f]:r[f]}); renderNights(); renderSummary(); return }
     if(t.dataset.ng&&FS.k==='night'){ const g=S.nights.find(x=>x.id===FS.id); if(!g) return; g.name=t.value; put('nights/'+g.id,{name:g.name}); renderNights(); return }
-    if(t.dataset.pp&&FS.k==='pay'){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return; const f=t.dataset.pp; x[f]=t.value; if(f==='f'){ const h=s.querySelector('[data-calc]'); const v=evalFee(x.f); h.className='calc fs-calc'+(v.ok?'':' bad'); h.textContent=calcTxt(v) } put('pays/'+x.id,{[f]:x[f]}); renderPays(); renderSummary(); return } });
+    if(t.dataset.pp&&FS.k==='pay'){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return; const f=t.dataset.pp; x[f]=t.value; if(f==='f'){ const h=s.querySelector('[data-calc]'); const v=fv(x); h.className='calc fs-calc'+(v.ok?'':' bad'); h.textContent=cTxt(x) } put('pays/'+x.id,{[f]:x[f]}); renderPays(); renderSummary(); return } });
   s.addEventListener('click',e=>{ if(!FS) return; const t=e.target;
     if(FS.k==='room'){ const r=S.rooms.find(x=>x.id===FS.id); if(!r) return;
       if(t.closest('[data-rrdel]')){ offerUndo(`房間「${r.n||''}」`,[snap('rooms',r)]); S.rooms=S.rooms.filter(x=>x!==r); remove('rooms/'+r.id); FS=null; fsHide(); renderAll(); return }
@@ -2257,7 +2290,7 @@ function bindSheet2(s){
     if(FS.k==='night'){ if(t.closest('[data-nnext]')){ const gid=FS.id; closeSheet(); newRoom(gid); return } if(t.closest('[data-gcopy]')){ FS=null; fsHide(); return } }
     if(FS.k==='pay'){ const x=S.pays.find(p=>p.id===FS.id); if(!x) return;
       const pt=t.closest('[data-pt]'); if(pt){ x.t=pt.dataset.pt; put('pays/'+x.id,{t:x.t}); renderPays(); renderSummary(); refreshSheet(); return }
-      const pf=t.closest('[data-ppfill]'); if(pf){ x.f=pf.dataset.ppfill; put('pays/'+x.id,{f:x.f}); renderPays(); renderSummary(); refreshSheet(); return }
+      const pf=t.closest('[data-ppfill]'); if(pf){ x.f=pf.dataset.ppfill; x.cy=''; put('pays/'+x.id,{f:x.f,cy:''}); renderPays(); renderSummary(); refreshSheet(); return }
       const pp=t.closest('[data-ppay]'); if(pp){ x.p=pp.dataset.ppay; put('pays/'+x.id,{p:x.p}); renderPays(); renderSummary(); refreshSheet(); return }
       if(t.closest('[data-ppdel]')){ offerUndo(`一筆${x.t}`,[snap('pays',x)]); S.pays=S.pays.filter(p=>p!==x); remove('pays/'+x.id); FS=null; fsHide(); renderAll(); return } } });
 }
@@ -2355,12 +2388,12 @@ function ovlImageSpec(C,K){
     if(want==='todo'){ const its=[]; cats().forEach(c=>itemsOf(c.id).filter(i=>!st(i)).forEach(i=>its.push({i,c}))); const grp={}; its.forEach(o=>{ const k=o.i.pb&&mName(o.i.pb)?mName(o.i.pb):''; (grp[k]=grp[k]||[]).push(o) });
       const keys=Object.keys(grp).sort((a,b)=>a===''?1:b===''?-1:grp[b].length-grp[a].length); const est=its.reduce((a,o)=>a+evalFee(o.i.f).v,0); const rows=[];
       keys.forEach(k=>{ const g=grp[k], ge=g.reduce((a,o)=>a+evalFee(o.i.f).v,0); rows.push({cls:'grp',cells:[k?`${k} 負責（${g.length} 項）`:`還沒決定誰買（${g.length} 項）`,ge?'約 '+CS()+fmt(ge):'']});
-        g.forEach(({i,c})=>{ const v=evalFee(i.f).v; rows.push({mark:'todo',cells:[i.n||'(未命名)',[i.q,i.u].filter(Boolean).join(' ')||'—',{t:c.name||'',c:'#8A7D83',b:false},v?{t:'約 '+fmt(v),c:'#9A7430',b:false}:{t:'—',c:'#B3A6AC',b:false}]}) }) });
+        g.forEach(({i,c})=>{ const v=fv(i).v; rows.push({mark:'todo',cells:[i.n||'(未命名)',[i.q,i.u].filter(Boolean).join(' ')||'—',{t:c.name||'',c:'#8A7D83',b:false},v?{t:'約 '+fmt(v),c:'#9A7430',b:false}:{t:'—',c:'#B3A6AC',b:false}]}) }) });
       const nk=keys.filter(Boolean).length;
       return {title:`${title}｜待買分工`,sub:`共 ${its.length} 項還沒買${est?'・預估 '+CS()+fmt(est):''}`,w:560,blocks:[...(nk?[{type:'kpi',cols:2,items:[{l:'還沒買',v:its.length+' 項',sub:est?'預估 '+CS()+fmt(est):'',bg:'#FBF5EC',bd:'#EADBC2',lc:'#7A5A25'},{l:'負責的人',v:nk+' 位',sub:grp['']?grp[''].length+' 項還沒決定誰買':'都有人負責了',bg:'#F4F0F6',bd:'#DDD3E2',lc:'#7E6A86'}]},{type:'gap',h:8}]:[]),{type:'table',cols:[{w:3,a:'l',f:1,max:240},{w:1.2,a:'c'},{w:1.6,a:'l',f:1,max:140},{w:1.4,a:'r'}],head:['品名','數量','分組','金額'],rows}]} }
     const rows=[]; const by={}; let n=0;
     cats().forEach(c=>{ const its=itemsOf(c.id).filter(i=>want==='all'||(want==='done'?st(i):!st(i))); if(!its.length) return; rows.push({cls:'grp',cells:[`${c.d?fmtD(c.d)+'　':''}${c.name||'未命名'}（${FMODE_TXT(c)}）`,want==='todo'?'':CS()+fmt(C.catTot[c.id]||0)]});
-      its.forEach(i=>{ n++; const ok=st(i), v=evalFee(i.f).v; const cells=[i.n||'(未命名)',[i.q,i.u].filter(Boolean).join(' '),ok?(v?fmt(v):{t:'—',c:'#B3A6AC'}):(v?{t:'約 '+fmt(v),c:'#9A7430',b:false}:'—')];
+      its.forEach(i=>{ n++; const ok=st(i), v=fv(i).v; const cells=[i.n||'(未命名)',[i.q,i.u].filter(Boolean).join(' '),ok?(v?fmt(v):{t:'—',c:'#B3A6AC'}):(v?{t:'約 '+fmt(v),c:'#9A7430',b:false}:'—')];
         if(showP) cells.push(ok?(i.p==='__free'?{t:(i.sp&&mName(i.sp)?mName(i.sp)+' ':'')+'贊助',c:'#9C9096'}:mName(i.p)):{t:'還沒買',c:'#9A7430',b:true});
         if(showB) cells.push(ok?'':(i.pb?{t:mName(i.pb)||'?',c:'#5B4466',b:true}:{t:'未定',c:'#B3A6AC'}));
         if(!ok){ const k=i.pb?mName(i.pb)||'?':'未定'; (by[k]=by[k]||[]).push(i.n||'(未命名)') }
@@ -2374,11 +2407,32 @@ function ovlImageSpec(C,K){
   const R=C.rows, X=transfers(R), D=S.done||{};
   const ppl=m=>({t:(num(m.a)+num(m.k)+num(m.b))+' 人',b:false,c:'#7D7176'}), hc=headCount();
   return {title:`${title}｜結算`,sub:`${R.length} 組・${hc.t} 人・全部花費 ${CS()}${fmt(R.reduce((a,r)=>a+r.lodge+r.food,0))}`,w:620,blocks:[
-    ...(X.length?[{type:'xfer',title:'誰要轉給誰',hint:`已完成 ${X.filter(x=>x.done).length}／${X.length} 筆`,items:X.map(x=>({from:x.from,to:x.to,amt:CS()+fmt(x.v),sub:NT(x.v),ok:x.done,note:x.note||''}))},...accBlk(X),{type:'gap',h:6}]:[]),
+    ...(X.length?[{type:'xfer',title:'誰要轉給誰',hint:`已完成 ${X.filter(x=>x.done).length}／${X.length} 筆`,items:X.map(x=>({from:x.from,to:x.to,amt:CS()+fmt(x.v),sub:NT(x.v),ok:x.done,note:x.note||''}))},...accBlk(X),{type:'gap',h:6}]:[]),...kBlk(C),
     {type:'table',cols:[{w:1.8,a:'l'},{w:1.6,a:'c'},{w:1.5,a:'r'},{w:1.5,a:'r'},{w:1.6,a:'r'},{w:1.6,a:'r'},{w:2.1,a:'r'}],head:['成員','人數','餐費','住宿','應攤','已付','結餘'],
     rows:[...R.map(r=>{const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',ppl(r.m),fmt(r.food),fmt(r.lodge),{t:fmt(r.food+r.lodge),b:true},fmt(r.pd),b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:'已結清',c:'#8A7D83'}]}}),{cls:'foot',cells:['合計',hc.t+' 人',fmt(R.reduce((a,r)=>a+r.food,0)),fmt(R.reduce((a,r)=>a+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.food+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']},{cls:'foot',cells:['',{t:pplTotAKB(),b:false,c:'#7D7176'},'','','','','']}]}]} }
 const pplAKB=m=>{const a=num(m.a),k=num(m.k),b=num(m.b); return [a?a+'大':'',k?k+'小':'',b?b+'幼':''].join('')||'0'};
 const pplTotAKB=()=>{const h=headCount(); return `${h.a}大${h.k}小${h.b}幼`};
+function renderKitty(C){ const b=$('#kitty'); if(!b) return; if(b.contains(document.activeElement)&&document.activeElement.matches('input')) return; const ms=members();
+  if(!KON()){ b.innerHTML=ms.length&&!LOCKED()?`<button type="button" class="k-on noprint" data-kon><i class="i i-bank"></i><span><b>公費</b><small>出發前先跟大家收一筆，花費從公費付</small></span><i class="i i-plus"></i></button>`:''; return }
+  const left=C.poolIn-C.poolUsed, open=localStorage.getItem(KEY+'-kopen-'+EID)==='1';
+  b.innerHTML=`<details class="kcard" ${open?'open':''} data-kdet><summary><span class="k-t"><i class="i i-bank"></i>公費<small>${esc(mName(S.kh))} 保管</small></span><span class="k-sum"><span>收 <b>${CS()}${fmt(C.poolIn)}</b></span><span>用 <b>${CS()}${fmt(C.poolUsed)}</b></span><span class="${left<-0.5?'neg':''}">${left<-0.5?'超支':'剩'} <b>${CS()}${fmt(Math.abs(left))}</b></span></span><i class="i i-chev-d k-chev"></i></summary>
+    <div class="k-body">
+      <label class="fs-l">誰保管公費</label>${chipRow('kh',msMe().map(mOpt),S.kh)}
+      <label class="fs-l">每個人繳多少</label>
+      <div class="k-fill"><div class="fs-money"><span>${CS()}</span><input class="fs-in num" id="kAmt" inputmode="decimal" placeholder="金額" style="padding-left:${14+CS().length*10}px!important" autocomplete="off" enterkeyhint="done"></div><button type="button" data-kfill="g">每組都收</button><button type="button" data-kfill="h">照人數收</button></div>
+      <div class="k-list">${ms.map(m=>`<label class="k-row"><span>${esc(m.n||'(未命名)')}<small>${pplText(m)}</small></span><div class="fs-money"><span>${CS()}</span><input class="fs-in num" data-kc="${m.id}" value="${esc((S.kc||{})[m.id]||'')}" inputmode="decimal" placeholder="0" style="padding-left:${14+CS().length*10}px!important" autocomplete="off" enterkeyhint="next"></div></label>`).join('')}</div>
+      <button type="button" class="k-off" data-koff><i class="i i-trash"></i>不用公費</button>
+    </div></details>`; }
+document.addEventListener('toggle',e=>{ if(e.target.matches&&e.target.matches('[data-kdet]')) localStorage.setItem(KEY+'-kopen-'+EID,e.target.open?'1':'0') },true);
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-kon]')){ if(lockGuard()) return; const me=getMe(); S.kh=me&&S.members.some(m=>m.id===me)?me:members()[0].id; put('meta/main',{kh:S.kh}); localStorage.setItem(KEY+'-kopen-'+EID,'1'); renderAll(); toast('已開啟公費，記帳時「誰付的」可以選「公費」'); return }
+  const h=e.target.closest('[data-kh]'); if(h&&h.closest('#kitty')){ if(lockGuard()) return; S.kh=h.dataset.kh; put('meta/main',{kh:S.kh}); renderAll(); return }
+  const f=e.target.closest('[data-kfill]'); if(f){ if(lockGuard()) return; const v=evalFee($('#kAmt').value); if(!v.ok||!v.v){ toast('先填金額'); $('#kAmt').focus(); return } const kc={}; members().forEach(m=>{ const n=f.dataset.kfill==='h'?(num(m.a)+num(m.k)+num(m.b))||1:1; kc[m.id]=String(Math.round(v.v*n*100)/100) }); S.kc=kc; put('meta/main',{kc}); renderAll(); toast(f.dataset.kfill==='h'?'已照人數填好':'每組都填好了'); return }
+  const o=e.target.closest('[data-koff]'); if(o){ if(lockGuard()) return; const n=S.items.filter(i=>i.p==='__pool').length+S.pays.filter(x=>x.p==='__pool').length; if(n){ toast(`還有 ${n} 筆是公費付的，先改成其他人付`); return } if(!confirmInline(o,'再按一次，不用公費')) return; S.kh=''; S.kc={}; put('meta/main',{kh:'',kc:{}}); renderAll(); return }
+  const cy=e.target.closest('[data-cytg]'); if(cy&&FS){ const o2=cy.dataset.cytg==='item'?S.items.find(x=>x.id===FS.id):S.pays.find(x=>x.id===FS.id); if(!o2) return; o2.cy=isTW(o2)?'':'TWD'; put((cy.dataset.cytg==='item'?'items/':'pays/')+o2.id,{cy:o2.cy}); refreshSheet(); renderCats(); renderPays(); renderSummary(); toast(isTW(o2)?'改用台幣記這筆':'改用'+ccyName(S.ccy).split(' ')[0]+'記這筆'); return }
+});
+document.addEventListener('change',e=>{ const k=e.target.closest('[data-kc]'); if(!k) return; if(lockGuard()) return; const kc={...(S.kc||{})}; const v=String(k.value).trim(); if(v) kc[k.dataset.kc]=v; else delete kc[k.dataset.kc]; S.kc=kc; put('meta/main',{kc}); renderSummary() });
+const kBlk=C=>C.kon?[{type:'text',title:'公費',lines:[`收 ${CS()}${fmt(C.poolIn)}・用 ${CS()}${fmt(C.poolUsed)}・${C.poolIn-C.poolUsed<-0.5?'超支':'剩'} ${CS()}${fmt(Math.abs(C.poolIn-C.poolUsed))}（${mName(C.kh)} 保管）`]}]:[];
 const accBlk=X=>{ const t=[...new Set(X.filter(x=>!x.done&&payOf(x.to)).map(x=>x.to))]; return t.length?[{type:'text',title:'收款帳號',lines:t.map(n=>`${n}：${payOf(n)}`)}]:[] };
 let IMGBLOB=null,IMGNAME='';
 function openImg(K,CV,NAME){ const {C}=renderSummary(); const cv=CV||drawTable((K||OVL)==='plan'?planImageSpec():(K||OVL)==='all'?allImageSpec(C):ovlImageSpec(C,K||OVL)); const url=cv.toDataURL('image/png');
@@ -2412,8 +2466,8 @@ async function phFull(ph){ const k=phPath(ph); if(PIMG[k]) return PIMG[k]; if(ph
   return phSrc(ph) }
 function phStrip(phs){ const n=phs.length, sh=phs.slice(0,n>4?3:4);
   return `<span class="ph-strip">${sh.map(ph=>`<button type="button" class="ph-t" data-phv="${ph.id}"><img src="${phSrc(ph)}" alt="" loading="lazy"></button>`).join('')}${n>4?`<button type="button" class="ph-t more" data-phv="${phs[3].id}"><img src="${phSrc(phs[3])}" alt=""><b>+${n-3}</b></button>`:''}</span>` }
-function phGrid(p){ const phs=photosOf(p.id);
-  return `<div class="ph-grid">${phs.map(ph=>`<button type="button" class="ph-c" data-phv="${ph.id}"><img src="${phSrc(ph)}" alt=""></button>`).join('')}${!LOCKED()?`<button type="button" class="ph-add" data-phadd="${p.id}"><i class="i i-plus"></i><span>加照片</span></button>`:''}</div>${PHOK()?'':'<div class="lbl ph-wait">照片要等雲端程式更新後才能放（更新步驟在聊天裡）</div>'}` }
+function phGrid(p,lab){ const phs=photosOf(p.id);
+  return `<div class="ph-grid">${phs.map(ph=>`<button type="button" class="ph-c" data-phv="${ph.id}"><img src="${phSrc(ph)}" alt=""></button>`).join('')}${!LOCKED()?`<button type="button" class="ph-add" data-phadd="${p.id}"><i class="i i-plus"></i><span>${lab||'加照片'}</span></button>`:''}</div>${PHOK()?'':'<div class="lbl ph-wait">照片要等雲端程式更新後才能放（更新步驟在聊天裡）</div>'}` }
 function loadImgFile(f){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(f); const im=new Image(); im.onload=()=>{ res(im); setTimeout(()=>URL.revokeObjectURL(u),1000) }; im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('bad image')) }; im.src=u }) }
 function encodeImg(im,maxL,q,lim){ const W=im.naturalWidth||im.width, H=im.naturalHeight||im.height; let L=maxL;
   for(let k=0;k<8;k++){ const sc=Math.min(1,L/Math.max(W,H)); const cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(W*sc)); cv.height=Math.max(1,Math.round(H*sc));
@@ -2432,11 +2486,12 @@ async function addPhotos(pid,files){ if(lockGuard()) return; if(!PHOK()){ toast(
 $('#phFile').addEventListener('change',e=>{ const f=e.target.files; if(f&&f.length&&PHTARGET) addPhotos(PHTARGET,f); e.target.value='' });
 // 看大圖
 let PHV=null;
-function phList(ph){ const ps=plansAll().map(p=>p.id); return (S.photos||[]).filter(x=>ps.includes(x.p)).sort((a,b)=>(ps.indexOf(a.p)-ps.indexOf(b.p))||(num(a.o)-num(b.o))) }
+function phList(ph){ if(String(ph.p).startsWith('rc')) return photosOf(ph.p); const ps=plansAll().map(p=>p.id); return (S.photos||[]).filter(x=>ps.includes(x.p)).sort((a,b)=>(ps.indexOf(a.p)-ps.indexOf(b.p))||(num(a.o)-num(b.o))) }
 function openPhv(id){ const ph=(S.photos||[]).find(x=>x.id===id); if(!ph) return; const list=phList(ph); PHV={list:list.map(x=>x.id),i:Math.max(0,list.findIndex(x=>x.id===id))}; document.body.classList.add('phv-open'); renderPhv(); $('#phv').classList.add('on') }
 function closePhv(){ PHV=null; $('#phv').classList.remove('on'); document.body.classList.remove('phv-open') }
 function renderPhv(){ if(!PHV) return; const id=PHV.list[PHV.i]; const ph=(S.photos||[]).find(x=>x.id===id); if(!ph){ closePhv(); return }
-  const p=(S.plans||[]).find(x=>x.id===ph.p)||{}; const n=PHV.list.length;
+  const rc=String(ph.p).startsWith('rc')?(S.items.find(x=>'rc'+x.id===ph.p)||S.pays.find(x=>'rc'+x.id===ph.p)):null;
+  const p=rc?{n:'收據・'+(rc.n||('住宿'+(rc.t||'付款')))}:(S.plans||[]).find(x=>x.id===ph.p)||{}; const n=PHV.list.length;
   $('#phv').innerHTML=`<div class="phv-h"><div class="phv-t"><b>${esc(p.n||'行程')}</b><small>${p.d?fmtD(p.d)+(dayNo(p.d)?'・Day '+dayNo(p.d):''):''}${ph.by?'・'+esc(ph.by)+' 放的':''}</small></div><span class="phv-n">${PHV.i+1} / ${n}</span><button type="button" class="phv-x" data-phvx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="phv-m">${n>1?'<button type="button" class="phv-nav l" data-phvgo="-1" aria-label="上一張"><i class="i i-chev-r"></i></button>':''}<img data-full="${phPath(ph)}" src="${phSrc(ph)}" alt="">${n>1?'<button type="button" class="phv-nav r" data-phvgo="1" aria-label="下一張"><i class="i i-chev-r"></i></button>':''}</div>
   <div class="phv-f">${p.loc?`<a href="${mapUrl(p.loc)}" target="_blank" rel="noopener"><i class="i i-map"></i>地圖</a>`:''}<button type="button" data-phvsave><i class="i i-install"></i>存到手機</button>${LOCKED()?'':'<button type="button" class="del" data-phvdel><i class="i i-x"></i>刪除</button>'}</div>`;
@@ -2676,7 +2731,7 @@ function warnItems(C){ const L=[]; const nm=r=>r.n||'(未命名房間)';
   S.pays.forEach(x=>{ if(!x.p||!S.members.some(m=>m.id===x.p)) L.push({t:`一筆${x.t||'付款'} 還沒選誰付的`,go:['pay',x.id]}) });
   C.notInRoom.forEach(n=>L.push({t:`${n} 還沒排房間`,go:['tab','lodge']}));
   cats().forEach(c=>{ if((c.s||'all')==='some'&&!(c.m||[]).filter(id=>S.members.some(m=>m.id===id)).length) L.push({t:`「${c.name||'未命名'}」還沒勾誰要分`,go:['group',c.id]}) });
-  S.items.forEach(i=>{ const c=S.cats.find(x=>x.id===i.c); if(c&&c.s==='own'&&i.p&&i.p!=='__free'&&!i.who) L.push({t:`「${i.n||'品項'}」還沒選是誰的`,go:['item',i.id]}); if(!evalFee(i.f).ok) L.push({t:`「${i.n||'品項'}」金額算式看不懂`,go:['item',i.id]}) });
+  S.items.forEach(i=>{ const c=S.cats.find(x=>x.id===i.c); if(c&&c.s==='own'&&i.p&&i.p!=='__free'&&!i.who) L.push({t:`「${i.n||'品項'}」還沒選是誰的`,go:['item',i.id]}); if(!fv(i).ok) L.push({t:`「${i.n||'品項'}」金額算式看不懂`,go:['item',i.id]}) });
   if(C.dupes.length) L.push({t:`成員名字重複：${C.dupes.join('、')}`,go:['tab','mem']});
   return L }
 function goWarn(k,id){ const tabOf={room:'lodge',pay:'lodge',group:'food',item:'food'}; if(k==='tab'){ setTab(id); return } setTab(tabOf[k]); setTimeout(()=>openSheet(k,id),200) }
@@ -2712,6 +2767,7 @@ function allImageSpec(C){ const h=headCount(), R=C.rows, X=transfers(R), D=S.don
     {l:days.length?'天數':'轉帳',v:days.length?`${days.length} 天`:`${X.length} 筆`,sub:days.length?`${fmtD(days[0])} 起`:'',bg:'#EFF4F1',bd:'#CFE0D6',lc:'#546A5E'}];
   const blocks=[{type:'kpi',cols:2,items:kp}];
   if(X.length) blocks.push({type:'xfer',title:'誰要轉給誰',hint:`已完成 ${X.filter(x=>x.done).length}／${X.length} 筆`,items:X.map(x=>({from:x.from,to:x.to,amt:CS()+fmt(x.v),sub:NT(x.v),ok:x.done,note:x.note||''}))},...accBlk(X));
+  blocks.push(...kBlk(C));
   blocks.push({type:'gap',h:6},{type:'table',cols:[{w:1.7,a:'l'},{w:2.3,a:'c'},{w:1.7,a:'r'},{w:1.7,a:'r'},{w:2,a:'r'}],head:['成員','人數','應攤','已付','結餘'],
     rows:[...R.map(r=>{ const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',{t:(num(r.m.a)+num(r.m.k)+num(r.m.b))+' 人',b:false,c:'#7D7176'},{t:fmt(r.lodge+r.food),b:true},{t:fmt(r.pd),b:false},b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:'已結清',c:'#8A7D83',b:false}]} }),
       {cls:'foot',cells:['合計',h.t+' 人',fmt(R.reduce((a,r)=>a+r.lodge+r.food,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']},{cls:'foot',cells:['',{t:pplTotAKB(),b:false,c:'#7D7176'},'','','']}]});
@@ -2726,12 +2782,14 @@ function compute(){
   const ms=members(); const ids=new Set(ms.map(m=>m.id));
   const FW={},LW={},paid={},food={},lodge={},rooms={}; const paidF={},paidL={}; ms.forEach(m=>{FW[m.id]=foodW(m);LW[m.id]=lodgeW(m);paid[m.id]=0;paidF[m.id]=0;paidL[m.id]=0;food[m.id]=0;lodge[m.id]=0;rooms[m.id]=[]});
   const totFW=ms.reduce((a,m)=>a+FW[m.id],0);
+  const kon=KON(), kh=kon?S.kh:''; let poolIn=0, poolUsed=0; const paidK={}; ms.forEach(m=>paidK[m.id]=0);
+  if(kon) Object.entries(S.kc||{}).forEach(([id,f])=>{ if(!ids.has(id)) return; const v=evalFee(f); if(!v.ok||!v.v) return; paid[id]+=v.v; paidK[id]+=v.v; poolIn+=v.v });
   // food
   const catById={}; S.cats.forEach(c=>catById[c.id]=c);
   let planned=0, plannedN=0, foodPool=0, excluded=0, bad=0, orphan=0, allPool=0, foodUn=0, ownUnN=0; const catTot={}, catAll={}, catOwnW={}, catInfo={}, foodDet={}; ms.forEach(m=>foodDet[m.id]=[]);
   const addF=(id,amt,label)=>{ if(!(id in food)) return; food[id]+=amt; const d=foodDet[id].find(x=>x.n===label); if(d) d.amt+=amt; else foodDet[id].push({n:label,amt}) };
-  S.items.forEach(i=>{ const c=catById[i.c]; if(!c) return; const r=evalFee(i.f); if(!r.ok){bad++;return}
-    if(i.p&&ids.has(i.p)){ paid[i.p]+=r.v; paidF[i.p]+=r.v; foodPool+=r.v; catAll[i.c]=(catAll[i.c]||0)+r.v;
+  S.items.forEach(i=>{ const c=catById[i.c]; if(!c) return; const r=fv(i); if(!r.ok){bad++;return}
+    if(i.p&&(ids.has(i.p)||(i.p==='__pool'&&kon))){ if(i.p==='__pool') poolUsed+=r.v; else { paid[i.p]+=r.v; paidF[i.p]+=r.v } foodPool+=r.v; catAll[i.c]=(catAll[i.c]||0)+r.v;
       const iw=itemW(i,c); if(iw){ const tw=iw.reduce((a,id)=>a+FW[id],0)||iw.length; iw.forEach(id=>addF(id,r.v*(tw===iw.length&&!iw.some(x=>FW[x])?1:FW[id])/tw,i.n||c.name||'餐費')); catOwnW[i.c]=(catOwnW[i.c]||0)+r.v; return }
       catTot[i.c]=(catTot[i.c]||0)+r.v;
       if((c.s||'all')==='own'){ if(i.who&&ids.has(i.who)) addF(i.who,r.v,c.name||'餐費'); else if(r.v){ foodUn+=r.v; ownUnN++ } } }
@@ -2770,11 +2828,11 @@ function compute(){
     occ.forEach(id=>{const amt=share[id]||0; lodge[id]+=amt; rooms[id].push({n:(gName[r.g]?gName[r.g]+'・':'')+(r.n||'房間'),amt})});
   });
   const payBy={押金:0,尾款:0,全額:0,其他:0}; let lodgePaid=0, payNoPayer=0;
-  S.pays.forEach(x=>{const v=evalFee(x.f); if(!v.ok){bad++;return} if(x.p&&ids.has(x.p)){paid[x.p]+=v.v; paidL[x.p]+=v.v; lodgePaid+=v.v; payBy[x.t in payBy?x.t:'其他']+=v.v} else if(v.v) payNoPayer+=v.v});
-  const rows=ms.map(m=>({m,foodDet:foodDet[m.id],fw:FW[m.id],lw:LW[m.id],food:food[m.id],lodge:lodge[m.id],rooms:rooms[m.id],pd:paid[m.id],pdF:paidF[m.id],pdL:paidL[m.id],bal:food[m.id]+lodge[m.id]-paid[m.id]}));
+  S.pays.forEach(x=>{const v=fv(x); if(!v.ok){bad++;return} if(x.p&&(ids.has(x.p)||(x.p==='__pool'&&kon))){ if(x.p==='__pool') poolUsed+=v.v; else {paid[x.p]+=v.v; paidL[x.p]+=v.v} lodgePaid+=v.v; payBy[x.t in payBy?x.t:'其他']+=v.v} else if(v.v) payNoPayer+=v.v});
+  const rows=ms.map(m=>({m,foodDet:foodDet[m.id],fw:FW[m.id],lw:LW[m.id],food:food[m.id],lodge:lodge[m.id],rooms:rooms[m.id],pd:paid[m.id],pdF:paidF[m.id],pdL:paidL[m.id],pdK:paidK[m.id],kh:m.id===kh,bal:food[m.id]+lodge[m.id]-paid[m.id]+(m.id===kh?poolIn-poolUsed:0)}));
   const notInRoom=S.rooms.length?ms.filter(m=>LW[m.id]>0&&!inRoom.has(m.id)).map(m=>m.n||'(未命名)'):[];
   const cnt={}; ms.forEach(m=>{if(m.n) cnt[m.n]=(cnt[m.n]||0)+1}); const dupes=Object.keys(cnt).filter(n=>cnt[n]>1);
-  return {rows,planned,plannedN,foodPool,allPool,foodUn,ownUnN,catInfo,totFW,lodgeTotal,excluded,bad,orphan,catTot:catAll,nightTot,roomInfo,unassigned,payBy,lodgePaid,payNoPayer,notInRoom,dupes};
+  return {rows,planned,plannedN,foodPool,allPool,foodUn,ownUnN,catInfo,totFW,lodgeTotal,excluded,bad,orphan,catTot:catAll,nightTot,roomInfo,unassigned,payBy,lodgePaid,payNoPayer,notInRoom,dupes,kon,kh,poolIn,poolUsed,twNoRate:S.ccy&&!num(S.rate)&&(S.items.some(i=>i.cy==='TWD'&&num(i.f))||S.pays.some(x=>x.cy==='TWD'&&num(x.f)))};
 }
 const xMode=()=>'hub';
 function xHub(rows){ const id=S.xh; const m=id&&rows.find(r=>r.m.id===id); if(m) return m; let best=null; rows.forEach(r=>{ if(Math.round(r.bal)<0&&(!best||r.bal<best.bal)) best=r }); return best }
@@ -2864,13 +2922,13 @@ function renderSummary(){
     <div class="kpi k-food"><span>餐費・採購總額</span><b>${CS()}${fmt(C.foodPool)}</b></div>
     <div class="kpi k-per"><span>全員分攤・每 1 計費人</span><b>${CS()}${C.totFW?fmt(C.allPool/C.totFW):0}</b><small>共 ${r2(C.totFW)} 計費人</small></div>
     <div class="kpi k-all"><span>全部合計</span><b>${CS()}${fmt(total)}</b>${NT(total)?`<small>${NT(total)}</small>`:''}</div>`;
-  renderCcy();
+  renderCcy(); renderKitty(C);
   const X0=transfers(C.rows);
-  $('#sumBody').innerHTML=C.rows.map(r=>{const b=Math.round(r.bal), nm=r.m.n||'(未命名)', xo=X0.filter(x=>x.from===nm), x1=b>0&&xo.length===1&&!xo[0].done&&!X0.some(x=>x.to===nm)&&Math.abs(xo[0].v-b)<1&&!payOf(xo[0].to); return `<tr data-sid="${r.m.id}"${x1?' class="x1"':''}><td class="w6 sname" data-l=""><b>${esc(r.m.n)||'<span class="lbl">(未命名)</span>'}</b><small class="sline">應攤 ${fmt(r.lodge+r.food)}・已付 ${fmt(r.pd)}</small></td>
+  $('#sumBody').innerHTML=C.rows.map(r=>{const b=Math.round(r.bal), nm=r.m.n||'(未命名)', xo=X0.filter(x=>x.from===nm), x1=b>0&&xo.length===1&&!xo[0].done&&!X0.some(x=>x.to===nm)&&Math.abs(xo[0].v-b)<1&&!payOf(xo[0].to); return `<tr data-sid="${r.m.id}"${x1?' class="x1"':''}><td class="w6 sname" data-l=""><b>${esc(r.m.n)||'<span class="lbl">(未命名)</span>'}</b><small class="sline">應攤 ${fmt(r.lodge+r.food)}・已付 ${fmt(r.pd)}${r.kh&&Math.round(C.poolIn-C.poolUsed)?`・保管公費 ${fmt(C.poolIn-C.poolUsed)}`:''}</small></td>
     <td class="r c-lodge w3" data-l="住宿應攤">${fmt(r.lodge)}${r.rooms.length?`<div class="sm">${r.rooms.map(x=>esc(x.n)+' '+fmt(x.amt)).join('<br>')}</div>`:''}</td>
     <td class="r c-food w3" data-l="餐費應攤">${fmt(r.food)}${r.foodDet.length?`<div class="sm">${r.foodDet.map(x=>esc(x.n)+' '+fmt(x.amt)).join('<br>')}</div>`:''}</td>
     <td class="r" data-l="應分攤合計"><b>${fmt(r.lodge+r.food)}</b></td>
-    <td class="r" data-l="已代墊">${fmt(r.pd)}${r.pdL&&r.pdF?`<div class="sm">住宿 ${fmt(r.pdL)}・採購 ${fmt(r.pdF)}</div>`:r.pdL?`<div class="sm">住宿付款</div>`:r.pdF?`<div class="sm">餐費採購</div>`:''}</td>
+    <td class="r" data-l="已代墊">${fmt(r.pd)}${r.pdK?`<div class="sm">${[r.pdK?'公費 '+fmt(r.pdK):'',r.pdL?'住宿 '+fmt(r.pdL):'',r.pdF?'採購 '+fmt(r.pdF):''].filter(Boolean).join('・')}</div>`:r.pdL&&r.pdF?`<div class="sm">住宿 ${fmt(r.pdL)}・採購 ${fmt(r.pdF)}</div>`:r.pdL?`<div class="sm">住宿付款</div>`:r.pdF?`<div class="sm">餐費採購</div>`:''}</td>
     <td class="r bal ${b>0?'pay':b<0?'get':''}" data-l="結餘">${b>0?'應付 ':b<0?'應收 ':''}${fmt(Math.abs(r.bal))}${b&&NT(Math.abs(r.bal))?`<div class="sm nt">${NT(Math.abs(r.bal))}</div>`:''}</td>${xcellHtml(r.m.n||'(未命名)',X0)}</tr>`}).join('')
     + `<tr class="total"><td class="w6 sname" data-l="">總計</td><td class="r w3" data-l="住宿">${fmt(C.rows.reduce((a,r)=>a+r.lodge,0))}</td><td class="r w3" data-l="餐費">${fmt(C.rows.reduce((a,r)=>a+r.food,0))}</td><td class="r" data-l="合計">${fmt(C.rows.reduce((a,r)=>a+r.lodge+r.food,0))}</td><td class="r" data-l="已代墊">${fmt(C.rows.reduce((a,r)=>a+r.pd,0))}</td><td class="r" data-l="結餘">${fmt(C.rows.reduce((a,r)=>a+r.bal,0))}</td></tr>`;
   const X=transfers(C.rows);
@@ -2889,6 +2947,7 @@ function renderSummary(){
   if(C.bad) w.push(`${C.bad} 筆金額看不懂，沒算進去（紅字）`);
   if(C.orphan) w.push(`${C.orphan} 筆的付款人已被刪除，沒算進去`);
   if(C.dupes.length) w.push(`名字重複：${C.dupes.map(esc).join('、')}`);
+  if(C.twNoRate) w.push('有用台幣記的花費，請在下面填匯率');
   if(C.excluded>0) w.push(`贊助 ${CS()}${fmt(C.excluded)} 不分攤`);
   $('#warns').innerHTML=w.map(t=>`<div class="warn">${t}</div>`).join('');
   renderNav(C,w.length); renderMe(C,X); renderOverview(C,X,w.length);
@@ -2971,8 +3030,8 @@ function renderOverview(C,X,todo){
 function openMember(id){
   const {C,X}=renderSummary(); const r=C.rows.find(x=>x.m.id===id); if(!r) return; const m=r.m, nm=m.n||'(未命名)', b=Math.round(r.bal), D=S.done||{};
   const per=C.totFW?C.foodPool/C.totFW:0;
-  const its=S.items.filter(i=>i.p===id).map(i=>({n:i.n||'(未命名品項)',v:evalFee(i.f).v})).filter(x=>x.v);
-  const ps=S.pays.filter(x=>x.p===id).map(x=>({n:'住宿'+(x.t||'')+(x.d?'（'+x.d+'）':''),v:evalFee(x.f).v})).filter(x=>x.v);
+  const its=S.items.filter(i=>i.p===id).map(i=>({n:i.n||'(未命名品項)',v:fv(i).v})).filter(x=>x.v);
+  const ps=S.pays.filter(x=>x.p===id).map(x=>({n:'住宿'+(x.t||'')+(x.d?'（'+x.d+'）':''),v:fv(x).v})).filter(x=>x.v);
   const xs=X.filter(x=>x.from===nm||x.to===nm);
   $('#mdTitle').textContent=nm+'　'+pplText(m);
   $('#mdBody').innerHTML=`
@@ -3060,7 +3119,7 @@ document.addEventListener('click',e=>{ if(!e.target.closest('#nights,#fsheet')) 
   if(e.target.closest('[data-rdel]')){ const rel=e.target.closest('[data-rid]'); {const r=S.rooms.find(x=>x.id===rel.dataset.rid); if(r) offerUndo(`房間「${r.n||''}」`,[snap('rooms',r)])} S.rooms=S.rooms.filter(x=>x.id!==rel.dataset.rid); remove('rooms/'+rel.dataset.rid); renderAll(); }
 });
 $('#pays').addEventListener('input',e=>{const tr=e.target.closest('tr[data-pid]'); if(!tr) return; const x=S.pays.find(p=>p.id===tr.dataset.pid); if(!x) return; const f=e.target.dataset.pf; if(!f||f==='t'||f==='p') return;
-  x[f]=e.target.value; if(f==='f'){ const h=tr.querySelector('.calc'); const v=evalFee(x.f); h.className='calc'+(v.ok?'':' bad'); h.textContent=!v.ok?'算式看不懂':v.expr?'= '+fmt(v.v):''; }
+  x[f]=e.target.value; if(f==='f'){ const h=tr.querySelector('.calc'); const v=fv(x); h.className='calc'+(v.ok?'':' bad'); h.textContent=!v.ok?'算式看不懂':v.expr?'= '+fmt(v.v):''; }
   renderSummary(); put('pays/'+x.id,{[f]:x[f]}); });
 $('#pays').addEventListener('change',e=>{const f=e.target.dataset.pf; if(f!=='t'&&f!=='p') return; const x=S.pays.find(p=>p.id===e.target.closest('tr').dataset.pid); if(!x) return; x[f]=e.target.value; renderSummary(); put('pays/'+x.id,{[f]:x[f]}); });
 $('#pays').addEventListener('click',e=>{
@@ -3077,7 +3136,7 @@ document.addEventListener('input',e=>{ if(!e.target.closest('#cats,#fsheet')) re
   const tr=e.target.closest('tr[data-iid]'); if(!tr) return; const it=S.items.find(x=>x.id===tr.dataset.iid); if(!it) return; const f=e.target.dataset.if;
   if(!f||f==='p'||f==='c'||f==='who') return;
   it[f]=e.target.value;
-  if(f==='f'){ const h=tr.querySelector('.calc'); const r=evalFee(it.f); h.className='calc'+(r.ok?'':' bad'); h.textContent=!r.ok?'算式看不懂':r.expr?'= '+fmt(r.v):''; }
+  if(f==='f'){ const h=tr.querySelector('.calc'); const r=fv(it); h.className='calc'+(r.ok?'':' bad'); h.textContent=!r.ok?'算式看不懂':r.expr?'= '+fmt(r.v):''; }
   renderSummary(); put('items/'+it.id,{[f]:it[f]});
 });
 document.addEventListener('change',e=>{ if(!e.target.closest('#cats,#fsheet')) return; if(e.target.dataset.if==='c'&&e.target.value){ const tr=e.target.closest('tr'); const it=S.items.find(i=>i.id===tr.dataset.iid); if(!it) return; const to=e.target.value; it.c=to; it.o=maxO(itemsOf(to)); openMap[to]=true; saveOpen(); put('items/'+it.id,{c:it.c,o:it.o}); renderAll(); const cn=(S.cats.find(x=>x.id===to)||{}).name||''; toast(`已移到「${cn}」`); return }
@@ -3106,7 +3165,7 @@ $('#tgAll').onclick=()=>{const anyOpen=S.cats.some(c=>isOpen(c.id)); S.cats.forE
 function replaceAll(next){
   if(MODE==='shared') next.title=S.title;
   const old={}; COLS.forEach(c=>old[c]=S[c].map(x=>x.id)); const oldPh=S.photos||[];
-  S=next; { const keepP=new Set((S.plans||[]).map(x=>x.id)); S.photos=oldPh.filter(ph=>keepP.has(ph.p)); if(MODE==='shared') oldPh.filter(ph=>!keepP.has(ph.p)).forEach(ph=>remove('photos/'+ph.id)) } renderAll();
+  S=next; { const keepP=new Set([...(S.plans||[]).map(x=>x.id),...(S.items||[]).map(x=>'rc'+x.id),...(S.pays||[]).map(x=>'rc'+x.id)]); S.photos=oldPh.filter(ph=>keepP.has(ph.p)); if(MODE==='shared') oldPh.filter(ph=>!keepP.has(ph.p)).forEach(ph=>remove('photos/'+ph.id)) } renderAll();
   if(MODE!=='shared'){touchLocal();return}
   for(const col of ['items','rooms','pays','members','cats','nights','plans']){ const keep=new Set(S[col].map(x=>x.id)); old[col].forEach(id=>{if(!keep.has(id)) remove(col+'/'+id)}) }
   put('meta/main',{},true);
@@ -3148,7 +3207,8 @@ function summaryText(){
   const {C,X}=renderSummary();
   let t=`【${S.title}】結算\n${S.ccy?`金額單位：${ccyName(S.ccy)}${S.rate?`（1 ${S.ccy} ≈ ${S.rate} 台幣）`:''}\n`:''}住宿 ${CS()}${fmt(C.lodgeTotal)}＋餐費・採購 ${CS()}${fmt(C.foodPool)}＝${CS()}${fmt(C.lodgeTotal+C.foodPool)}\n\n`;
   C.rows.forEach(r=>{const b=Math.round(r.bal); t+=`${r.m.n||'(未命名)'}：應攤 ${fmt(r.lodge+r.food)}・已付 ${fmt(r.pd)} → ${b>0?'應付 '+CS()+fmt(b):b<0?'應收 '+CS()+fmt(-b):'已結清'}\n`});
-  if(C.lodgePaid) t+=`\n住宿付款：${S.pays.filter(x=>x.p).map(x=>`${mName(x.p)} ${x.t} ${CS()}${fmt(evalFee(x.f).v)}`).join('、')}\n`;
+  if(C.kon) t+=`\n公費（${mName(C.kh)} 保管）：收 ${CS()}${fmt(C.poolIn)}・用 ${CS()}${fmt(C.poolUsed)}・剩 ${CS()}${fmt(C.poolIn-C.poolUsed)}\n`;
+  if(C.lodgePaid) t+=`\n住宿付款：${S.pays.filter(x=>x.p).map(x=>`${mName(x.p)} ${x.t} ${CS()}${fmt(fv(x).v)}`).join('、')}\n`;
   if(X.length){t+='\n轉帳：\n'; X.forEach(x=>t+=`${x.done?'✅':'⬜'} ${x.from} → ${x.to} ${CS()}${fmt(x.v)}${NT(x.v)?'（'+NT(x.v)+'）':''}${x.note?'（'+x.note+'）':''}\n`); const ac=[...new Set(X.filter(x=>!x.done&&payOf(x.to)).map(x=>x.to))]; if(ac.length) t+='\n收款帳號：\n'+ac.map(n=>`${n}：${payOf(n)}`).join('\n')+'\n' }
   return t.trim();
 }
@@ -3406,7 +3466,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v52・2026.12.07';
+const APP_VER='v53・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
