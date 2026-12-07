@@ -2777,18 +2777,21 @@ function transfers(rows){
   const ck=JSON.stringify([base,D]); if(TRC.k===ck) return TRC.v.map(x=>({...x}));
   const t0=performance.now();
   if(dk.length<=8){ const subs=[]; for(let b=0;b<(1<<dk.length);b++) subs.push(b); subs.sort((x,y)=>{ const c=v=>v.toString(2).replace(/0/g,'').length; return c(x)-c(y)||x-y });
-    for(const bm of subs){ const L=dk.filter((k,i)=>bm>>i&1), p=planFor(L), keys=new Set(p.map(x=>x.from+'>'+x.to)); if(dk.every((k,i)=>(bm>>i&1)||keys.has(k))){ legacy=L; plan=p; full=false; break } if(performance.now()-t0>250) break } }
+    for(const bm of subs){ const L=dk.filter((k,i)=>bm>>i&1), p=planFor(L), keys=new Map(p.map(x=>[x.from+'>'+x.to,x.v])); if(dk.every((k,i)=>(bm>>i&1)||(keys.has(k)&&(+D[k]||0)<=keys.get(k)+0.5))){ legacy=L; plan=p; full=false; break } if(performance.now()-t0>250) break } }
   if(full) plan=planFor(dk);
   const pend=[], done=[];
-  plan.forEach(x=>{ const k=x.from+'>'+x.to, paid=full?0:(+D[k]||0); if(paid>=x.v-0.5) done.push({...x,v:paid,done:true}); else { if(paid>0) done.push({...x,v:paid,done:true}); pend.push({...x,v:x.v-paid,done:false}) } });
+  plan.forEach(x=>{ const k=x.from+'>'+x.to, paid=full||legacy.includes(k)?0:(+D[k]||0); if(paid>=x.v-0.5) done.push({...x,v:paid,done:true}); else { if(paid>0) done.push({...x,v:paid,done:true}); pend.push({...x,v:x.v-paid,done:false}) } });
   legacy.forEach(k=>{ const [f,t]=k.split('>'), v=+D[k]||0; if(v&&((f in base)||(t in base))) done.push({from:f,to:t,v,done:true,lg:1}) });
   { const outD={},inD={}; done.forEach(x=>{ (outD[x.from]=outD[x.from]||[]).push(x); if(x.lg) (inD[x.to]=inD[x.to]||[]).push(x) });
     pend.forEach(x=>{ const same=(outD[x.from]||[]).find(y=>y.to===x.to);
-      if(same) x.note=`之前已轉 ${CS()}${fmt(same.v)}，補差額 ${CS()}${fmt(x.v)}`; }); }
+      const sum=a=>(a||[]).reduce((t,y)=>t+y.v,0);
+      const of=sum(outD[x.from]), ot=sum(outD[x.to]);
+      if(of&&base[x.from]>0&&of<base[x.from]-0.5) x.note=`之前已轉 ${CS()}${fmt(same?same.v:of)}，補差額 ${CS()}${fmt(x.v)}`;
+      else if(ot&&base[x.to]>0&&ot>base[x.to]+0.5) x.note=`${x.to} 之前已轉 ${CS()}${fmt(ot)}，多轉的 ${CS()}${fmt(ot-base[x.to])} 退回`; }); }
   const res=[...pend,...done]; TRC.k=ck; TRC.v=res.map(x=>({...x})); return res }
 function renderXmode(C){ const box=$('#xmode'); if(!box) return; if(!C.rows.some(r=>Math.round(r.bal))){ box.innerHTML=''; return }
   const H=xHub(C.rows), hub=xMode()==='hub';
-  box.innerHTML=`<div class="lbl xm-tip">欠錢的人直接轉給先墊錢的人。<b>每個人最多只要轉一次。</b>如果有人收到的比該拿的多，再把多的轉給下一位。</div>` }
+  box.innerHTML=`<div class="lbl xm-tip">欠錢的人直接轉給先墊錢的人。<b>每個人最多只要轉一次。</b></div>` }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-xm]'); if(!b) return; if(lockGuard()) return; S.xm=b.dataset.xm==='min'?'min':''; put('meta/main',{xm:S.xm}); renderSummary() });
 document.addEventListener('change',e=>{ if(e.target.id!=='xmHub') return; S.xh=e.target.value; put('meta/main',{xh:S.xh}); renderSummary() });
 function transfersMin(rows){
@@ -3375,7 +3378,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v46・2026.12.07';
+const APP_VER='v47・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
