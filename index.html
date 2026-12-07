@@ -1256,6 +1256,7 @@ body.noplans #planAlbum,body.noplans #planIcs,body.noplans #planTxt,body.noplans
 .fs-body .chips .chip small{position:absolute;top:-8px;right:-4px;background:var(--soft,#F4ECEF);border:1px solid var(--line);border-radius:999px;padding:0 6px;font-size:11px!important;line-height:16px}
 .xf .xnote{grid-column:2/-1;font-style:normal;font-size:12px;color:#9A6B2F;font-weight:700;display:block;text-align:left}
 body.locked #tgAll{display:none!important}
+.pl-nt{font-style:normal;font-size:12px;font-weight:700;color:var(--haze-dark,#5E7088);background:#EEF2F7;border-radius:999px;padding:1px 8px;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin:2px 0}.pl-nt .i{width:13px;height:13px}
 /* 往左滑刪除 */
 .evc.evsw{position:relative;display:block}
 .evc-sw{position:absolute;right:0;top:0;bottom:0;width:92px;border:none;border-radius:0;background:var(--danger);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:calc(13.5px + var(--fs-bump));padding:0}
@@ -2066,7 +2067,7 @@ function bindSheet(s){
 $('#addItem').onclick=()=>newItem();
 
 // ===== v11.1: 成員卡片＋編輯視窗 =====
-function renderMembers(){ const g=$('#memGrid'); if(!g) return; const C=compute(), X=transfers(C.rows), D=S.done||{}, me=getMe();
+function renderMembers(){ const g=$('#memGrid'); if(!g) return; if($('#hiModal').classList.contains('on')){ const hl=$('#hiList'); const h=members().map(m=>`<button type="button" data-hid="${m.id}">${esc(m.n||'(未命名)')}</button>`).join(''); if(hl.innerHTML!==h){ hl.innerHTML=h; $('#hiName').placeholder=members().length?'不在名單上？輸入你的名字':'輸入你的名字（或你家的稱呼）' } } const C=compute(), X=transfers(C.rows), D=S.done||{}, me=getMe();
   g.innerHTML=C.rows.map(r=>{const m=r.m, b=Math.round(r.bal), nm=m.n||'(未命名)';
     const xs=X.filter(x=>x.from===nm||x.to===nm); const done=xs.filter(x=>x.done).length;
     const none=!(Math.round(r.lodge)||Math.round(r.food)||Math.round(r.pd));
@@ -2402,7 +2403,7 @@ const mapUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComp
 let LASTPD='';
 const lodgeLbl=g=>{ const rs=roomsOf(g.id).map(r=>r.n||'').filter(Boolean).join('、'); return isDefNight(g.name)?(rs||'還沒排房間'):(g.name+(rs?'・'+rs:'')) };
 function plrow(p,sorting,first){ const meta=[p.loc,p.r].filter(Boolean); const phs=photosOf(p.id);
-  return `${!first&&hasLeg(p)?`<div class="pl-leg"><span class="pl-legl"></span>${esc(legTxt(p))}</div>`:''}<div class="frow plrow${sorting?' sorting':''}" data-plid="${p.id}" role="button" tabindex="0"><span class="pl-t ${p.t?'':'none'}">${p.t?esc(p.t):'—'}</span><span class="fr-n"><b>${p.n?esc(p.n):'<span class="z">(未命名行程)</span>'}</b>${meta.length?`<small>${p.loc?`<i class="i i-pin"></i>${esc(p.loc)}`:''}${p.loc&&p.r?'・':''}${esc(p.r||'')}</small>`:''}${phs.length?phStrip(phs):''}</span>${sorting?`<span class="pl-mv noprint"><button type="button" data-plmv="-1" aria-label="往上"><i class="i i-up"></i></button><button type="button" data-plmv="1" aria-label="往下"><i class="i i-up dn"></i></button></span>`:p.loc?`<a class="pl-map noprint" href="${mapUrl(p.loc)}" target="_blank" rel="noopener" title="在 Google 地圖打開"><i class="i i-map"></i><span>看地圖</span></a>`:'<span></span>'}</div>` }
+  return `${!first&&hasLeg(p)?`<div class="pl-leg"><span class="pl-legl"></span>${esc(legTxt(p))}</div>`:''}<div class="frow plrow${sorting?' sorting':''}" data-plid="${p.id}" role="button" tabindex="0"><span class="pl-t ${p.t?'':'none'}">${p.t?esc(p.t):'—'}</span><span class="fr-n"><b>${p.n?esc(p.n):'<span class="z">(未命名行程)</span>'}</b>${num(p.nt)>1?`<em class="pl-nt"><i class="i i-bed"></i>住 ${num(p.nt)} 晚${p.d?'・'+fmtD(addDays(p.d,num(p.nt)))+' 退房':''}</em>`:''}${meta.length?`<small>${p.loc?`<i class="i i-pin"></i>${esc(p.loc)}`:''}${p.loc&&p.r?'・':''}${esc(p.r||'')}</small>`:''}${phs.length?phStrip(phs):''}</span>${sorting?`<span class="pl-mv noprint"><button type="button" data-plmv="-1" aria-label="往上"><i class="i i-up"></i></button><button type="button" data-plmv="1" aria-label="往下"><i class="i i-up dn"></i></button></span>`:p.loc?`<a class="pl-map noprint" href="${mapUrl(p.loc)}" target="_blank" rel="noopener" title="在 Google 地圖打開"><i class="i i-map"></i><span>看地圖</span></a>`:'<span></span>'}</div>` }
 function renderPlans(){ const box=$('#plans'); if(!box) return; document.body.classList.toggle('noplans',!(S.plans||[]).length); const days=tripDays(), ps=plansAll(), und=ps.filter(p=>!p.d);
   const dayCard=d=>{ const its=ps.filter(p=>p.d===d); const ng=nights().filter(g=>g.d===d), cs=cats().filter(c=>c.d===d); const n=dayNo(d);
     return `<div class="fcard pday"><div class="fc-h"><span class="pd-no">${d?'Day '+n:'?'}</span><b class="pd-d">${d?fmtD(d):'還沒排日期'}</b><span class="sp"></span>${d?`<span class="lbl">${its.length} 個行程</span>`:''}${d&&its.length>1?`<button type="button" class="pd-sort noprint ${PSORT===d?'on':''}" data-plsort="${d}"><i class="i i-swap"></i>${PSORT===d?'完成':'排序'}</button>`:''}</div>
@@ -3308,7 +3309,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v37・2026.12.07';
+const APP_VER='v38・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
