@@ -2794,7 +2794,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches&&e
 function planImageSpec(){ const days=tripDays(), ps=plansAll(); const rows=[]; const locs=[]; const locNo=p=>{ if(!p.loc) return ''; let k=locs.findIndex(l=>l.loc===p.loc); if(k<0){ locs.push({loc:p.loc,p}); k=locs.length-1 } return (NUMC[k]||'('+(k+1)+')')+' ' };
   const add=d=>{ const its=ps.filter(p=>(p.d||'')===d); const ng=nights().filter(g=>g.d===d); if(!its.length&&!ng.length) return;
     rows.push({cls:'grp',cells:[d?`${fmtD(d)}　Day ${dayNo(d)}`:'還沒排日期',ng.length?'住：'+ng.map(lodgeLbl).join('、'):'']});
-    its.forEach(p=>rows.push({cells:[p.t?{t:p.t,c:'#6E5378',b:true}:{t:'—',c:'#CFC4C9',b:false},{t:p.n||'(未命名)',c:'#3F363A',b:true},{t:(p.loc?locNo(p)+p.loc:'')+(p.loc&&p.r?'・':'')+(p.r||''),c:'#8A7D83',b:false}]})) };
+    its.forEach(p=>rows.push({cells:[p.t?{t:p.t,c:'#6E5378',b:true}:{t:'—',c:'#CFC4C9',b:false},{t:p.n||'(未命名)',c:'#3F363A',b:true},{t:[flTxt(p.fl),(p.loc?locNo(p)+p.loc:''),p.r||''].filter(Boolean).join('・'),c:'#8A7D83',b:false}]})) };
   days.forEach(add); add('');
   return {title:`${S.title||'旅行'}｜行程`,sub:days.length?`${fmtD(days[0])} ～ ${fmtD(days[days.length-1])}・共 ${days.length} 天`:'',blocks:[{type:'table',cols:[{w:1,a:'c'},{w:3,a:'l',f:1,max:260},{w:3,a:'l',f:1,max:300}],head:['時間','行程','地點／備註'],rows},...(mapStops().length?[{type:'img',title:'路線插畫地圖',cv:drawPlanMap(true)}]:[]),...(locs.length?[{type:'qr2',title:'Google 地圖 QR Code',items:(()=>{ const dd=[...new Set(plansAll().filter(p=>p.d).map(p=>p.d))]; return locs.map((l,i)=>{ const di=dd.indexOf(l.p.d); return {cv:qrCanvas('https://maps.google.com/?q='+encodeURIComponent(l.loc)),hue:di<0?MHX.haze:MHX[MAP_HUES[di%8]],tag:(NUMC[i]||(i+1))+(l.p.d?' Day '+dayNo(l.p.d):''),time:l.p.t||'',name:l.p.n||'(未命名行程)',loc:l.loc} }) })()}]:[])]} }
 
@@ -2804,7 +2804,7 @@ function qrCanvas(text){ return AKit.qrCanvas(text,{cell:8}) }
 function planText(){ const days=tripDays(), ps=plansAll(); let t=`【${S.title||'旅行'}｜行程】\n`;
   const add=d=>{ const its=ps.filter(p=>(p.d||'')===d); const ng=nights().filter(g=>g.d===d); if(!its.length&&!ng.length) return;
     t+=`\n${d?fmtD(d)+'　Day '+dayNo(d):'還沒排日期'}\n`; if(ng.length) t+=`🛏 住：${ng.map(lodgeLbl).join('、')}\n`;
-    its.forEach((p,i)=>{ if(i&&hasLeg(p)) t+=`　　↓ ${legTxt(p)}\n`; t+=`${p.t?p.t+'　':'・'}${p.n||'(未命名)'}${p.r?'（'+p.r+'）':''}\n`; if(p.loc) t+=`　　📍${p.loc}\n　　${mapUrl(p.loc)}\n` }) };
+    its.forEach((p,i)=>{ if(i&&hasLeg(p)) t+=`　　↓ ${legTxt(p)}\n`; t+=`${p.t?p.t+'　':'・'}${p.n||'(未命名)'}${p.r?'（'+p.r+'）':''}\n`; if(flTxt(p.fl)) t+=`　　✈ ${flTxt(p.fl)}\n`; if(p.loc) t+=`　　📍${p.loc}\n　　${mapUrl(p.loc)}\n` }) };
   days.forEach(add); add(''); return t.trim()+'\n' }
 document.addEventListener('click',e=>{ if(e.target.closest('#planTxt')){ copyText(planText(),'已複製行程，地圖連結在 LINE 裡可以直接點開') } });
 
@@ -3680,7 +3680,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v56・2026.12.07';
+const APP_VER='v57・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
