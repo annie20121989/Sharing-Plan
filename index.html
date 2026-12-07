@@ -1263,6 +1263,39 @@ body.locked #tgAll{display:none!important}
 .ev-new-btns{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 .ev-new-btns:has(#evCancel[style*="none"]){grid-template-columns:minmax(0,1fr)}
 .ev-new-btns button{min-height:48px;width:100%;justify-content:center}
+/* v41 轉帳放進每人卡片 */
+.sumtbl .sline{display:none;font-size:12.5px;color:var(--mute);font-weight:600}
+@media (max-width:680px){ .sumtbl:not(.det) .sline{display:block} }
+.sumtbl td.xtcell{display:none}
+@media (max-width:680px){
+ .sumtbl td.xtcell{display:block;grid-column:1/-1!important;padding:0!important;font-weight:600;font-size:15px}
+ .sumtbl td.xtcell.none{display:none!important}
+ #xfer .xf,#xfer .xacc{display:none!important}
+ .sumtbl:not(.det) tr[data-sid]{grid-template-columns:minmax(0,1fr) auto!important;row-gap:10px!important;align-items:center}
+ .sumtbl:not(.det) tr[data-sid] td.c-lodge,.sumtbl:not(.det) tr[data-sid] td.c-food,.sumtbl:not(.det) tr[data-sid] td[data-l="應分攤合計"],.sumtbl:not(.det) tr[data-sid] td[data-l="已代墊"]{display:none!important}
+ .sumtbl:not(.det) tr[data-sid] td.sname{grid-column:1!important;display:flex;flex-direction:column;gap:2px}
+ .sumtbl:not(.det) tr[data-sid] td.bal{grid-column:2!important;background:none!important;padding:0!important;text-align:right!important;font-size:16px}
+ .sumtbl:not(.det) tr[data-sid] td.bal::before{display:none!important}
+ .sumtbl:not(.det) tr[data-sid] td.bal .nt{margin-top:0}
+}
+.xs{border:1.5px solid var(--sage-border);border-radius:12px;background:#fff;overflow:hidden}
+.xs+.xs{margin-top:8px}
+.xs.done{background:#F3F7F3;opacity:.85}
+.xs-b{display:grid!important;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;width:100%;min-height:48px;padding:10px 12px!important;border:none!important;border-radius:0!important;background:none!important;text-align:left;font-size:15px}
+.xs-b .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--sage-border);display:grid;place-items:center;color:#fff}
+.xs.done .xs-b .ck{background:var(--sage,#6E9277);border-color:var(--sage,#6E9277)}
+.xs-b .ck .i{width:14px;height:14px}
+.xs-n{font-weight:700;color:var(--ink)}.xs-v{font-size:17px;color:var(--sage-dark,#3F5A47);font-variant-numeric:tabular-nums}
+.xs-b .xnote{grid-column:2/-1;font-style:normal;font-size:12px;color:#9A6B2F;font-weight:700}
+.xs.done .xs-b{min-height:40px;padding:6px 12px!important;font-size:14px}.xs.done .xs-v{font-size:15px}
+.xs-acc{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 12px;border-top:1px dashed var(--line);font-size:13px;color:var(--mute)}
+.xs-acc span{overflow-wrap:anywhere;font-weight:700;color:var(--sage-dark,#3F5A47)}
+.xs-acc .i{width:16px;height:16px}
+.xs-acc .xacc-cp{min-height:36px;padding:0 14px}
+.xs-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;margin-top:8px}
+.xs-in>span{color:var(--mute);font-weight:700}
+.xs-in em{font-style:normal;font-weight:700;background:var(--soft);border-radius:999px;padding:3px 10px;display:inline-flex;align-items:center;gap:3px}
+.xs-in em.done{background:#E7F0E8;color:#3F5A47}.xs-in em .i{width:12px;height:12px}
 /* 往左滑刪除 */
 .evc.evsw{position:relative;display:block}
 .evc-sw{position:absolute;right:0;top:0;bottom:0;width:92px;border:none;border-radius:0;background:var(--danger);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:calc(13.5px + var(--fs-bump));padding:0}
@@ -1444,7 +1477,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <div id="ccyBar"></div>
   <div class="kpis" id="kpis"></div>
   <div class="sum-empty"><b>還沒有任何金額</b>到「住宿」填房價、到「餐費」記上誰付了多少，這裡就會自動算出每個人要付多少、誰該轉給誰。</div>
-  <div class="sum-dt noprint"><span class="lbl">每人應攤明細</span><button type="button" id="sumDet"><i class="i i-chev-d"></i><span>顯示細項</span></button></div>
+  <div class="sum-dt noprint"><span class="lbl">每個人的結算和轉帳</span><button type="button" id="sumDet"><i class="i i-chev-d"></i><span>顯示細項</span></button></div>
   <div class="tbl mcw"><table class="mc sumtbl">
     <thead><tr><th class="sum-name" style="width:14%">成員</th><th class="r c-lodge" style="width:30%">住宿應攤</th><th class="r c-food">餐費應攤</th><th class="r">應分攤合計</th><th class="r">已代墊</th><th class="r">結餘</th></tr></thead>
     <tbody id="sumBody"></tbody>
@@ -2580,6 +2613,10 @@ function remindText(who){
   t+=`\n轉完請到分帳小幫手點一下打勾 ✓`+(url?`\n${url}`:'');
   return t }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-remind]'); if(!b) return; const t=remindText(b.dataset.remind); if(!t){ toast('大家都轉完了'); return } copyText(t,'已複製轉帳提醒，可以貼到 LINE') });
+function xcellHtml(nm,X){ const out=X.filter(x=>x.from===nm), inn=X.filter(x=>x.to===nm); if(!out.length&&!inn.length) return '<td class="xtcell none" data-l=""></td>';
+  const o=out.map(x=>{ const k=x.from+'>'+x.to, ok=x.done, p=payOf(x.to); return `<div class="xs ${ok?'done':''}"><button type="button" class="xs-b" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${ok?1:''}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xs-n">${ok?'已轉給':'轉給'} <b>${esc(x.to)}</b></span><b class="xs-v">${CS()}${fmt(x.v)}</b>${x.note?`<em class="xnote">${esc(x.note)}</em>`:''}</button>${p&&!ok?`<div class="xs-acc"><i class="i i-bank"></i><span>${esc(p)}</span><button type="button" class="xacc-cp" data-cpacc="${esc(p)}" data-cpamt="${x.v}">複製</button></div>`:''}</div>` }).join('');
+  const i=inn.length?`<div class="xs-in"><span>會收到</span>${inn.map(x=>`<em class="${x.done?'done':''}">${x.done?'<i class="i i-check"></i>':''}${esc(x.from)} ${CS()}${fmt(x.v)}</em>`).join('')}</div>`:'';
+  return `<td class="xtcell" data-l="">${o}${i}</td>` }
 function accHtml(x){ const p=payOf(x.to); const ok=x.done; if(!p||ok) return '';
   return `<span class="xacc"><i class="i i-bank"></i><span>${esc(x.to)} 收款：<b>${esc(p)}</b></span><button type="button" class="xacc-cp" data-cpacc="${esc(p)}" data-cpamt="${x.v}">複製</button></span>` }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-cpacc]'); if(!b) return; e.preventDefault(); e.stopPropagation(); copyText(b.dataset.cpacc,'已複製收款帳號，金額 '+CS()+fmt(+b.dataset.cpamt)) },true);
@@ -2724,8 +2761,8 @@ function transfers(rows){
   if(full) plan=planFor(dk);
   const pend=[], done=[];
   plan.forEach(x=>{ const k=x.from+'>'+x.to, paid=full?0:(+D[k]||0); if(paid>=x.v-0.5) done.push({...x,v:paid,done:true}); else { if(paid>0) done.push({...x,v:paid,done:true}); pend.push({...x,v:x.v-paid,done:false}) } });
-  legacy.forEach(k=>{ const [f,t]=k.split('>'), v=+D[k]||0; if(v&&((f in base)||(t in base))) done.push({from:f,to:t,v,done:true}) });
-  { const outD={},inD={}; done.forEach(x=>{ (outD[x.from]=outD[x.from]||[]).push(x); (inD[x.to]=inD[x.to]||[]).push(x) });
+  legacy.forEach(k=>{ const [f,t]=k.split('>'), v=+D[k]||0; if(v&&((f in base)||(t in base))) done.push({from:f,to:t,v,done:true,lg:1}) });
+  { const outD={},inD={}; done.forEach(x=>{ (outD[x.from]=outD[x.from]||[]).push(x); if(x.lg) (inD[x.to]=inD[x.to]||[]).push(x) });
     pend.forEach(x=>{ const same=(outD[x.from]||[]).find(y=>y.to===x.to);
       if(same) x.note=`之前已轉 ${fmt(same.v)}，金額有變再補差額`;
       else if(outD[x.from]) x.note='之前轉的不夠，金額有變再補這筆';
@@ -2779,12 +2816,13 @@ function renderSummary(){
     <div class="kpi k-per"><span>全員分攤・每 1 計費人</span><b>${CS()}${C.totFW?fmt(C.allPool/C.totFW):0}</b><small>共 ${r2(C.totFW)} 計費人</small></div>
     <div class="kpi k-all"><span>全部合計</span><b>${CS()}${fmt(total)}</b>${NT(total)?`<small>${NT(total)}</small>`:''}</div>`;
   renderCcy();
-  $('#sumBody').innerHTML=C.rows.map(r=>{const b=Math.round(r.bal); return `<tr data-sid="${r.m.id}"><td class="w6 sname" data-l=""><b>${esc(r.m.n)||'<span class="lbl">(未命名)</span>'}</b></td>
+  const X0=transfers(C.rows);
+  $('#sumBody').innerHTML=C.rows.map(r=>{const b=Math.round(r.bal); return `<tr data-sid="${r.m.id}"><td class="w6 sname" data-l=""><b>${esc(r.m.n)||'<span class="lbl">(未命名)</span>'}</b><small class="sline">應攤 ${fmt(r.lodge+r.food)}・已付 ${fmt(r.pd)}</small></td>
     <td class="r c-lodge w3" data-l="住宿應攤">${fmt(r.lodge)}${r.rooms.length?`<div class="sm">${r.rooms.map(x=>esc(x.n)+' '+fmt(x.amt)).join('<br>')}</div>`:''}</td>
     <td class="r c-food w3" data-l="餐費應攤">${fmt(r.food)}${r.foodDet.length?`<div class="sm">${r.foodDet.map(x=>esc(x.n)+' '+fmt(x.amt)).join('<br>')}</div>`:''}</td>
     <td class="r" data-l="應分攤合計"><b>${fmt(r.lodge+r.food)}</b></td>
     <td class="r" data-l="已代墊">${fmt(r.pd)}${r.pdL&&r.pdF?`<div class="sm">住宿 ${fmt(r.pdL)}・採購 ${fmt(r.pdF)}</div>`:r.pdL?`<div class="sm">住宿付款</div>`:r.pdF?`<div class="sm">餐費採購</div>`:''}</td>
-    <td class="r bal ${b>0?'pay':b<0?'get':''}" data-l="結餘">${b>0?'應付 ':b<0?'應收 ':''}${fmt(Math.abs(r.bal))}${b&&NT(Math.abs(r.bal))?`<div class="sm nt">${NT(Math.abs(r.bal))}</div>`:''}</td></tr>`}).join('')
+    <td class="r bal ${b>0?'pay':b<0?'get':''}" data-l="結餘">${b>0?'應付 ':b<0?'應收 ':''}${fmt(Math.abs(r.bal))}${b&&NT(Math.abs(r.bal))?`<div class="sm nt">${NT(Math.abs(r.bal))}</div>`:''}</td>${xcellHtml(r.m.n||'(未命名)',X0)}</tr>`}).join('')
     + `<tr class="total"><td class="w6 sname" data-l="">總計</td><td class="r w3" data-l="住宿">${fmt(C.rows.reduce((a,r)=>a+r.lodge,0))}</td><td class="r w3" data-l="餐費">${fmt(C.rows.reduce((a,r)=>a+r.food,0))}</td><td class="r" data-l="合計">${fmt(C.rows.reduce((a,r)=>a+r.lodge+r.food,0))}</td><td class="r" data-l="已代墊">${fmt(C.rows.reduce((a,r)=>a+r.pd,0))}</td><td class="r" data-l="結餘">${fmt(C.rows.reduce((a,r)=>a+r.bal,0))}</td></tr>`;
   const X=transfers(C.rows);
   const D=S.done||{}; const nDone=X.filter(x=>x.done).length;
@@ -3064,6 +3102,7 @@ function summaryText(){
   if(X.length){t+='\n轉帳：\n'; X.forEach(x=>t+=`${x.done?'✅':'⬜'} ${x.from} → ${x.to} ${CS()}${fmt(x.v)}${NT(x.v)?'（'+NT(x.v)+'）':''}${x.note?'（'+x.note+'）':''}${payOf(x.to)?'（'+x.to+'收款：'+payOf(x.to)+'）':''}\n`)}
   return t.trim();
 }
+$('#sumBody').addEventListener('click',e=>{const b=e.target.closest('[data-xk]'); if(!b) return; const k=b.dataset.xk, v=+b.dataset.xv; const D={...(S.done||{})}; if(b.dataset.xd) delete D[k]; else D[k]=xMode()==='hub'?(+D[k]||0)+v:v; S.done=D; put('meta/main',{done:D}); renderSummary(); });
 $('#xfer').addEventListener('click',e=>{const b=e.target.closest('[data-xk]'); if(!b) return; const k=b.dataset.xk, v=+b.dataset.xv; const D={...(S.done||{})}; if(b.dataset.xd) delete D[k]; else D[k]=xMode()==='hub'?(+D[k]||0)+v:v; S.done=D; put('meta/main',{done:D}); renderSummary(); });
 $('#undo button').onclick=doUndo;
 $('#ovGrid').addEventListener('click',e=>{const c=e.target.closest('[data-mdid]'); if(c) openMember(c.dataset.mdid)});
@@ -3317,7 +3356,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v40・2026.12.07';
+const APP_VER='v41・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
