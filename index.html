@@ -1442,6 +1442,9 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
 .sempty .sum-empty{display:block}.sempty .sum-dt,.sempty .mcw,.sempty>.hint,.sempty>h3,.sempty #xfer{display:none!important}
 #pays .pchips{grid-template-columns:repeat(6,minmax(0,1fr))}#pays .pchips .pc{grid-column:span 2}#pays .pchips.n4 .pc{grid-column:span 3}#pays .pchips .pc.tot{grid-column:span 3}
 
+/* v55 */
+.pday-e .fc-h{border-bottom:none;display:flex!important}.pday-e .pd-add{margin-left:auto}.pday-e .pd-d{color:var(--mute)}
+.pd-add{display:inline-flex!important;align-items:center;gap:4px;min-height:36px;padding:0 12px!important;font-weight:800;font-size:13.5px;border-radius:10px!important}.pd-add .i{width:15px;height:15px}
 /* v54 */
 .pl-fl,.pl-off{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin-top:3px;max-width:100%}
 .pl-fl{color:#3F5873;background:#E9EEF5}.pl-off{color:#B2475E;background:#FBE9EE}
@@ -1782,7 +1785,7 @@ const lodgeW=m=>isAuto(m.lw)?num(m.a)+num(m.k)+num(m.b):num(m.lw);
 const mName=id=>{ if(id==='__pool') return '公費'; const m=S.members.find(x=>x.id===id);return m?(m.n||'(未命名)'):''};
 const KON=()=>!!(S.kh&&S.members.some(m=>m.id===S.kh));
 const isTW=o=>!!o&&cyOf(o)!==EVC();
-const fv=o=>{ const r=evalFee(o.f); if(r.ok&&isTW(o)){ const a=toTW(cyOf(o)), b=S.ccy?num(S.rate):1; return {...r,v:a&&b?r.v*a/b:0,tw:r.v,norate:!(a&&b)} } return r };
+const fv=o=>{ const r=evalFee(o.f); if(r.ok&&isTW(o)){ const L=Array.isArray(o.xr)&&o.xr.length===2&&num(o.xr[0])&&num(o.xr[1])?o.xr:null; const a=L?num(L[0]):toTW(cyOf(o)), b=L?num(L[1]):(S.ccy?num(S.rate):1); return {...r,v:a&&b?r.v*a/b:0,tw:r.v,norate:!(a&&b)} } return r };
 const symOf=o=>isTW(o)?symC(cyOf(o)):CS();
 const cTxt=o=>{ const r=evalFee(o.f); if(isTW(o)){ if(!r.ok) return '算式看不懂，請檢查一下'; if(!r.v) return ''; const f=fv(o); return f.norate?'先在結算頁填匯率，才能換算':`${symOf(o)}${fmt(r.v)} ≈ ${CS()}${fmt(f.v)}`; } return calcTxt(r) };
 
@@ -1825,7 +1828,10 @@ let relT=null;
 function lockGuard(){ if(!LOCKED()) return false; toast('這個活動已結束，要修改請先按上方「重新開啟」'); return true }
 function lockOk(p,patch){ const ks=Object.keys(patch||{}); return p.startsWith('meta/')||(p.startsWith('events/')&&ks.length&&ks.every(k=>k==='closed'))||(p.startsWith('members/')&&ks.length&&ks.every(k=>k==='seen')) }
 function lockBlocked(){ toast('這個活動已結束，這次的修改沒有存。要修改請先「重新開啟」'); clearTimeout(relT); relT=setTimeout(()=>{ if(EID) openEvent(EID) },400) }
+function lockRate(path,patch,isNew){ const m=/^(items|pays)\/(.+)$/.exec(path); if(!m||!(isNew||'f' in patch||'cy' in patch)) return; const o=(S[m[1]]||[]).find(x=>x.id===m[2]); if(!o) return;
+  if(!isTW(o)){ if(o.xr){ delete o.xr; patch.xr=null } return } const a=toTW(cyOf(o)), b=S.ccy?num(S.rate):1; if(!(a&&b)) return; const xr=[a,b]; if(JSON.stringify(o.xr)!==JSON.stringify(xr)){ o.xr=xr; patch.xr=xr } }
 function put(path,patch,isNew){
+  try{ lockRate(path,patch,isNew) }catch(e){}
   if(MODE!=='shared'){touchLocal();return}
   if(LOCKED()&&(isNew||!lockOk(path,patch))){ lockBlocked(); return }
   if(path.startsWith('photos/')&&!PHOK()){ toast('照片功能要等雲端程式更新後才能用'); return }
@@ -2730,8 +2736,9 @@ let LASTPD='';
 const lodgeLbl=g=>{ const rs=roomsOf(g.id).map(r=>r.n||'').filter(Boolean).join('、'); return isDefNight(g.name)?(rs||'還沒排房間'):(g.name+(rs?'・'+rs:'')) };
 function plrow(p,sorting,first){ const meta=[p.loc,p.r].filter(Boolean); const phs=photosOf(p.id);
   return `${!first&&hasLeg(p)?`<div class="pl-leg"><span class="pl-legl"></span>${esc(legTxt(p))}</div>`:''}<div class="frow plrow${sorting?' sorting':''}" data-plid="${p.id}" role="button" tabindex="0"><span class="pl-t ${p.t?'':'none'}">${p.t?esc(p.t):'—'}</span><span class="fr-n"><b>${p.n?esc(p.n):'<span class="z">(未命名行程)</span>'}</b>${flTxt(p.fl)?`<em class="pl-fl"><i class="i i-up"></i>${esc(flTxt(p.fl))}</em>`:''}${offHit(p)?`<em class="pl-off"><i class="i i-warn"></i>星期${WKN[new Date(p.d+'T00:00').getDay()]}公休</em>`:''}${num(p.nt)>1?`<em class="pl-nt"><i class="i i-bed"></i>住 ${num(p.nt)} 晚${p.d?'・'+fmtD(addDays(p.d,num(p.nt)))+' 退房':''}</em>`:''}${meta.length?`<small>${p.loc?`<i class="i i-pin"></i>${esc(p.loc)}`:''}${p.loc&&p.r?'・':''}${esc(p.r||'')}</small>`:''}${p.al?`<button type="button" class="pl-drv noprint" data-drv="${p.id}"><i class="i i-pin"></i>給司機看</button>`:''}${phs.length?phStrip(phs):''}</span>${sorting?`<span class="pl-mv noprint"><button type="button" data-plmv="-1" aria-label="往上"><i class="i i-up"></i></button><button type="button" data-plmv="1" aria-label="往下"><i class="i i-up dn"></i></button></span>`:p.loc?`<a class="pl-map noprint" href="${mapUrl(p.loc)}" target="_blank" rel="noopener" title="在 Google 地圖打開"><i class="i i-map"></i><span>看地圖</span></a>`:'<span></span>'}</div>` }
-function renderPlans(){ const box=$('#plans'); if(!box) return; document.body.classList.toggle('noplans',!(S.plans||[]).length); const days=tripDays(), ps=plansAll(), und=ps.filter(p=>!p.d);
+function renderPlans(){ const box=$('#plans'); if(!box) return; document.body.classList.toggle('noplans',!(S.plans||[]).length); const days=[...new Set([...evDays(),...tripDays()])].sort(), ps=plansAll(), und=ps.filter(p=>!p.d);
   const dayCard=d=>{ const its=ps.filter(p=>p.d===d); const ng=nights().filter(g=>g.d===d), cs=cats().filter(c=>c.d===d); const n=dayNo(d);
+    if(d&&!its.length&&!ng.length&&!cs.length) return `<div class="fcard pday pday-e"><div class="fc-h"><span class="pd-no">Day ${n}</span><b class="pd-d">${fmtD(d)}</b><span class="sp"></span><button type="button" class="pd-add noprint" data-pladd="${d}"><i class="i i-plus"></i>加行程</button></div></div>`;
     return `<div class="fcard pday"><div class="fc-h"><span class="pd-no">${d?'Day '+n:'?'}</span><b class="pd-d">${d?fmtD(d):'還沒排日期'}</b><span class="sp"></span>${d?`<span class="lbl">${its.length} 個行程</span>`:''}${d&&its.length>1?`<button type="button" class="pd-sort noprint ${PSORT===d?'on':''}" data-plsort="${d}"><i class="i i-swap"></i>${PSORT===d?'完成':'排序'}</button>`:''}</div>
       ${PSORT===d?`<div class="pd-sortbar noprint"><span>按 ↑↓ 調整順序</span><span class="sp"></span>${(S.pso||{})[d]?`<button type="button" data-plbytime="${d}">改回照時間排</button>`:''}</div>`:''}
       ${ng.length||cs.length?`<div class="pd-meta">${ng.map(g=>`<button type="button" class="pdm pdm-l" data-golodge><i class="i i-bed"></i>住：${esc(lodgeLbl(g))}</button>`).join('')}${cs.map(c=>`<button type="button" class="pdm pdm-f" data-gofood><i class="i i-fork"></i>吃：${esc(c.name||'')}</button>`).join('')}</div>`:''}
@@ -2841,7 +2848,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='ccy2Sel'){ if(lockGuard()) return; const v=e.target.value; if(!v){ const n=S.items.filter(i=>i.cy&&i.cy===S.ccy2).length+S.pays.filter(x=>x.cy&&x.cy===S.ccy2).length+(S.kx||[]).filter(x=>x.cy===S.ccy2).length; if(n){ toast(`還有 ${n} 筆用 ${S.ccy2} 記的，先改掉`); e.target.value=S.ccy2; return } }
     const old=S.ccy2; S.ccy2=v; S.rate2=0; if(!v) S.d2=[];
     // 改幣別：原本用舊第二幣別的帳一起換
-    if(old&&v){ S.items.forEach(i=>{ if(i.cy===old){ i.cy=v; put('items/'+i.id,{cy:v}) } }); S.pays.forEach(x=>{ if(x.cy===old){ x.cy=v; put('pays/'+x.id,{cy:v}) } }); S.kx=(S.kx||[]).map(x=>x.cy===old?{...x,cy:v}:x) }
+    if(old&&v){ S.items.forEach(i=>{ if(i.cy===old){ i.cy=v; delete i.xr; put('items/'+i.id,{cy:v,xr:null}) } }); S.pays.forEach(x=>{ if(x.cy===old){ x.cy=v; delete x.xr; put('pays/'+x.id,{cy:v,xr:null}) } }); S.kx=(S.kx||[]).map(x=>x.cy===old?{...x,cy:v}:x) }
     put('meta/main',{ccy2:S.ccy2,rate2:0,d2:S.d2||[],kx:S.kx||[]}); $('#ccyBar').innerHTML=''; renderAll(); if(v) fetchRate2() }
   if(e.target.id==='ccy2Rate'){ S.rate2=num(e.target.value); put('meta/main',{rate2:S.rate2}); e.target.blur(); renderAll() }
 });
@@ -3673,7 +3680,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v55・2026.12.07';
+const APP_VER='v56・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
