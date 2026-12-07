@@ -1783,7 +1783,7 @@ function renderOvl(){
   $('#ovlTitle').textContent=OVL==='plan'?'行程總表':OVL==='lodge'?'住宿總表':OVL==='mem'?'成員總表':'餐費總表';
   $('#ovlSub').textContent=S.title||'';
   $('#ovlBody').innerHTML=ovlHtml(C);
-  $('#ovlTools').innerHTML=OVL==='food'?`<div class="fseg">${[['all','全部'],['todo','待買'],['done','已買']].map(([k,t])=>`<button type="button" class="${FOV===k?'on':''}" data-fov="${k}">${t}</button>`).join('')}</div><button type="button" class="ovl-copy" data-ovcopy><i class="i i-copy"></i>複製${FOV==='done'?'已買':'待買'}文字</button><button type="button" class="ovl-copy" data-ovimg><i class="i i-image"></i>存成圖片</button>`:`<span class="sp"></span>${OVL==='plan'?'<button type="button" class="ovl-copy" id="planIcs"><i class="i i-cal"></i>加到行事曆</button><button type="button" class="ovl-copy" id="planTxt2"><i class="i i-copy"></i>複製文字</button>':''}<button type="button" class="ovl-copy" data-ovimg><i class="i i-image"></i>存成圖片</button>`;
+  $('#ovlTools').innerHTML=OVL==='food'?`<div class="fseg">${[['all','全部'],['todo','待買'],['done','已買']].map(([k,t])=>`<button type="button" class="${FOV===k?'on':''}" data-fov="${k}">${t}</button>`).join('')}</div><button type="button" class="ovl-copy" data-ovcopy><i class="i i-copy"></i>複製${FOV==='done'?'已買':'待買'}文字</button><button type="button" class="ovl-copy" data-ovimg><i class="i i-image"></i>存成圖片</button>`:`<span class="sp"></span>${OVL==='plan'?'<button type="button" class="ovl-copy" data-plics><i class="i i-cal"></i>加到行事曆</button><button type="button" class="ovl-copy" id="planTxt2"><i class="i i-copy"></i>複製文字</button>':''}<button type="button" class="ovl-copy" data-ovimg><i class="i i-image"></i>存成圖片</button>`;
 }
 function ovlCopyText(){ const st=isBought; const want=FOV==='done'; let t=`【${S.title}】${want?'已買清單':'待買清單'}\n`; let n=0;
   cats().forEach(c=>{ const its=itemsOf(c.id).filter(i=>want?st(i):!st(i)); if(!its.length) return; t+=`\n▍${c.name||'未命名'}\n`; its.forEach(i=>{ n++; const qty=[i.q,i.u].filter(Boolean).join(''); t+=`${want?'✅':'⬜'} ${i.n||'(未命名)'}${qty?' ×'+qty:''}${i.s?'（'+i.s+'）':''}${want?(i.p&&i.p!=='__free'?' — '+mName(i.p)+' '+CS()+fmt(evalFee(i.f).v):' — '+(i.sp&&mName(i.sp)?mName(i.sp):'')+'贊助'):(evalFee(i.f).v?' 預估 '+CS()+fmt(evalFee(i.f).v):'')+(i.pb&&mName(i.pb)?' 👉 '+mName(i.pb)+'去買':'')}\n` }) });
@@ -2611,7 +2611,7 @@ function dlIcs(list,name){ const blob=new Blob([buildIcs(list)],{type:'text/cale
 function gcalUrl(p){ const z=icsTime(p); const st=z.s.replace(/^[:;]VALUE=DATE:|^:/,''); let en; if(z.allday){ const d=new Date(p.d+'T00:00'); d.setDate(d.getDate()+1); en=`${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}` } else en=z.e.slice(1);
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent((S.title?S.title+'｜':'')+(p.n||'行程'))+'&dates='+st+'/'+en+'&ctz=Asia/Taipei'+(p.loc?'&location='+encodeURIComponent(p.loc):'')+(p.r?'&details='+encodeURIComponent(p.r):'') }
 document.addEventListener('click',e=>{
-  if(e.target.closest('#planIcs')){ const ps=plansAll().filter(p=>p.d); if(!ps.length){ toast('先幫行程選日期，才能加到行事曆'); return } dlIcs(ps,(S.title||'行程')+'_行程'); toast('打開檔案後選「全部加入」就會出現在行事曆'); return }
+  if(e.target.closest('#planIcs,[data-plics]')){ const ps=plansAll().filter(p=>p.d); if(!ps.length){ toast('先幫行程選日期，才能加到行事曆'); return } dlIcs(ps,(S.title||'行程')+'_行程'); toast('打開檔案後選「全部加入」就會出現在行事曆'); return }
   const one=e.target.closest('[data-plics]'); if(one){ const p=(S.plans||[]).find(x=>x.id===one.dataset.plics); if(p&&p.d) dlIcs([p],p.n||'行程'); return } });
 // 一張圖總整理
 function allImageSpec(C){ const h=headCount(), R=C.rows, X=transfers(R), D=S.done||{}, days=tripDays(); const tot=C.lodgeTotal+C.foodPool;
@@ -3309,7 +3309,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v38・2026.12.07';
+const APP_VER='v39・2026.12.07';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
