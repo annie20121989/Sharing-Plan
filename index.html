@@ -1159,7 +1159,8 @@ input.fs-in,select.fs-in{height:48px!important;min-height:48px!important}
 .ccy-rate{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;font-weight:700;color:var(--mute);font-size:13px}
 .ccy-row #ccyFetch{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 @media (max-width:680px){ .ccy-row{grid-template-columns:minmax(0,1fr) auto}.ccy-row #ccySel,.ccy-row #ccy2Sel{grid-column:1/-1}.ccy-row:not(:has(.ccy-rate)) #ccySel{grid-column:auto}.ccy-row #ccyFetch,.ccy-row #ccy2Fetch{padding:0 12px} }
-@media (max-width:680px){ .fs-f4{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.fs-f4 .sp{display:none}.fs-f4 .fs-del{order:3}.fs-f4 .fs-ok{order:4}.fs-f4 button{justify-content:center;min-height:46px;margin:0!important;width:100%} }
+@media (max-width:680px){ .fs-f4{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.fs-f4 .sp{display:none}.fs-f4 .fs-del{order:3}.fs-f4 .fs-ok{order:4}
+.fs-f4.lkf .fs-next{grid-column:1/-1}.fs-f4 button{justify-content:center;min-height:46px;margin:0!important;width:100%} }
 .xnt{font-style:normal;font-size:.85em;color:var(--mute);font-weight:700;margin-left:6px}
 .kpi small{display:block}
 
@@ -1805,7 +1806,7 @@ const cTxt=o=>{ const r=evalFee(o.f); if(isTW(o)){ if(!r.ok) return '算式看�
 const OUT={}; let INFLIGHT={};
 let sending=false, flushT=null, writeSeq=0, lastVer=0, retryT=null;
 function strip(o){const {id,...r}=o; return r}
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>(v&&typeof v==='object'&&v.lk&&typeof v.lk==='object'&&v.id&&typeof ULK!=='undefined'&&ULK[v.id])?{...v,...PLPH}:v))}catch(e){}}
 let localT; function touchLocal(){clearTimeout(localT);localT=setTimeout(saveLocal,250)}
 function setSync(state,text){const e=$('#sync');e.className='sync '+state;$('#syncT').textContent=text}
 function updSync(){ if(MODE!=='shared') return; saveOut(); schedSnap(); if(OFFLINE){ offMsg(); return } (Object.keys(OUT).length||sending)?setSync('busy','儲存中…'):setSync('ok','已同步'); }
@@ -2711,7 +2712,7 @@ async function addPhotos(pid,files){ if(lockGuard()) return; if(!PHOK()){ toast(
 $('#phFile').addEventListener('change',e=>{ const f=e.target.files; if(f&&f.length&&PHTARGET) addPhotos(PHTARGET,f); e.target.value='' });
 // 看大圖
 let PHV=null;
-function phList(ph){ if(String(ph.p).startsWith('rc')) return photosOf(ph.p); const ps=plansAll().map(p=>p.id); return (S.photos||[]).filter(x=>ps.includes(x.p)).sort((a,b)=>(ps.indexOf(a.p)-ps.indexOf(b.p))||(num(a.o)-num(b.o))) }
+function phList(ph){ if(String(ph.p).startsWith('rc')) return photosOf(ph.p); const ps=plansAll().filter(p=>!isLk(p)).map(p=>p.id); return (S.photos||[]).filter(x=>ps.includes(x.p)).sort((a,b)=>(ps.indexOf(a.p)-ps.indexOf(b.p))||(num(a.o)-num(b.o))) }
 function openPhv(id){ const ph=(S.photos||[]).find(x=>x.id===id); if(!ph) return; const list=phList(ph); PHV={list:list.map(x=>x.id),i:Math.max(0,list.findIndex(x=>x.id===id))}; document.body.classList.add('phv-open'); renderPhv(); $('#phv').classList.add('on') }
 function closePhv(){ PHV=null; $('#phv').classList.remove('on'); document.body.classList.remove('phv-open') }
 function renderPhv(){ if(!PHV) return; const id=PHV.list[PHV.i]; const ph=(S.photos||[]).find(x=>x.id===id); if(!ph){ closePhv(); return }
@@ -2733,7 +2734,7 @@ $('#phv').addEventListener('click',async e=>{ if(!PHV) return;
 document.addEventListener('keydown',e=>{ if(!PHV) return; if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ PHV.i=(PHV.i+(e.key==='ArrowRight'?1:-1)+PHV.list.length)%PHV.list.length; renderPhv() } });
 // 相簿
 let ALB=false;
-function renderAlbum(){ const ps=plansAll(); const by={}; (S.photos||[]).forEach(ph=>{ (by[ph.p]=by[ph.p]||[]).push(ph) }); const tot=ps.reduce((a,p)=>a+(by[p.id]||[]).length,0);
+function renderAlbum(){ const ps=plansAll().filter(p=>!isLk(p)); const by={}; (S.photos||[]).forEach(ph=>{ (by[ph.p]=by[ph.p]||[]).push(ph) }); const tot=ps.reduce((a,p)=>a+(by[p.id]||[]).length,0);
   const days=[...new Set(ps.filter(p=>(by[p.id]||[]).length).map(p=>p.d||''))];
   $('#alb').innerHTML=`<div class="alb-h"><div class="alb-t"><b>相簿</b><small>${tot?`${tot} 張照片・點照片看大圖`:'還沒有照片'}</small></div><button type="button" class="phv-x lt" data-albx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="alb-b">${tot?days.map(d=>`<section class="alb-d"><h4>${d?`<span class="pd-no">Day ${dayNo(d)}</span>${fmtD(d)}`:'還沒排日期'}</h4>${ps.filter(p=>(p.d||'')===d&&(by[p.id]||[]).length).map(p=>`<div class="alb-p"><div class="alb-pn"><b>${esc(p.n||'(未命名行程)')}</b>${p.t?`<span>${esc(p.t)}</span>`:''}</div><div class="alb-g">${photosOf(p.id).map(ph=>`<button type="button" class="ph-c" data-phv="${ph.id}"><img src="${phSrc(ph)}" alt=""></button>`).join('')}${PHOK()&&!LOCKED()?`<button type="button" class="ph-add" data-phadd="${p.id}"><i class="i i-plus"></i><span>加照片</span></button>`:''}</div></div>`).join('')}</section>`).join('')
@@ -2790,7 +2791,7 @@ const plGroups=()=>{ const set=new Set(); (S.plans||[]).forEach(p=>{ const g=gTa
 function lkSheet(p){ return `<div class="fs-h"><div class="fs-tt"><b><i class="i i-lock"></i>私密行程</b><small>${p.d?fmtD(p.d):''}${p.t?'・'+esc(p.t):''}${gTag(p)?'・'+esc(gTag(p)):''}</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
   <div class="fs-body"><label class="fs-l">輸入密碼才看得到內容</label><input class="fs-in" type="password" id="lkOpenPw" autocomplete="off" enterkeyhint="go" data-autofocus><div class="lk-err" id="lkErr"></div></div>
   <div class="fs-f"><span class="sp"></span><button type="button" class="pri fs-ok" data-lkopen>解開</button></div>` }
-function lkBox(p){ if(!window.TLock||!TLock.ok()) return ''; if(isUlk(p)) return `<div class="lk-on"><span><i class="i i-lock"></i>已上鎖・這支手機暫時解開</span><button type="button" data-lkforget>鎖起來</button><button type="button" data-lkoff>取消上鎖</button></div>`;
+function lkBox(p){ if(!window.TLock||!TLock.ok()) return ''; if(isUlk(p)) return `<div class="lk-on"><span><i class="i i-lock"></i>已上鎖・暫時解開</span><button type="button" data-lkforget>鎖起來</button><button type="button" data-lkoff>取消上鎖</button></div>`;
   return `<details class="fs-more lk-more"><summary>私密行程・密碼上鎖<i class="i i-chev-d"></i></summary><div class="fs-grid2"><input class="fs-in" type="password" id="lkPw" placeholder="設定密碼" autocomplete="new-password"><input class="fs-in" type="password" id="lkPw2" placeholder="再輸入一次" autocomplete="new-password"></div><button type="button" class="lk-set" data-lkset><i class="i i-lock"></i>上鎖</button><small class="lk-note">別人只會看到「私密行程」和時間。忘記密碼就打不開。</small></details>` }
 function planSheet(){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return ''; if(isLk(p)&&!isUlk(p)) return lkSheet(p); const k=f=>`data-key="plans/${p.id}|${f}"`;
   return `<div class="fs-h"><div class="fs-tt"><b>${FS.isNew?'新增行程':'編輯行程'}</b><small>${p.d?fmtD(p.d)+(dayNo(p.d)?'・Day '+dayNo(p.d):''):'還沒選日期'}</small></div><button type="button" class="bp-x" data-fsx aria-label="關閉"><i class="i i-x"></i></button></div>
@@ -2807,7 +2808,7 @@ function planSheet(){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return
     ${MODE==='shared'&&!isLk(p)?`<label class="fs-l">照片</label>${phGrid(p)}`:''}
     <div class="cal-row" data-calrow>${calRow(p)}</div>
   </div>
-  <div class="fs-f fs-f4"><button type="button" class="fs-del" data-pldel><i class="i i-trash"></i>刪除</button><span class="sp"></span>${isLk(p)?'':'<button type="button" class="fs-next" data-pldup><i class="i i-copy"></i>複製一份</button>'}<button type="button" class="fs-next" data-plnext><i class="i i-plus"></i>再加一個</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
+  <div class="fs-f fs-f4${isLk(p)?' lkf':''}"><button type="button" class="fs-del" data-pldel><i class="i i-trash"></i>刪除</button><span class="sp"></span>${isLk(p)?'':'<button type="button" class="fs-next" data-pldup><i class="i i-copy"></i>複製一份</button>'}<button type="button" class="fs-next" data-plnext><i class="i i-plus"></i>再加一個</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
 function newPlan(d){ if(lockGuard()) return; if(d===undefined){ const td=todayISO(), ds=[...new Set([...tripDays(),...evDays()])].sort(); d=(ds.length&&td>=ds[0]&&td<=ds[ds.length-1])?td:(LASTPD||ds[0]||'') } const p={id:nid(),d,t:'',n:'',loc:'',r:'',o:maxO(S.plans||[])}; S.plans=S.plans||[]; S.plans.push(p); put('plans/'+p.id,{},true); renderPlans(); openSheet('plan',p.id,true) }
 function bindSheet3(s){
   const onIn=e=>{ if(!FS) return; const t=e.target;
@@ -3007,7 +3008,7 @@ function buildIcs(list){ list=(list||[]).map(pubP); let t='BEGIN:VCALENDAR\r\nVE
 function dlIcs(list,name){ const blob=new Blob([buildIcs(list)],{type:'text/calendar'}); const f=new File([blob],name+'.ics',{type:'text/calendar'});
   if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){ navigator.share({files:[f],title:name}).catch(()=>{}); return }
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name+'.ics'; document.body.appendChild(a); a.click(); a.remove() }
-function gcalUrl(p){ const z=icsTime(p); const st=z.s.replace(/^[:;]VALUE=DATE:|^:/,''); let en; if(z.allday){ const d=new Date(p.d+'T00:00'); d.setDate(d.getDate()+1); en=`${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}` } else en=z.e.slice(1);
+function gcalUrl(p){ p=pubP(p); const z=icsTime(p); const st=z.s.replace(/^[:;]VALUE=DATE:|^:/,''); let en; if(z.allday){ const d=new Date(p.d+'T00:00'); d.setDate(d.getDate()+1); en=`${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}` } else en=z.e.slice(1);
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent((S.title?S.title+'｜':'')+(p.n||'行程'))+'&dates='+st+'/'+en+'&ctz=Asia/Taipei'+(p.loc?'&location='+encodeURIComponent(p.loc):'')+(p.r?'&details='+encodeURIComponent(p.r):'') }
 document.addEventListener('click',e=>{
   if(e.target.closest('#planIcs,[data-plics]')){ const ps=plansAll().filter(p=>p.d); if(!ps.length){ toast('先幫行程選日期，才能加到行事曆'); return } dlIcs(ps,(S.title||'行程')+'_行程'); toast('打開檔案後選「全部加入」就會出現在行事曆'); return }
@@ -3769,7 +3770,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v60・2026.12.08';
+const APP_VER='v61・2026.12.08';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
