@@ -3727,6 +3727,12 @@ function knownInit(want,hasUrl){ try{ KNOWN=JSON.parse(localStorage.getItem(KEY+
   // 舊版會把所有活動都記進來：只留這支手機選過「我是誰」的活動
   let mig=''; try{ mig=localStorage.getItem(KEY+'-known2')||'' }catch(e){}
   if(!mig){ KNOWN=KNOWN.filter(id=>{ try{ return !!localStorage.getItem(KEY+'-me-'+id) }catch(e){ return false } }); try{ localStorage.setItem(KEY+'-known2','1') }catch(e){} }
+  // v64：v63 刪太多了 → 把這支手機打開過（有存離線資料）或選過「我是誰」的活動全部補回來
+  let mig3=''; try{ mig3=localStorage.getItem(KEY+'-known3')||'' }catch(e){}
+  if(!mig3){ try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i)||''; let m=null;
+      if(k.indexOf(KEY+'-snap-')===0) m=k.slice((KEY+'-snap-').length); else if(k.indexOf(KEY+'-me-')===0) m=k.slice((KEY+'-me-').length);
+      if(m&&m!=='local'&&/^[A-Za-z0-9_-]{1,40}$/.test(m)&&!KNOWN.includes(m)) KNOWN.push(m) }
+    localStorage.setItem(KEY+'-known3','1') }catch(e){} }
   if(hasUrl&&want&&!KNOWN.includes(want)) KNOWN.push(want);
   knownSave() }
 function knownOwn(){ EVENTS.forEach(e=>{ if(isMineEv(e)) knownAdd(e.id) }) }
@@ -3860,7 +3866,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v63・2026.12.14';
+const APP_VER='v64・2026.12.15';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
