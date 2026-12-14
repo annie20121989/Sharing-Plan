@@ -1052,11 +1052,42 @@ tr.plan td.nmcell input{border-color:#EADBC0}
 .ovgrid>*{min-width:0}
 /* v63 加入活動 */
 #evModal .ev-box{overflow-y:auto;overscroll-behavior:contain}
+#evModal .ev-box>*,#evList>*{flex-shrink:0}
 .ev-join{margin-top:4px;border-top:1px dashed var(--line);padding-top:8px}
 .ev-join summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--mute);padding:6px 0;list-style:none}
 .ev-join summary::-webkit-details-marker{display:none}
 .ev-join .sh-row{margin-top:6px}
+.rgbtn{width:100%;min-height:48px;border:1.5px solid var(--input);border-radius:12px;background:#fff;font:inherit;font-size:16px;color:var(--ink);text-align:left;padding:0 12px;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;overflow:hidden}
+.rgbtn::before{content:'';width:18px;height:18px;flex:0 0 18px;background:var(--mute);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat}
+.rgbtn.ph,.rg-ph{color:#A99BA0}
+#rgModal{z-index:75}
+#rgModal .rg-box{width:min(420px,100%);gap:8px;padding:18px 16px}
+.rg-h{display:flex;align-items:center;justify-content:space-between}.rg-h b{font-size:18px}
+.rg-x{border:0;background:none;width:40px;height:40px;font-size:18px;color:var(--mute);cursor:pointer}
+.rg-tip{font-size:14px;color:var(--mute);font-weight:700}
+.rg-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}
+.rg-nav b{font-size:17px}
+.rg-nav button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:22px;line-height:1;color:var(--ink);cursor:pointer}
+.rg-nav button .i{display:none}
+.rg-wk,.rg-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.rg-wk span{text-align:center;font-size:13px;color:var(--mute);font-weight:700;padding:4px 0}
+.rg-grid button{height:46px;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;position:relative;padding:0}
+.rg-grid button span{position:relative;z-index:1;display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:50%}
+.rg-grid button.out{visibility:hidden}
+.rg-grid button.td span{box-shadow:inset 0 0 0 1.5px var(--rose-border)}
+.rg-grid button.in{background:var(--rose-tint)}
+.rg-grid button.st,.rg-grid button.en{background:linear-gradient(90deg,transparent 50%,var(--rose-tint) 50%)}
+.rg-grid button.en{background:linear-gradient(90deg,var(--rose-tint) 50%,transparent 50%)}
+.rg-grid button.st.en{background:none}
+.rg-grid button.st span,.rg-grid button.en span{background:var(--rose-dark);color:#fff}
+.rg-grid button.su{color:var(--danger)}
+.rg-sum{min-height:24px;text-align:center;font-weight:800;color:var(--rose-dark);font-size:15px}
+.rg-ft{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.rg-ft button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;color:var(--ink)}
+.rg-ft button.pri{background:var(--rose-dark);border-color:var(--rose-dark);color:#fff}
 .ev-own-ok{flex:1;align-self:center;font-size:14px;color:var(--ok,#5a8a5a);font-weight:700}
+#evOwnOn{align-items:center}
+#evOwnOff{flex:0 0 auto;min-height:40px;padding:0 16px}
 /* v62 搜尋 */
 .i-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
 #menu #bSrch{display:flex;align-items:center;gap:8px}
@@ -1683,6 +1714,13 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
 <details class="card logcard" id="logBox" data-tab="sum"><summary><span class="lg-t">修改紀錄</span></summary><div id="logList"><div class="lbl">讀取中…</div></div></details>
 </div>
 
+<div class="modal" id="rgModal"><div class="box rg-box"><div class="rg-h"><b id="rgTitle">選日期</b><button type="button" class="rg-x" id="rgX" aria-label="關閉"><i class="i i-x"></i></button></div>
+  <div class="rg-tip" id="rgTip">先點出發日，再點回程日</div>
+  <div class="rg-nav"><button type="button" id="rgPrev" aria-label="上個月">‹</button><b id="rgMon"></b><button type="button" id="rgNext" aria-label="下個月">›</button></div>
+  <div class="rg-wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+  <div class="rg-grid" id="rgGrid"></div>
+  <div class="rg-sum" id="rgSum"></div>
+  <div class="rg-ft"><button type="button" id="rgClr">清除</button><button type="button" class="pri" id="rgOk">完成</button></div></div></div>
 <div class="modal" id="srchModal"><div class="box srch-box"><div class="srch-h"><svg class="i-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input id="srchIn" type="search" placeholder="搜尋品項、付款、行程、成員" enterkeyhint="search" autocomplete="off"><button type="button" id="srchX" aria-label="關閉"><i class="i i-x"></i></button></div><div id="srchRes" class="srch-res"></div></div></div>
 <div class="modal" id="modal"><div class="box">
   <b id="mTitle"></b>
@@ -1709,7 +1747,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <div class="ev-new" id="evNewBox" style="display:none">
     <div class="ev-new-t">建立新活動</div>
     <label class="evf"><span>活動名稱</span><input id="evNew" placeholder="例如：維也納 10 天、墾丁三天兩夜" maxlength="40" enterkeyhint="go" autocomplete="off"></label>
-    <div class="evf-2"><label class="evf"><span>出發日<small>可不填</small></span><input type="date" id="evNewS"></label><label class="evf"><span>回程日</span><input type="date" id="evNewE"></label></div>
+    <div class="evf-2"><label class="evf"><span>出發日<small>可不填</small></span><button type="button" class="rgbtn" data-rg="new" data-rgk="s"></button><input type="hidden" id="evNewS"></label><label class="evf"><span>回程日</span><button type="button" class="rgbtn" data-rg="new" data-rgk="e"></button><input type="hidden" id="evNewE"></label></div>
     <label class="evf"><span>花錢用的幣別</span><select id="evNewC"></select></label>
     <label class="evf ev-copy"><span>成員</span><select id="evMemSrc"></select></label>
     <div class="ev-new-btns"><button type="button" id="evCancel">取消</button><button class="pri" id="evCreate">建立並開啟</button></div>
@@ -1717,7 +1755,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <div class="ev-sec-t" id="evListT">點一下切換活動・往左滑可以刪除</div>
   <div id="evList" class="ev-list"></div>
   <details class="ev-join" id="evJoinBox"><summary>有朋友給的活動連結？</summary><div class="sh-row"><input id="evJoin" placeholder="貼上活動連結" inputmode="url" enterkeyhint="go" autocomplete="off"><button class="pri" id="evJoinGo">加入</button></div></details>
-  <details class="ev-join" id="evOwnBox"><summary id="evOwnSum">我是活動擁有者</summary><div class="sh-row" id="evOwnRow"><input id="evOwn" placeholder="輸入建立者碼" autocomplete="off" autocapitalize="characters" enterkeyhint="go"><button class="pri" id="evOwnGo">確定</button></div><div class="sh-row" id="evOwnOn" hidden><span class="ev-own-ok">這台裝置看得到全部活動</span><button id="evOwnOff">取消</button></div></details>
+  <details class="ev-join" id="evOwnBox"><summary id="evOwnSum">我是活動擁有者</summary><div class="sh-row" id="evOwnRow"><input id="evOwn" placeholder="輸入建立者碼" autocomplete="off" autocapitalize="characters" enterkeyhint="go"><button class="pri" id="evOwnGo">確定</button></div><div class="sh-row" id="evOwnOn" style="display:none"><span class="ev-own-ok">這台裝置看得到全部活動</span><button id="evOwnOff">取消</button></div></details>
 </div></div>
 <div class="modal" id="shareModal"><div class="box share-box">
   <div class="ev-h"><b>分享這個活動</b><button class="x" id="shClose" title="關閉"><i class="i i-x"></i></button></div>
@@ -2785,7 +2823,7 @@ function openAlbum(){ ALB=true; renderAlbum(); $('#alb').classList.add('on'); do
 function closeAlb(){ ALB=false; $('#alb').classList.remove('on'); document.body.classList.remove('alb-open') }
 // 手機返回鍵／左滑返回：關掉最上層的視窗，而不是離開頁面（所有彈出視窗通用）
 const OV_CLOSE=[['#drv',()=>closeDrv()],['#phv',()=>closePhv()],['#alb',()=>closeAlb()],['.img-modal',el=>el.classList.remove('on')],['#buyPop',()=>buyClose()],['#fsheet',()=>closeSheet()],['#ovl',()=>closeOvl()],
-  ['#evModal',el=>{ if(!EID) return false; el.classList.remove('on') }],['#modal,#mdModal,#shareModal,#insModal,#hiModal,#srchModal',el=>el.classList.remove('on')]];
+  ['#evModal',el=>{ if(!EID) return false; el.classList.remove('on') }],['#rgModal',()=>rgClose()],['#modal,#mdModal,#shareModal,#insModal,#hiModal,#srchModal',el=>el.classList.remove('on')]];
 const OV_OPEN=[]; let OV_SKIP=0;
 function ovCloser(el){ const c=OV_CLOSE.find(([q])=>el.matches(q)); return c?c[1]:null }
 new MutationObserver(ms=>{ ms.forEach(m=>{ const el=m.target; if(!el.matches||!ovCloser(el)) return; const on=el.classList.contains('on'), k=OV_OPEN.indexOf(el);
@@ -3720,7 +3758,7 @@ function memSrcList(){ const out=[]; const ok=ms=>(ms||[]).filter(m=>m&&String(m
   const seen=new Set(); return out.filter(x=>x.ms.length).sort((a,b)=>b.o-a.o).filter(x=>{ const k=x.ms.map(m=>m.n).sort().join('|'); if(seen.has(k)) return false; seen.add(k); return true }) }
 function evMemFill(){ const sel=$('#evMemSrc'); if(!sel) return; const L=memSrcList(); sel.innerHTML=`<option value="">從頭開始，之後再加</option>`+L.map(x=>`<option value="${esc(x.id)}">沿用「${esc(x.name)}」的 ${x.ms.length} 組：${esc(x.ms.slice(0,4).map(m=>m.n).join('、'))}${x.ms.length>4?'…':''}</option>`).join(''); sel.value=L.length?L[0].id:''; sel.closest('.ev-copy').style.display=L.length?'':'none' }
 function evNewOpen(on){ $('#evNewBox').style.display=on?'':'none'; $('#evAddBtn').style.display=on?'none':''; if(on){ $('#evCancel').style.display=EVENTS.length?'':'none'; evMemFill(); setTimeout(()=>$('#evNew').focus(),50) } }
-function openEvModal(force){ EVEDIT=''; paintOwn(); renderEvList(); evNewOpen(!EVENTS.length); $('#evModal').classList.add('on'); $('#evClose').style.display=(force||!EID)?'none':''; $('#evNoneMsg').style.display=EVENTS.length?'none':''; }
+function openEvModal(force){ EVEDIT=''; paintOwn(); rgPaintNew(); renderEvList(); evNewOpen(!EVENTS.length); $('#evModal').classList.add('on'); $('#evClose').style.display=(force||!EID)?'none':''; $('#evNoneMsg').style.display=EVENTS.length?'none':''; }
 // ===== v17: 活動列表只顯示自己建立或打開過的 =====
 // v63: 每支手機只看得到「打開過的分享連結」和「自己建立的」活動（雲端也只回傳這些）
 let KNOWN=null;
@@ -3748,7 +3786,7 @@ function renderEvList(){
   $('#evList').innerHTML=es.map(e=>{ const cur=e.id===EID, ed=EVEDIT===e.id, nm=e.name||'(未命名活動)';
     if(ed) return `<div class="evc editing" data-eid="${e.id}">
       <div class="evc-form"><label><span>活動名稱</span><input data-evf="name" value="${esc(e.name)}" placeholder="活動名稱" maxlength="40"></label>
-      <div class="evf-2"><label><span>出發日</span><input type="date" data-evf="s" value="${esc(e.s||'')}"></label><label><span>回程日</span><input type="date" data-evf="e" value="${esc(e.e||'')}"></label></div>${!e.s&&e.d?`<div class="lbl">原本寫的日期：${esc(e.d)}</div>`:''}</div>
+      <div class="evf-2"><label><span>出發日</span><button type="button" class="rgbtn" data-rg="${e.id}" data-rgk="s">${rgTxt(e.s)}</button></label><label><span>回程日</span><button type="button" class="rgbtn" data-rg="${e.id}" data-rgk="e">${rgTxt(e.e)}</button></label></div>${!e.s&&e.d?`<div class="lbl">原本寫的日期：${esc(e.d)}</div>`:''}</div>
       <div class="evc-acts"><button type="button" class="evc-del" data-evdel><i class="i i-trash"></i>刪除活動</button><span class="sp"></span><button type="button" class="pri" data-evdone>完成</button></div></div>`;
     return `<div class="evc evsw ${cur?'cur':''}" data-eid="${e.id}">
       <button type="button" class="evc-sw" data-evdel tabindex="-1" aria-label="刪除活動"><i class="i i-trash"></i>刪除</button>
@@ -3807,7 +3845,7 @@ async function joinEvent(raw){ raw=String(raw||'').trim(); let id=''; try{ id=ne
     knownAdd(id); if(!EVENTS.some(x=>x.id===id)) EVENTS.push({id,...d.data}); $('#evJoin').value=''; $('#evJoinBox').open=false; $('#evModal').classList.remove('on'); await openEvent(id); toast('已加入「'+(d.data.name||'')+'」') }
   catch(err){ toast('連不上網路，請稍後再試') } finally{ btn.disabled=false } }
 $('#evJoinGo').onclick=()=>joinEvent($('#evJoin').value);
-function paintOwn(){ const on=OWN&&!!OKEY; $('#evOwnRow').hidden=on; $('#evOwnOn').hidden=!on; $('#evOwnSum').textContent=on?'擁有者模式（看得到全部活動）':'我是活動擁有者' }
+function paintOwn(){ const on=OWN&&!!OKEY; $('#evOwnRow').style.display=on?'none':''; $('#evOwnOn').style.display=on?'':'none'; $('#evOwnSum').textContent=on?'擁有者模式（看得到全部活動）':'我是活動擁有者' }
 async function setOwnerKey(k){ k=String(k||'').trim().toUpperCase().replace(/\s+/g,''); if(!k) return false;
   const btn=$('#evOwnGo'); btn.disabled=true;
   try{ await waitFlush(); const prev=OKEY; OKEY=k; const r=await gas('sync',0,myInfo(),EID,KNOWN||[]);
@@ -3835,17 +3873,53 @@ const CNUM={'一':1,'兩':2,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八
 const cnNum=t=>{ if(/^\d+$/.test(t)) return +t; if(t.length===1) return CNUM[t]||0; if(t[0]==='十') return 10+(CNUM[t[1]]||0); if(t[1]==='十') return (CNUM[t[0]]||0)*10+(CNUM[t[2]]||0); return 0 };
 const daysOfName=v=>{ v=String(v||''); let m=/(\d+|[一二兩三四五六七八九十]{1,3})\s*天/.exec(v); if(m) return cnNum(m[1]); m=/(\d+|[一二兩三四五六七八九十]{1,3})\s*[夜晚]/.exec(v); if(m){ const n=cnNum(m[1]); return n?n+1:0 } return 0 };
 let evEAuto='';
-function evAutoEnd(){ const a=$('#evNewS').value, b=$('#evNewE'); if(!a) return; if(b.value&&b.value!==evEAuto&&b.value>=a) return; const n=daysOfName($('#evNew').value); b.value=n>1&&n<60?addDays(a,n-1):a; evEAuto=b.value; b.min=a }
+// v66：出發日／回程日同一個日曆點兩下選完
+const RG={who:'',s:'',e:'',y:0,m:0,step:0};
+function rgTxt(d){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); if(!m) return '<span class="rg-ph">選日期</span>'; const x=new Date(+m[1],+m[2]-1,+m[3]); return (+m[2])+'/'+(+m[3])+'（'+WK[x.getDay()]+'）' }
+function rgPaintNew(){ document.querySelectorAll('[data-rg="new"]').forEach(b=>{ const v=$(b.dataset.rgk==='s'?'#evNewS':'#evNewE').value; b.innerHTML=rgTxt(v); b.classList.toggle('ph',!v) }) }
+function rgYmd(y,m,d){ return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0') }
+function rgOpen(who,k){ let s='',e='';
+  if(who==='new'){ s=$('#evNewS').value; e=$('#evNewE').value } else { const ev=EVENTS.find(x=>x.id===who); if(!ev) return; s=ev.s||''; e=ev.e||'' }
+  Object.assign(RG,{who,s,e,e0:e,step:(k==='e'&&s)?1:0}); if(RG.step===0&&k==='s'){ /* 重新選：保留顯示，點第一下就換新的出發日 */ }
+  const base=(k==='e'?(e||s):s)||ymdToday(); const m=/^(\d{4})-(\d{2})/.exec(base); RG.y=+m[1]; RG.m=+m[2]-1;
+  $('#rgModal').classList.add('on'); rgRender() }
+function ymdToday(){ const t=new Date(); return rgYmd(t.getFullYear(),t.getMonth(),t.getDate()) }
+function rgRender(){ $('#rgMon').textContent=RG.y+' 年 '+(RG.m+1)+' 月'; const first=new Date(RG.y,RG.m,1).getDay(), n=new Date(RG.y,RG.m+1,0).getDate(), td=ymdToday(); let h='';
+  for(let i=0;i<first;i++) h+='<button type="button" class="out" tabindex="-1"></button>';
+  for(let d=1;d<=n;d++){ const v=rgYmd(RG.y,RG.m,d), c=[]; if(v===td) c.push('td'); if((first+d-1)%7===0) c.push('su');
+    if(RG.s&&v===RG.s) c.push('st'); if(RG.e&&v===RG.e&&RG.s) c.push('en'); if(RG.s&&RG.e&&v>RG.s&&v<RG.e) c.push('in'); if(RG.s&&!RG.e&&v===RG.s) c.push('en');
+    h+=`<button type="button" class="${c.join(' ')}" data-rgd="${v}"><span>${d}</span></button>` }
+  $('#rgGrid').innerHTML=h;
+  $('#rgTip').textContent=RG.step===1?'再點回程日（同一天就再點一次）':'先點出發日，再點回程日';
+  const days=RG.s&&RG.e?Math.round((new Date(RG.e)-new Date(RG.s))/864e5)+1:0;
+  $('#rgSum').innerHTML=RG.s?(rgTxt(RG.s)+(RG.e?' → '+rgTxt(RG.e)+'・'+days+' 天':' → ？')):'' }
+function rgClose(){ $('#rgModal').classList.remove('on') }
+function rgApply(){ let s=RG.s, e=RG.e||(RG.e0&&RG.s&&RG.e0>=RG.s?RG.e0:RG.s);
+  if(RG.who==='new'){ if(s&&!RG.e&&!(RG.e0&&RG.e0>=s)){ const n=daysOfName($('#evNew').value); e=n>1&&n<60?addDays(s,n-1):s } $('#evNewS').value=s; $('#evNewE').value=s?e:''; evEAuto=RG.e?'':e; rgPaintNew() }
+  else { const ev=EVENTS.find(x=>x.id===RG.who); if(ev){ ev.s=s||''; ev.e=s?e:''; ev.d=evRange(ev.s,ev.e); put('events/'+ev.id,{s:ev.s,e:ev.e,d:ev.d}); renderEvList(); if(ev.id===EID) renderAll() } }
+  rgClose() }
+$('#rgGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-rgd]'); if(!b) return; const v=b.dataset.rgd;
+  if(RG.step===0||!RG.s||v<RG.s){ RG.s=v; RG.e=''; RG.step=1; rgRender(); return }
+  RG.e=v; RG.step=0; rgRender(); setTimeout(rgApply,280) });
+$('#rgPrev').onclick=()=>{ RG.m--; if(RG.m<0){RG.m=11;RG.y--} rgRender() };
+$('#rgNext').onclick=()=>{ RG.m++; if(RG.m>11){RG.m=0;RG.y++} rgRender() };
+$('#rgX').onclick=rgClose; $('#rgOk').onclick=rgApply;
+$('#rgClr').onclick=()=>{ RG.s='';RG.e='';RG.step=0; rgRender() };
+$('#rgModal').addEventListener('click',e=>{ if(e.target.id==='rgModal') rgClose() });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-rg]'); if(!b) return; e.preventDefault(); rgOpen(b.dataset.rg,b.dataset.rgk) });
+// swipe month
+(()=>{ let x0=null; $('#rgGrid').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true}); $('#rgGrid').addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>50) (dx<0?$('#rgNext'):$('#rgPrev')).click() },{passive:true}) })();
+function evAutoEnd(){ const a=$('#evNewS').value, b=$('#evNewE'); if(!a) return; if(b.value&&b.value!==evEAuto&&b.value>=a) return; const n=daysOfName($('#evNew').value); b.value=n>1&&n<60?addDays(a,n-1):a; evEAuto=b.value; rgPaintNew() }
 $('#evNewS').addEventListener('change',evAutoEnd);
 $('#evNew').addEventListener('input',evAutoEnd);
-$('#evNewE').addEventListener('change',e=>{ const a=$('#evNewS'); if(e.target.value&&a.value&&e.target.value<a.value) e.target.value=a.value });
+
 $('#evCreate').onclick=async()=>{
   const name=$('#evNew').value.trim(); if(!name){ $('#evNew').focus(); toast('請先輸入活動名稱'); return }
   const id='e'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8); const es=$('#evNewS').value, ee=$('#evNewE').value||es; const ev={id,name,d:evRange(es,ee),s:es,e:es?ee:'',o:Date.now()}; EVENTS.push(ev); knownAdd(id); put('events/'+id,{},true);
   const seed=blank(); seed.kidF=S.kidF??0.5; seed.babyF=S.babyF??0;
   { const src=memSrcList().find(x=>x.id===$('#evMemSrc').value); if(src) seed.members=src.ms.map((m,i)=>({id:nid(),n:m.n,a:m.a,k:m.k,b:m.b,pay:m.pay||'',w:null,lw:null,o:i})) }
   seed.nights=[]; seed.cats=[]; seed.ccy=$('#evNewC').value||''; seed.rate=0;
-  $('#evNew').value=''; $('#evNewS').value=''; $('#evNewE').value=''; $('#evNewC').value=''; delete $('#evNewC').dataset.touched; $('#evModal').classList.remove('on');
+  $('#evNew').value=''; $('#evNewS').value=''; $('#evNewE').value=''; rgPaintNew(); $('#evNewC').value=''; delete $('#evNewC').dataset.touched; $('#evModal').classList.remove('on');
   try{ localStorage.setItem(KEY+'-start-'+id,JSON.stringify({seen:1})) }catch(e){}
   await openEvent(id,seed); toast('已建立「'+name+'」'); if(seed.ccy) fetchRate();
 };
@@ -3886,7 +3960,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v65・2026.12.15';
+const APP_VER='v66・2026.12.15';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
