@@ -1056,6 +1056,7 @@ tr.plan td.nmcell input{border-color:#EADBC0}
 .ev-join summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--mute);padding:6px 0;list-style:none}
 .ev-join summary::-webkit-details-marker{display:none}
 .ev-join .sh-row{margin-top:6px}
+.ev-own-ok{flex:1;align-self:center;font-size:14px;color:var(--ok,#5a8a5a);font-weight:700}
 /* v62 搜尋 */
 .i-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
 #menu #bSrch{display:flex;align-items:center;gap:8px}
@@ -1716,6 +1717,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <div class="ev-sec-t" id="evListT">點一下切換活動・往左滑可以刪除</div>
   <div id="evList" class="ev-list"></div>
   <details class="ev-join" id="evJoinBox"><summary>有朋友給的活動連結？</summary><div class="sh-row"><input id="evJoin" placeholder="貼上活動連結" inputmode="url" enterkeyhint="go" autocomplete="off"><button class="pri" id="evJoinGo">加入</button></div></details>
+  <details class="ev-join" id="evOwnBox"><summary id="evOwnSum">我是活動擁有者</summary><div class="sh-row" id="evOwnRow"><input id="evOwn" placeholder="輸入建立者碼" autocomplete="off" autocapitalize="characters" enterkeyhint="go"><button class="pri" id="evOwnGo">確定</button></div><div class="sh-row" id="evOwnOn" hidden><span class="ev-own-ok">這台裝置看得到全部活動</span><button id="evOwnOff">取消</button></div></details>
 </div></div>
 <div class="modal" id="shareModal"><div class="box share-box">
   <div class="ev-h"><b>分享這個活動</b><button class="x" id="shClose" title="關閉"><i class="i i-x"></i></button></div>
@@ -1940,7 +1942,11 @@ async function flushAll(){
 }
 let polling=false, ME='', PEERS=[], lastPoll=0, FLASH={}, initialLoad=true;
 let UID=''; try{UID=localStorage.getItem('split-uid')||''}catch(e){} if(!UID){ UID=Date.now().toString(36)+Math.random().toString(36).slice(2,10); try{localStorage.setItem('split-uid',UID)}catch(e){} }
-function myInfo(){ return {name:NICK, at:FOCUS, ev:EID, uid:UID} }
+function myInfo(){ const o={name:NICK, at:FOCUS, ev:EID, uid:UID}; if(OKEY) o.ok=OKEY; return o }
+// v65：建立者碼（只有活動擁有者知道）→ 這台裝置看得到全部活動
+let OKEY=''; try{ OKEY=localStorage.getItem(KEY+'-ok')||'' }catch(e){}
+let OWN=!!OKEY;
+function setOwn(r){ if(r&&typeof r.owner==='boolean'){ OWN=r.owner&&!!OKEY; if(OKEY&&!r.owner){ OKEY=''; try{localStorage.removeItem(KEY+'-ok')}catch(e){} } } }
 async function poll(){
   if(MODE!=='shared'||polling||switching) return;
   if(document.hidden&&Date.now()-lastPoll<20000) return;
@@ -1949,7 +1955,7 @@ async function poll(){
   const ev0=EID;
   try{ const r=await gas('sync',busy?Number.MAX_SAFE_INTEGER:lastVer,myInfo(),EID,KNOWN||[]);
     if(ev0!==EID){ polling=false; return }
-    ME=r.me||ME; PEERS=r.peers||[]; setCaps(r); paintPeers();
+    ME=r.me||ME; PEERS=r.peers||[]; setCaps(r); setOwn(r); paintPeers();
     if(!busy&&seq===writeSeq){ const n=applyDocs(r.docs||[]); lastVer=Math.max(lastVer,r.ver||0); if(n&&$('#logBox').open) loadLog(); }
     if(OFFLINE&&Object.keys(OUT).length) schedFlush(50); OFFLINE=false;
     if(!sending&&!Object.keys(OUT).length) updSync();
@@ -1962,7 +1968,7 @@ function applyDocs(docs){
   docs.forEach(d=>{ const g=String(d.path); if(isPending(g)) return;
     if(g.startsWith('events/')){ const id=g.split('/')[1]; const k=EVENTS.findIndex(x=>x.id===id);
       if(!d.data){ if(k>=0) EVENTS.splice(k,1); if(id===EID) eventGone(); }
-      else { const e={id,...d.data}; if(k<0&&!(KNOWN&&KNOWN.includes(id))&&!isMineEv(e)&&id!==EID) return; if(k>=0) EVENTS[k]=e; else EVENTS.push(e); if(isMineEv(e)) knownAdd(id); if(id===EID){S.title=e.name||''} }
+      else { const e={id,...d.data}; if(k<0&&!OWN&&!(KNOWN&&KNOWN.includes(id))&&!isMineEv(e)&&id!==EID) return; if(k>=0) EVENTS[k]=e; else EVENTS.push(e); if(isMineEv(e)) knownAdd(id); if(id===EID){S.title=e.name||''} }
       changed++; return }
     if(!g.startsWith(pre)) return;
     const [col,id]=g.slice(pre.length).split('/');
@@ -3714,7 +3720,7 @@ function memSrcList(){ const out=[]; const ok=ms=>(ms||[]).filter(m=>m&&String(m
   const seen=new Set(); return out.filter(x=>x.ms.length).sort((a,b)=>b.o-a.o).filter(x=>{ const k=x.ms.map(m=>m.n).sort().join('|'); if(seen.has(k)) return false; seen.add(k); return true }) }
 function evMemFill(){ const sel=$('#evMemSrc'); if(!sel) return; const L=memSrcList(); sel.innerHTML=`<option value="">從頭開始，之後再加</option>`+L.map(x=>`<option value="${esc(x.id)}">沿用「${esc(x.name)}」的 ${x.ms.length} 組：${esc(x.ms.slice(0,4).map(m=>m.n).join('、'))}${x.ms.length>4?'…':''}</option>`).join(''); sel.value=L.length?L[0].id:''; sel.closest('.ev-copy').style.display=L.length?'':'none' }
 function evNewOpen(on){ $('#evNewBox').style.display=on?'':'none'; $('#evAddBtn').style.display=on?'none':''; if(on){ $('#evCancel').style.display=EVENTS.length?'':'none'; evMemFill(); setTimeout(()=>$('#evNew').focus(),50) } }
-function openEvModal(force){ EVEDIT=''; renderEvList(); evNewOpen(!EVENTS.length); $('#evModal').classList.add('on'); $('#evClose').style.display=(force||!EID)?'none':''; $('#evNoneMsg').style.display=EVENTS.length?'none':''; }
+function openEvModal(force){ EVEDIT=''; paintOwn(); renderEvList(); evNewOpen(!EVENTS.length); $('#evModal').classList.add('on'); $('#evClose').style.display=(force||!EID)?'none':''; $('#evNoneMsg').style.display=EVENTS.length?'none':''; }
 // ===== v17: 活動列表只顯示自己建立或打開過的 =====
 // v63: 每支手機只看得到「打開過的分享連結」和「自己建立的」活動（雲端也只回傳這些）
 let KNOWN=null;
@@ -3737,7 +3743,7 @@ function knownInit(want,hasUrl){ try{ KNOWN=JSON.parse(localStorage.getItem(KEY+
   knownSave() }
 function knownOwn(){ EVENTS.forEach(e=>{ if(isMineEv(e)) knownAdd(e.id) }) }
 function renderEvList(){
-  const es=evSorted().filter(e=>(KNOWN&&KNOWN.includes(e.id))||e.id===EID||isMineEv(e));
+  const es=evSorted().filter(e=>OWN||(KNOWN&&KNOWN.includes(e.id))||e.id===EID||isMineEv(e));
   $('#evListT').style.display=es.length?'':'none';
   $('#evList').innerHTML=es.map(e=>{ const cur=e.id===EID, ed=EVEDIT===e.id, nm=e.name||'(未命名活動)';
     if(ed) return `<div class="evc editing" data-eid="${e.id}">
@@ -3782,7 +3788,7 @@ $('#evList').addEventListener('click',async e=>{ const row=e.target.closest('[da
   if(row.classList.contains('swo')&&!e.target.closest('[data-evdel]')){ swClose(); return }
   if(e.target.closest('[data-evopen]')){ $('#evModal').classList.remove('on'); if(id===EID) return; await openEvent(id); toast('已切換到「'+(ev.name||'')+'」'); return }
   const del=e.target.closest('[data-evdel]'); if(!del&&row.classList.contains('swo')){ swClose(); return }
-  if(del&&ev&&ev.cr&&!isMineEv(ev)){ if(!confirmInline(del,`從你的清單移除「${ev.name||''}」，其他人不受影響。再按一次確認`,del.classList.contains('evc-sw')?'<i class="i i-trash"></i>確定？':'')) return;
+  if(del&&ev&&ev.cr&&!OWN&&!isMineEv(ev)){ if(!confirmInline(del,`從你的清單移除「${ev.name||''}」，其他人不受影響。再按一次確認`,del.classList.contains('evc-sw')?'<i class="i i-trash"></i>確定？':'')) return;
     knownDel(id); EVENTS=EVENTS.filter(x=>x.id!==id); EVEDIT=''; toast('已從你的清單移除');
     if(id===EID){ const nx=evSorted()[0]; if(nx){ await openEvent(nx.id) } else { EID=''; S=blank(); $('#wrap').classList.add('noev'); renderAll() } }
     renderEvList(); $('#evNoneMsg').style.display=EVENTS.length?'none':''; if(!EVENTS.length) evNewOpen(true); renderEvBtn(); $('#evClose').style.display=EID?'':'none'; return }
@@ -3801,6 +3807,20 @@ async function joinEvent(raw){ raw=String(raw||'').trim(); let id=''; try{ id=ne
     knownAdd(id); if(!EVENTS.some(x=>x.id===id)) EVENTS.push({id,...d.data}); $('#evJoin').value=''; $('#evJoinBox').open=false; $('#evModal').classList.remove('on'); await openEvent(id); toast('已加入「'+(d.data.name||'')+'」') }
   catch(err){ toast('連不上網路，請稍後再試') } finally{ btn.disabled=false } }
 $('#evJoinGo').onclick=()=>joinEvent($('#evJoin').value);
+function paintOwn(){ const on=OWN&&!!OKEY; $('#evOwnRow').hidden=on; $('#evOwnOn').hidden=!on; $('#evOwnSum').textContent=on?'擁有者模式（看得到全部活動）':'我是活動擁有者' }
+async function setOwnerKey(k){ k=String(k||'').trim().toUpperCase().replace(/\s+/g,''); if(!k) return false;
+  const btn=$('#evOwnGo'); btn.disabled=true;
+  try{ await waitFlush(); const prev=OKEY; OKEY=k; const r=await gas('sync',0,myInfo(),EID,KNOWN||[]);
+    if(!r.owner){ OKEY=prev; toast('建立者碼不對'); return false }
+    try{localStorage.setItem(KEY+'-ok',k)}catch(e){} OWN=true;
+    (r.docs||[]).forEach(d=>{ if(String(d.path).startsWith('events/')&&d.data){ const id=String(d.path).split('/')[1]; const i=EVENTS.findIndex(x=>x.id===id); const e={id,...d.data}; if(i>=0) EVENTS[i]=e; else EVENTS.push(e) } });
+    $('#evOwn').value=''; paintOwn(); $('#evNoneMsg').style.display=EVENTS.length?'none':''; evNewOpen(!EVENTS.length); renderEvList(); toast('已開啟：看得到全部 '+EVENTS.length+' 個活動');
+    if(!EID&&EVENTS.length){ $('#wrap').classList.remove('noev'); $('#evModal').classList.remove('on'); await openEvent(evSorted()[0].id) }
+    return true }
+  catch(err){ OKEY=''; try{OKEY=localStorage.getItem(KEY+'-ok')||''}catch(e){} toast('連不上網路，請稍後再試'); return false } finally{ btn.disabled=false } }
+$('#evOwnGo').onclick=()=>setOwnerKey($('#evOwn').value);
+$('#evOwn').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); setOwnerKey($('#evOwn').value) } });
+$('#evOwnOff').onclick=()=>{ OKEY=''; OWN=false; try{localStorage.removeItem(KEY+'-ok')}catch(e){} EVENTS=EVENTS.filter(e=>(KNOWN||[]).includes(e.id)||e.id===EID||isMineEv(e)); paintOwn(); renderEvList(); toast('已關閉擁有者模式') };
 $('#evJoin').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); joinEvent(e.target.value) } });
 $('#evNew').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); $('#evCreate').click() } });
 const mdS=d=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); return m?`${+m[2]}/${+m[3]}`:'' };
@@ -3834,10 +3854,10 @@ async function startShared(){
   $('#modeNote').textContent='';
   setSync('busy','載入中…'); renderAll();
   let want=await getUrlEvent(); if(!want){ try{want=localStorage.getItem(KEY+'-ev')||''}catch(e){} }
-  const hasUrl=!!new URLSearchParams(location.search).get('e'); knownInit(want,hasUrl); if(want&&!KNOWN.includes(want)) want='';
-  try{ const r=await gas('sync',0,myInfo(),want,KNOWN); ME=r.me||''; PEERS=r.peers||[]; setCaps(r); lastVer=r.ver||0; APPURL=location.origin+location.pathname;
+  const hasUrl=!!new URLSearchParams(location.search).get('e'); knownInit(want,hasUrl); if(want&&!OWN&&!KNOWN.includes(want)) want='';
+  try{ const r=await gas('sync',0,myInfo(),want,KNOWN); ME=r.me||''; PEERS=r.peers||[]; setCaps(r); setOwn(r); lastVer=r.ver||0; APPURL=location.origin+location.pathname;
     (r.docs||[]).forEach(d=>{ if(String(d.path).startsWith('events/')&&d.data) EVENTS.push({id:String(d.path).split('/')[1],...d.data}) });
-    EVENTS=EVENTS.filter(e=>KNOWN.includes(e.id)||isMineEv(e)); knownOwn();
+    EVENTS=EVENTS.filter(e=>OWN||KNOWN.includes(e.id)||isMineEv(e)); knownOwn();
     setupNick();
     const pick=EVENTS.find(e=>e.id===want)||evSorted()[0]; if(pick) knownAdd(pick.id);
     if(pick){ EID=pick.id; S=blank(); S.title=pick.name||''; applyDocs((r.docs||[]).filter(d=>!String(d.path).startsWith('events/'))); initialLoad=false;
@@ -3866,7 +3886,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v64・2026.12.15';
+const APP_VER='v65・2026.12.15';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
