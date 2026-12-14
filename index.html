@@ -1050,6 +1050,12 @@ tr.plan td.nmcell input{border-color:#EADBC0}
 .sec-ov .n{background:#3F363A;font-size:18px}
 .ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .ovgrid>*{min-width:0}
+/* v63 加入活動 */
+#evModal .ev-box{overflow-y:auto;overscroll-behavior:contain}
+.ev-join{margin-top:4px;border-top:1px dashed var(--line);padding-top:8px}
+.ev-join summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--mute);padding:6px 0;list-style:none}
+.ev-join summary::-webkit-details-marker{display:none}
+.ev-join .sh-row{margin-top:6px}
 /* v62 搜尋 */
 .i-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
 #menu #bSrch{display:flex;align-items:center;gap:8px}
@@ -1709,6 +1715,7 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   </div>
   <div class="ev-sec-t" id="evListT">點一下切換活動・往左滑可以刪除</div>
   <div id="evList" class="ev-list"></div>
+  <details class="ev-join" id="evJoinBox"><summary>有朋友給的活動連結？</summary><div class="sh-row"><input id="evJoin" placeholder="貼上活動連結" inputmode="url" enterkeyhint="go" autocomplete="off"><button class="pri" id="evJoinGo">加入</button></div></details>
 </div></div>
 <div class="modal" id="shareModal"><div class="box share-box">
   <div class="ev-h"><b>分享這個活動</b><button class="x" id="shClose" title="關閉"><i class="i i-x"></i></button></div>
@@ -1940,7 +1947,7 @@ async function poll(){
   polling=true; lastPoll=Date.now();
   const seq=writeSeq, busy=sending||Object.keys(OUT).length>0;
   const ev0=EID;
-  try{ const r=await gas('sync',busy?Number.MAX_SAFE_INTEGER:lastVer,myInfo(),EID);
+  try{ const r=await gas('sync',busy?Number.MAX_SAFE_INTEGER:lastVer,myInfo(),EID,KNOWN||[]);
     if(ev0!==EID){ polling=false; return }
     ME=r.me||ME; PEERS=r.peers||[]; setCaps(r); paintPeers();
     if(!busy&&seq===writeSeq){ const n=applyDocs(r.docs||[]); lastVer=Math.max(lastVer,r.ver||0); if(n&&$('#logBox').open) loadLog(); }
@@ -1955,7 +1962,7 @@ function applyDocs(docs){
   docs.forEach(d=>{ const g=String(d.path); if(isPending(g)) return;
     if(g.startsWith('events/')){ const id=g.split('/')[1]; const k=EVENTS.findIndex(x=>x.id===id);
       if(!d.data){ if(k>=0) EVENTS.splice(k,1); if(id===EID) eventGone(); }
-      else { const e={id,...d.data}; if(k>=0) EVENTS[k]=e; else EVENTS.push(e); if(id===EID){S.title=e.name||''} }
+      else { const e={id,...d.data}; if(k<0&&!(KNOWN&&KNOWN.includes(id))&&!isMineEv(e)&&id!==EID) return; if(k>=0) EVENTS[k]=e; else EVENTS.push(e); if(isMineEv(e)) knownAdd(id); if(id===EID){S.title=e.name||''} }
       changed++; return }
     if(!g.startsWith(pre)) return;
     const [col,id]=g.slice(pre.length).split('/');
@@ -3692,7 +3699,7 @@ async function openEvent(id,seed){
     $('#wrap').classList.remove('noev'); $('#logBox').open=false;
     if(seed){ S={...seed,title:ev?ev.name:''}; initialLoad=false; renderAll(); put('meta/main',{},true); COLS.forEach(col=>S[col].forEach(o=>put(col+'/'+o.id,{},true))); maybeHi(); return }
     S=blank(); S.title=ev?ev.name:''; initialLoad=true; setSync('busy','載入中…'); renderAll();
-    const r=await gas('sync',0,myInfo(),EID); ME=r.me||ME; PEERS=r.peers||[];
+    const r=await gas('sync',0,myInfo(),EID,KNOWN||[]); ME=r.me||ME; PEERS=r.peers||[];
     applyDocs(r.docs||[]); initialLoad=false; lastVer=Math.max(lastVer,r.ver||0); renderAll(); updSync(); maybeHi();
   } catch(e){ const sn=loadSnap(id); if(sn&&sn.S){ S=sn.S; initialLoad=false; renderAll(); OFFLINE=true; offMsg() } else setSync('err','連不上網路，這個活動在這支手機還沒有存過資料'); console.warn(e) }
   finally{ switching=false }
@@ -3709,12 +3716,22 @@ function evMemFill(){ const sel=$('#evMemSrc'); if(!sel) return; const L=memSrcL
 function evNewOpen(on){ $('#evNewBox').style.display=on?'':'none'; $('#evAddBtn').style.display=on?'none':''; if(on){ $('#evCancel').style.display=EVENTS.length?'':'none'; evMemFill(); setTimeout(()=>$('#evNew').focus(),50) } }
 function openEvModal(force){ EVEDIT=''; renderEvList(); evNewOpen(!EVENTS.length); $('#evModal').classList.add('on'); $('#evClose').style.display=(force||!EID)?'none':''; $('#evNoneMsg').style.display=EVENTS.length?'none':''; }
 // ===== v17: 活動列表只顯示自己建立或打開過的 =====
-let KNOWN=null, EVALL=false;
-function knownAdd(id){ if(!id) return; KNOWN=KNOWN||[]; if(!KNOWN.includes(id)){ KNOWN.push(id); try{localStorage.setItem(KEY+'-known',JSON.stringify(KNOWN))}catch(e){} } }
+// v63: 每支手機只看得到「打開過的分享連結」和「自己建立的」活動（雲端也只回傳這些）
+let KNOWN=null;
+const knownSave=()=>{ try{localStorage.setItem(KEY+'-known',JSON.stringify(KNOWN||[]))}catch(e){} };
+function knownAdd(id){ if(!id) return; KNOWN=KNOWN||[]; if(!KNOWN.includes(id)){ KNOWN.push(id); knownSave() } }
+function knownDel(id){ if(!KNOWN) return; KNOWN=KNOWN.filter(x=>x!==id); knownSave() }
+const isMineEv=e=>!!(e&&e.cr&&ME&&e.cr===ME);
 function knownInit(want,hasUrl){ try{ KNOWN=JSON.parse(localStorage.getItem(KEY+'-known')||'null') }catch(e){ KNOWN=null }
-  if(!Array.isArray(KNOWN)){ KNOWN=hasUrl&&want?[want]:EVENTS.map(e=>e.id); try{localStorage.setItem(KEY+'-known',JSON.stringify(KNOWN))}catch(e){} } }
+  if(!Array.isArray(KNOWN)) KNOWN=[];
+  // 舊版會把所有活動都記進來：只留這支手機選過「我是誰」的活動
+  let mig=''; try{ mig=localStorage.getItem(KEY+'-known2')||'' }catch(e){}
+  if(!mig){ KNOWN=KNOWN.filter(id=>{ try{ return !!localStorage.getItem(KEY+'-me-'+id) }catch(e){ return false } }); try{ localStorage.setItem(KEY+'-known2','1') }catch(e){} }
+  if(hasUrl&&want&&!KNOWN.includes(want)) KNOWN.push(want);
+  knownSave() }
+function knownOwn(){ EVENTS.forEach(e=>{ if(isMineEv(e)) knownAdd(e.id) }) }
 function renderEvList(){
-  const all=evSorted(); const es=(EVALL||!KNOWN)?all:all.filter(e=>KNOWN.includes(e.id)||e.id===EID); const hid=all.length-es.length;
+  const es=evSorted().filter(e=>(KNOWN&&KNOWN.includes(e.id))||e.id===EID||isMineEv(e));
   $('#evListT').style.display=es.length?'':'none';
   $('#evList').innerHTML=es.map(e=>{ const cur=e.id===EID, ed=EVEDIT===e.id, nm=e.name||'(未命名活動)';
     if(ed) return `<div class="evc editing" data-eid="${e.id}">
@@ -3730,7 +3747,7 @@ function renderEvList(){
         ${cur?'<span class="evc-cur"><i class="i i-check"></i> 目前開啟</span>':'<span class="evc-go">開啟 ›</span>'}
       </button>
       <button type="button" class="evc-edit" data-evedit title="改名稱、日期或刪除" aria-label="編輯或刪除"><i class="i i-edit"></i>編輯</button></div></div>`}).join('')
-    +(hid>0?`<button type="button" class="ev-all" data-evall>還有 ${hid} 個別人建立的活動，點這裡顯示</button>`:EVALL&&KNOWN&&all.some(e=>!KNOWN.includes(e.id)&&e.id!==EID)?`<button type="button" class="ev-all" data-evall>只顯示我的活動</button>`:'');
+
 }
 $('#evBtn').onclick=()=>openEvModal(false);
 document.addEventListener('click',e=>{ const q=e.target.closest('[data-cdq]'); if(!q) return; const body=q.closest('.fs-body'), di=body&&body.querySelector('[data-cd]'); if(!di) return; const v=di.value===q.dataset.cdq?'':q.dataset.cdq; di.value=v; di.dispatchEvent(new Event('change',{bubbles:true})); body.querySelectorAll('[data-cdq]').forEach(b=>b.classList.toggle('on',b.dataset.cdq===v)) });
@@ -3753,17 +3770,32 @@ $('#evList').addEventListener('input',e=>{ const row=e.target.closest('[data-eid
   if(f==='s'||f==='e'){ if(f==='s'&&ev.s&&(!ev.e||ev.e<ev.s)){ ev.e=ev.s; const o=row.querySelector('[data-evf="e"]'); if(o) o.value=ev.e } if(f==='e'&&ev.e&&ev.s&&ev.e<ev.s){ ev.e=ev.s; e.target.value=ev.s } if(!ev.s){ ev.e='' } ev.d=evRange(ev.s,ev.e); put('events/'+ev.id,{s:ev.s||'',e:ev.e||'',d:ev.d}); if(ev.id===EID) renderAll(); return }
   put('events/'+ev.id,{[f]:ev[f]}); if(ev.id===EID&&f==='name'){S.title=ev.name; $('#title').value=ev.name; renderEvBtn()} });
 $('#evList').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing&&e.target.dataset.evf){ e.preventDefault(); EVEDIT=''; renderEvList() } });
-$('#evList').addEventListener('click',async e=>{ if(e.target.closest('[data-evall]')){ EVALL=!EVALL; renderEvList(); return } const row=e.target.closest('[data-eid]'); if(!row) return; const id=row.dataset.eid; const ev=EVENTS.find(x=>x.id===id);
+$('#evList').addEventListener('click',async e=>{ const row=e.target.closest('[data-eid]'); if(!row) return; const id=row.dataset.eid; const ev=EVENTS.find(x=>x.id===id);
   if(e.target.closest('[data-evedit]')){ EVEDIT=id; evNewOpen(false); renderEvList(); const el=document.querySelector(`[data-eid="${id}"] [data-evf="name"]`); el&&el.focus(); return }
   if(e.target.closest('[data-evdone]')){ EVEDIT=''; renderEvList(); toast('已儲存'); return }
   if(row.classList.contains('swo')&&!e.target.closest('[data-evdel]')){ swClose(); return }
   if(e.target.closest('[data-evopen]')){ $('#evModal').classList.remove('on'); if(id===EID) return; await openEvent(id); toast('已切換到「'+(ev.name||'')+'」'); return }
-  const del=e.target.closest('[data-evdel]'); if(!del&&row.classList.contains('swo')){ swClose(); return } if(del){ if(!confirmInline(del,`會刪除「${ev.name||''}」的所有資料，再按一次確認`,del.classList.contains('evc-sw')?'<i class="i i-trash"></i>確定？':'')) return;
+  const del=e.target.closest('[data-evdel]'); if(!del&&row.classList.contains('swo')){ swClose(); return }
+  if(del&&ev&&ev.cr&&!isMineEv(ev)){ if(!confirmInline(del,`從你的清單移除「${ev.name||''}」，其他人不受影響。再按一次確認`,del.classList.contains('evc-sw')?'<i class="i i-trash"></i>確定？':'')) return;
+    knownDel(id); EVENTS=EVENTS.filter(x=>x.id!==id); EVEDIT=''; toast('已從你的清單移除');
+    if(id===EID){ const nx=evSorted()[0]; if(nx){ await openEvent(nx.id) } else { EID=''; S=blank(); $('#wrap').classList.add('noev'); renderAll() } }
+    renderEvList(); $('#evNoneMsg').style.display=EVENTS.length?'none':''; if(!EVENTS.length) evNewOpen(true); renderEvBtn(); $('#evClose').style.display=EID?'':'none'; return }
+  if(del){ if(!confirmInline(del,`會刪除「${ev.name||''}」的所有資料，再按一次確認`,del.classList.contains('evc-sw')?'<i class="i i-trash"></i>確定？':'')) return;
     try{ await waitFlush(); await gas('deleteEvent',id,myInfo()); EVENTS=EVENTS.filter(x=>x.id!==id); EVEDIT=''; toast('已刪除活動');
-      if(id===EID){ const nx=evSorted().find(x=>KNOWN&&KNOWN.includes(x.id))||evSorted()[0]; if(nx){ await openEvent(nx.id) } else { EID=''; S=blank(); $('#wrap').classList.add('noev'); renderAll() } }
+      knownDel(id); if(id===EID){ const nx=evSorted()[0]; if(nx){ await openEvent(nx.id) } else { EID=''; S=blank(); $('#wrap').classList.add('noev'); renderAll() } }
       renderEvList(); $('#evNoneMsg').style.display=EVENTS.length?'none':''; if(!EVENTS.length) evNewOpen(true); renderEvBtn(); $('#evClose').style.display=EID?'':'none';
     }catch(err){ toast('刪除失敗，請再試一次') } }
 });
+async function joinEvent(raw){ raw=String(raw||'').trim(); let id=''; try{ id=new URL(raw).searchParams.get('e')||'' }catch(e){} if(!id){ const m=/[?&]e=([A-Za-z0-9_-]+)/.exec(raw)||/^([A-Za-z0-9_-]{4,24})$/.exec(raw); id=m?m[1]:'' }
+  if(!id){ toast('看不懂這個連結，請貼上朋友傳的活動連結'); return }
+  if(EVENTS.some(x=>x.id===id)&&(KNOWN||[]).includes(id)){ $('#evModal').classList.remove('on'); if(id!==EID) await openEvent(id); return }
+  const btn=$('#evJoinGo'); btn.disabled=true;
+  try{ await waitFlush(); const r=await gas('sync',0,myInfo(),id,[...(KNOWN||[]),id]); const d=(r.docs||[]).find(x=>x.path==='events/'+id&&x.data);
+    if(!d){ toast('找不到這個活動，可能已被刪除'); return }
+    knownAdd(id); if(!EVENTS.some(x=>x.id===id)) EVENTS.push({id,...d.data}); $('#evJoin').value=''; $('#evJoinBox').open=false; $('#evModal').classList.remove('on'); await openEvent(id); toast('已加入「'+(d.data.name||'')+'」') }
+  catch(err){ toast('連不上網路，請稍後再試') } finally{ btn.disabled=false } }
+$('#evJoinGo').onclick=()=>joinEvent($('#evJoin').value);
+$('#evJoin').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); joinEvent(e.target.value) } });
 $('#evNew').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); $('#evCreate').click() } });
 const mdS=d=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); return m?`${+m[2]}/${+m[3]}`:'' };
 const evRange=(a,b)=>!a?'':(!b||b===a)?mdS(a):mdS(a)+'–'+mdS(b);
@@ -3783,7 +3815,7 @@ $('#evNew').addEventListener('input',evAutoEnd);
 $('#evNewE').addEventListener('change',e=>{ const a=$('#evNewS'); if(e.target.value&&a.value&&e.target.value<a.value) e.target.value=a.value });
 $('#evCreate').onclick=async()=>{
   const name=$('#evNew').value.trim(); if(!name){ $('#evNew').focus(); toast('請先輸入活動名稱'); return }
-  const id='e'+Math.random().toString(36).slice(2,7); const es=$('#evNewS').value, ee=$('#evNewE').value||es; const ev={id,name,d:evRange(es,ee),s:es,e:es?ee:'',o:Date.now()}; EVENTS.push(ev); put('events/'+id,{},true);
+  const id='e'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8); const es=$('#evNewS').value, ee=$('#evNewE').value||es; const ev={id,name,d:evRange(es,ee),s:es,e:es?ee:'',o:Date.now()}; EVENTS.push(ev); knownAdd(id); put('events/'+id,{},true);
   const seed=blank(); seed.kidF=S.kidF??0.5; seed.babyF=S.babyF??0;
   { const src=memSrcList().find(x=>x.id===$('#evMemSrc').value); if(src) seed.members=src.ms.map((m,i)=>({id:nid(),n:m.n,a:m.a,k:m.k,b:m.b,pay:m.pay||'',w:null,lw:null,o:i})) }
   seed.nights=[]; seed.cats=[]; seed.ccy=$('#evNewC').value||''; seed.rate=0;
@@ -3796,15 +3828,16 @@ async function startShared(){
   $('#modeNote').textContent='';
   setSync('busy','載入中…'); renderAll();
   let want=await getUrlEvent(); if(!want){ try{want=localStorage.getItem(KEY+'-ev')||''}catch(e){} }
-  try{ const r=await gas('sync',0,myInfo(),want); ME=r.me||''; PEERS=r.peers||[]; setCaps(r); lastVer=r.ver||0; APPURL=location.origin+location.pathname;
+  const hasUrl=!!new URLSearchParams(location.search).get('e'); knownInit(want,hasUrl); if(want&&!KNOWN.includes(want)) want='';
+  try{ const r=await gas('sync',0,myInfo(),want,KNOWN); ME=r.me||''; PEERS=r.peers||[]; setCaps(r); lastVer=r.ver||0; APPURL=location.origin+location.pathname;
     (r.docs||[]).forEach(d=>{ if(String(d.path).startsWith('events/')&&d.data) EVENTS.push({id:String(d.path).split('/')[1],...d.data}) });
+    EVENTS=EVENTS.filter(e=>KNOWN.includes(e.id)||isMineEv(e)); knownOwn();
     setupNick();
-    const hasUrl=!!new URLSearchParams(location.search).get('e'); knownInit(want,hasUrl);
-    const pick=EVENTS.find(e=>e.id===want)||evSorted().find(e=>KNOWN.includes(e.id))||evSorted()[0]; if(pick) knownAdd(pick.id);
+    const pick=EVENTS.find(e=>e.id===want)||evSorted()[0]; if(pick) knownAdd(pick.id);
     if(pick){ EID=pick.id; S=blank(); S.title=pick.name||''; applyDocs((r.docs||[]).filter(d=>!String(d.path).startsWith('events/'))); initialLoad=false;
       setUrlEvent(EID); try{localStorage.setItem(KEY+'-ev',EID)}catch(e){}
       if(pick.id!==want&&want) toast('找不到指定的活動，已開啟最近的活動');
-      if(pick.id!==want) { const r2=await gas('sync',0,myInfo(),EID); applyDocs(r2.docs||[]); lastVer=Math.max(lastVer,r2.ver||0) }
+      if(pick.id!==want) { const r2=await gas('sync',0,myInfo(),EID,KNOWN); applyDocs(r2.docs||[]); lastVer=Math.max(lastVer,r2.ver||0) }
       renderAll(); updSync(); maybeHi(); }
     else { initialLoad=false; $('#wrap').classList.add('noev'); renderAll(); updSync(); openEvModal(true) }
   }catch(e){ console.warn(e);
@@ -3827,7 +3860,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v62・2026.12.14';
+const APP_VER='v63・2026.12.14';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
