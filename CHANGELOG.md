@@ -8,6 +8,7 @@ APP_VER 在 index.html，sw.js 的 CACHE 每版都要一起改。
 
 | 版本 | 日期 | 提交 | 重點 |
 |---|---|---|---|
+| v69 | 2026-12-15 | `SHA69` | 可以放進旅遊小幫手裡面用（嵌入模式），給朋友版旅遊＋分帳合一 |
 | v68 | 2026-12-15 | `8ef9c6f` | 深色模式：更多 →「外觀」切換 跟著手機／淺色／深色 |
 | v67 | 2026-12-15 | `08d80a1` | 只有建立的人／擁有者能刪活動；擁有者模式移到「更多」、可自己換建立者碼；帶到新手機；住宿／行程／付款／分組日期也用新日曆；舊網址自動跳新版 |
 | v66 | 2026-12-15 | `c9ecf78` | 出發日／回程日改成同一個日曆點兩下選完；修好活動清單卡片和編輯表單被切到、擁有者區塊排版 |
@@ -64,6 +65,13 @@ APP_VER 在 index.html，sw.js 的 CACHE 每版都要一起改。
 | v15 | 2026-12-05 | `767bcca` | 結算細項收合、清空/載入範本要按兩次、待買分工圖與複製待買文字 |
 | v14 | 2026-12-05 | `8653120` | 第三輪：轉帳列表對齊、分組標題不斷行、修改紀錄標題、電腦版幣別寬度、版本號 |
 | v12.3 | 2026-12-05 | `8a30f20` | 加上路線插畫地圖（行程頁，可存成圖片） |
+
+## v69（2026-12-15）
+
+- 分帳可以直接放在旅遊小幫手裡面用：旅遊打開分帳分頁時，只顯示那趟旅程的活動，不會出現切換活動、安裝、擁有者模式、清空這些按鈕。
+- 自己單獨打開分帳網址時完全不變。
+
+**給開發者**：嵌入模式 = 網址帶 `?embed=1` 且在 iframe 裡（window.parent!==window），head 腳本加 html.embed；可帶 `&e=活動ID`、`&theme=auto|light|dark`（不會存到 split-theme）。CSS 隱藏 .brand、#evBtn、#bInstall、#bOwn、#bMove、#bSample、#bClear、#travelLink、#evOwnBox。嵌入時不用 history.pushState，返回由外層處理。postMessage（同源，targetOrigin=location.origin）：分帳 → 外層 `{src:'split',type:'ready',ver,eid}`、`{type:'eid',eid,name}`（活動換了或剛建立，renderEvBtn 裡送，EMB_LAST 去重）、`{type:'ov',n}`（開著的視窗數）、`{type:'back',ok}`、`{type:'gone'}`（活動被刪）；外層 → 分帳 `{dst:'split',type:'back'|'theme'(v)|'open'(eid)|'ping'}`。splitBack() 關最上層視窗。iframe 跟旅遊同源，所以共用 split-uid／known／暱稱，裝到主畫面也不會分開。APP_VER v69，sw split-helper-v65。測試：tools/emb_test.py＋emb_parent.html（建立活動、隱藏按鈕、返回、主題、重新載入帶 e、單獨開不進嵌入模式）、k1、mp_steps2、mp_steps9。
 
 ## v68（2026-12-15）
 
