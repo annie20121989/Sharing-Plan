@@ -1060,6 +1060,7 @@ tr.plan td.nmcell input{border-color:#EADBC0}
 .rgbtn{width:100%;min-height:48px;border:1.5px solid var(--input);border-radius:12px;background:#fff;font:inherit;font-size:16px;color:var(--ink);text-align:left;padding:0 12px;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;overflow:hidden}
 .rgbtn::before{content:'';width:18px;height:18px;flex:0 0 18px;background:var(--mute);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat}
 .rgbtn.ph,.rg-ph{color:#A99BA0}
+@media (max-width:360px){.rgbtn{padding:0 8px;gap:4px;font-size:15px}.rgbtn::before{display:none}}
 #rgModal{z-index:75}
 #rgModal .rg-box{width:min(420px,100%);gap:8px;padding:18px 16px}
 .rg-h{display:flex;align-items:center;justify-content:space-between}.rg-h b{font-size:18px}
@@ -1084,9 +1085,17 @@ tr.plan td.nmcell input{border-color:#EADBC0}
 .rg-sum{min-height:24px;text-align:center;font-weight:800;color:var(--rose-dark);font-size:15px}
 .rg-ft{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 .rg-ft button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;color:var(--ink)}
+.mv-qr{display:flex;justify-content:center}.mv-qr canvas{width:168px;height:168px}
+@media (max-width:520px){.fcard.night .fc-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;row-gap:2px;align-items:center}
+ .fcard.night .fc-h .tg{grid-row:1/3;grid-column:1}.fcard.night .fc-h .fc-t{grid-row:1/3;grid-column:2;min-width:0}
+ .fcard.night .fc-t b{word-break:keep-all}
+ .fcard.night .fc-h .fc-set{grid-row:1;grid-column:3;justify-self:end}.fcard.night .fc-h .tot{grid-row:2;grid-column:3;justify-self:end}}
+#mFile{font:inherit;font-size:15px;color:var(--mute)}#mFile::file-selector-button{min-height:44px;padding:0 16px;margin-right:10px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
 .rg-ft button.pri{background:var(--rose-dark);border-color:var(--rose-dark);color:#fff}
 .ev-own-ok{flex:1;align-self:center;font-size:14px;color:var(--ok,#5a8a5a);font-weight:700}
-#evOwnOn{align-items:center}
+#evOwnOn .sh-row{align-items:center}
+.ev-own-new{margin-top:8px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;padding:6px 0;cursor:pointer}
+.ev-own-code{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--sage-tint);border:1.5px solid var(--sage-border);display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}.ev-own-code b{font-size:17px;letter-spacing:.05em}.ev-own-code button{margin-left:auto;min-height:36px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer}
 #evOwnOff{flex:0 0 auto;min-height:40px;padding:0 16px}
 /* v62 搜尋 */
 .i-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
@@ -1608,10 +1617,12 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
       <div class="menu" id="menu">
         <button id="bSrch"><svg class="i-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>搜尋帳目、付款、行程</button>
         <button id="bNick"><i class="i i-user"></i>我是誰／修改我的名字</button>
+        <button id="bMove">帶到新手機</button>
         <button id="bExport">匯出／備份</button>
         <button id="bImport">匯入</button>
         <hr>
         <button id="bInstall"><i class="i i-install"></i>安裝到手機／電腦</button>
+        <button id="bOwn">擁有者模式</button>
         <hr>
         <button id="bSample">載入範本（會取代目前資料）</button>
         <button id="bClear" class="danger">全部清空</button>
@@ -1755,7 +1766,14 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
   <div class="ev-sec-t" id="evListT">點一下切換活動・往左滑可以刪除</div>
   <div id="evList" class="ev-list"></div>
   <details class="ev-join" id="evJoinBox"><summary>有朋友給的活動連結？</summary><div class="sh-row"><input id="evJoin" placeholder="貼上活動連結" inputmode="url" enterkeyhint="go" autocomplete="off"><button class="pri" id="evJoinGo">加入</button></div></details>
-  <details class="ev-join" id="evOwnBox"><summary id="evOwnSum">我是活動擁有者</summary><div class="sh-row" id="evOwnRow"><input id="evOwn" placeholder="輸入建立者碼" autocomplete="off" autocapitalize="characters" enterkeyhint="go"><button class="pri" id="evOwnGo">確定</button></div><div class="sh-row" id="evOwnOn" style="display:none"><span class="ev-own-ok">這台裝置看得到全部活動</span><button id="evOwnOff">取消</button></div></details>
+  <details class="ev-join" id="evOwnBox" style="display:none"><summary id="evOwnSum">我是活動擁有者</summary><div class="sh-row" id="evOwnRow"><input id="evOwn" placeholder="輸入建立者碼" autocomplete="off" autocapitalize="characters" enterkeyhint="go"><button class="pri" id="evOwnGo">確定</button></div><div id="evOwnOn" style="display:none"><div class="sh-row"><span class="ev-own-ok">這台裝置看得到全部活動</span><button id="evOwnOff">取消</button></div><button type="button" class="ev-own-new" id="evOwnNew">換一組新的建立者碼</button><div class="ev-own-code" id="evOwnCode" style="display:none"></div></div></details>
+</div></div>
+<div class="modal" id="moveModal"><div class="box share-box">
+  <div class="ev-h"><b>帶到新手機</b><button class="x" id="mvClose" title="關閉"><i class="i i-x"></i></button></div>
+  <div class="lbl">在新手機打開這個連結（或掃 QR Code），你的活動和「我是誰」就會一起帶過去。這個連結等於你的身分，只傳給自己。</div>
+  <div class="mv-qr" id="mvQR"></div>
+  <div class="sh-row"><input id="mvUrl" readonly><button class="pri" id="mvCopy">複製連結</button></div>
+  <div class="lbl">新手機是加到主畫面的 App：先複製連結，再到 App 的活動清單貼到「有朋友給的活動連結？」。</div>
 </div></div>
 <div class="modal" id="shareModal"><div class="box share-box">
   <div class="ev-h"><b>分享這個活動</b><button class="x" id="shClose" title="關閉"><i class="i i-x"></i></button></div>
@@ -1979,6 +1997,15 @@ async function flushAll(){
   }
 }
 let polling=false, ME='', PEERS=[], lastPoll=0, FLASH={}, initialLoad=true;
+// v67：帶到新手機（#move= 連結：同一個身分＋活動清單＋我是誰）
+function moveImport(raw){ const m=/#move=([A-Za-z0-9_-]+)/.exec(String(raw||'')); if(!m) return 0; let o=null;
+  try{ const b=m[1].replace(/-/g,'+').replace(/_/g,'/'); o=JSON.parse(decodeURIComponent(escape(atob(b)))) }catch(e){ return -1 }
+  if(!o||!/^[A-Za-z0-9_-]{4,40}$/.test(o.u||'')) return -1;
+  try{ localStorage.setItem('split-uid',o.u); let k=[]; try{k=JSON.parse(localStorage.getItem('split-gas-v3-known')||'[]')}catch(e){} (o.k||[]).forEach(id=>{ if(/^[A-Za-z0-9_-]{1,40}$/.test(id)&&!k.includes(id)) k.push(id) }); localStorage.setItem('split-gas-v3-known',JSON.stringify(k)); localStorage.setItem('split-gas-v3-known2','1'); localStorage.setItem('split-gas-v3-known3','1');
+    Object.entries(o.m||{}).forEach(([id,v])=>{ if(/^[A-Za-z0-9_-]{1,40}$/.test(id)&&!localStorage.getItem('split-gas-v3-me-'+id)) localStorage.setItem('split-gas-v3-me-'+id,String(v)) }); if(o.n&&!localStorage.getItem('split-gas-v3-nick')) localStorage.setItem('split-gas-v3-nick',String(o.n).slice(0,20));
+    localStorage.setItem('split-gas-v3-moved',String((o.k||[]).length)) }catch(e){ return -1 }
+  return (o.k||[]).length||1 }
+(()=>{ if(/#move=/.test(location.hash)){ moveImport(location.hash); history.replaceState(null,'',location.pathname+location.search) } try{ const mv=localStorage.getItem('split-gas-v3-moved'); if(mv!=null){ localStorage.removeItem('split-gas-v3-moved'); setTimeout(()=>{ try{toast('已帶過來：'+mv+' 個活動')}catch(e){} },3000) } }catch(e){} })();
 let UID=''; try{UID=localStorage.getItem('split-uid')||''}catch(e){} if(!UID){ UID=Date.now().toString(36)+Math.random().toString(36).slice(2,10); try{localStorage.setItem('split-uid',UID)}catch(e){} }
 function myInfo(){ const o={name:NICK, at:FOCUS, ev:EID, uid:UID}; if(OKEY) o.ok=OKEY; return o }
 // v65：建立者碼（只有活動擁有者知道）→ 這台裝置看得到全部活動
@@ -2823,7 +2850,7 @@ function openAlbum(){ ALB=true; renderAlbum(); $('#alb').classList.add('on'); do
 function closeAlb(){ ALB=false; $('#alb').classList.remove('on'); document.body.classList.remove('alb-open') }
 // 手機返回鍵／左滑返回：關掉最上層的視窗，而不是離開頁面（所有彈出視窗通用）
 const OV_CLOSE=[['#drv',()=>closeDrv()],['#phv',()=>closePhv()],['#alb',()=>closeAlb()],['.img-modal',el=>el.classList.remove('on')],['#buyPop',()=>buyClose()],['#fsheet',()=>closeSheet()],['#ovl',()=>closeOvl()],
-  ['#evModal',el=>{ if(!EID) return false; el.classList.remove('on') }],['#rgModal',()=>rgClose()],['#modal,#mdModal,#shareModal,#insModal,#hiModal,#srchModal',el=>el.classList.remove('on')]];
+  ['#evModal',el=>{ if(!EID) return false; el.classList.remove('on') }],['#rgModal',()=>rgClose()],['#moveModal',el=>el.classList.remove('on')],['#modal,#mdModal,#shareModal,#insModal,#hiModal,#srchModal',el=>el.classList.remove('on')]];
 const OV_OPEN=[]; let OV_SKIP=0;
 function ovCloser(el){ const c=OV_CLOSE.find(([q])=>el.matches(q)); return c?c[1]:null }
 new MutationObserver(ms=>{ ms.forEach(m=>{ const el=m.target; if(!el.matches||!ovCloser(el)) return; const on=el.classList.contains('on'), k=OV_OPEN.indexOf(el);
@@ -3834,9 +3861,9 @@ $('#evList').addEventListener('click',async e=>{ const row=e.target.closest('[da
     try{ await waitFlush(); await gas('deleteEvent',id,myInfo()); EVENTS=EVENTS.filter(x=>x.id!==id); EVEDIT=''; toast('已刪除活動');
       knownDel(id); if(id===EID){ const nx=evSorted()[0]; if(nx){ await openEvent(nx.id) } else { EID=''; S=blank(); $('#wrap').classList.add('noev'); renderAll() } }
       renderEvList(); $('#evNoneMsg').style.display=EVENTS.length?'none':''; if(!EVENTS.length) evNewOpen(true); renderEvBtn(); $('#evClose').style.display=EID?'':'none';
-    }catch(err){ toast('刪除失敗，請再試一次') } }
+    }catch(err){ toast(err&&err.server?err.message:'刪除失敗，請再試一次') } }
 });
-async function joinEvent(raw){ raw=String(raw||'').trim(); let id=''; try{ id=new URL(raw).searchParams.get('e')||'' }catch(e){} if(!id){ const m=/[?&]e=([A-Za-z0-9_-]+)/.exec(raw)||/^([A-Za-z0-9_-]{4,24})$/.exec(raw); id=m?m[1]:'' }
+async function joinEvent(raw){ raw=String(raw||'').trim(); if(/#move=/.test(raw)){ const n=moveImport(raw); if(n>0){ toast('帶過來了，重新整理中…'); setTimeout(()=>location.reload(),600) } else toast('這個連結看不懂'); return } let id=''; try{ id=new URL(raw).searchParams.get('e')||'' }catch(e){} if(!id){ const m=/[?&]e=([A-Za-z0-9_-]+)/.exec(raw)||/^([A-Za-z0-9_-]{4,24})$/.exec(raw); id=m?m[1]:'' }
   if(!id){ toast('看不懂這個連結，請貼上朋友傳的活動連結'); return }
   if(EVENTS.some(x=>x.id===id)&&(KNOWN||[]).includes(id)){ $('#evModal').classList.remove('on'); if(id!==EID) await openEvent(id); return }
   const btn=$('#evJoinGo'); btn.disabled=true;
@@ -3845,7 +3872,8 @@ async function joinEvent(raw){ raw=String(raw||'').trim(); let id=''; try{ id=ne
     knownAdd(id); if(!EVENTS.some(x=>x.id===id)) EVENTS.push({id,...d.data}); $('#evJoin').value=''; $('#evJoinBox').open=false; $('#evModal').classList.remove('on'); await openEvent(id); toast('已加入「'+(d.data.name||'')+'」') }
   catch(err){ toast('連不上網路，請稍後再試') } finally{ btn.disabled=false } }
 $('#evJoinGo').onclick=()=>joinEvent($('#evJoin').value);
-function paintOwn(){ const on=OWN&&!!OKEY; $('#evOwnRow').style.display=on?'none':''; $('#evOwnOn').style.display=on?'':'none'; $('#evOwnSum').textContent=on?'擁有者模式（看得到全部活動）':'我是活動擁有者' }
+let OWNSHOW=false;
+function paintOwn(){ const on=OWN&&!!OKEY; $('#evOwnBox').style.display=(on||OWNSHOW)?'':'none'; $('#evOwnRow').style.display=on?'none':''; $('#evOwnOn').style.display=on?'':'none'; $('#evOwnSum').textContent=on?'擁有者模式（看得到全部活動）':'我是活動擁有者' }
 async function setOwnerKey(k){ k=String(k||'').trim().toUpperCase().replace(/\s+/g,''); if(!k) return false;
   const btn=$('#evOwnGo'); btn.disabled=true;
   try{ await waitFlush(); const prev=OKEY; OKEY=k; const r=await gas('sync',0,myInfo(),EID,KNOWN||[]);
@@ -3857,6 +3885,18 @@ async function setOwnerKey(k){ k=String(k||'').trim().toUpperCase().replace(/\s+
     return true }
   catch(err){ OKEY=''; try{OKEY=localStorage.getItem(KEY+'-ok')||''}catch(e){} toast('連不上網路，請稍後再試'); return false } finally{ btn.disabled=false } }
 $('#evOwnGo').onclick=()=>setOwnerKey($('#evOwn').value);
+function moveLink(){ const m={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i)||''; if(k.indexOf(KEY+'-me-')===0&&k!==KEY+'-me-local') m[k.slice((KEY+'-me-').length)]=localStorage.getItem(k) } }catch(e){}
+  const ids=[...new Set([...(KNOWN||[]),...EVENTS.filter(isMineEv).map(e=>e.id)])]; const o={u:UID,k:ids,m,n:NICK||''};
+  const b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); return location.origin+location.pathname+'#move='+b }
+$('#bMove').onclick=()=>{ const u=moveLink(); $('#mvUrl').value=u; const q=$('#mvQR'); q.innerHTML=''; try{ const c=AKit.qrCanvas(u,{cell:6,level:'L',margin:0}); if(c) q.appendChild(c) }catch(e){} $('#moveModal').classList.add('on') };
+$('#mvClose').onclick=()=>$('#moveModal').classList.remove('on');
+$('#moveModal').addEventListener('click',e=>{ if(e.target.id==='moveModal') $('#moveModal').classList.remove('on') });
+$('#mvCopy').onclick=async()=>{ const u=$('#mvUrl').value; try{ if(navigator.share&&/iPhone|iPad|Android/.test(navigator.userAgent)) await navigator.share({url:u,title:'帶到新手機'}); else { await navigator.clipboard.writeText(u); toast('已複製，貼到新手機打開') } }catch(e){ try{ $('#mvUrl').select(); document.execCommand('copy'); toast('已複製') }catch(_){} } };
+$('#bOwn').onclick=()=>{ OWNSHOW=true; openEvModal(false); const b=$('#evOwnBox'); b.open=true; setTimeout(()=>{ b.scrollIntoView({block:'end',behavior:'smooth'}); if(!(OWN&&OKEY)) $('#evOwn').focus() },80) };
+$('#evOwnNew').onclick=async()=>{ const btn=$('#evOwnNew'); if(!confirmInline(btn,'換了之後，其他裝置要重新輸入新的碼。再按一次確定','確定換？')) return;
+  const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789', rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>A[x%A.length]).join(''); const nk=rnd(4)+'-'+rnd(4)+'-'+rnd(4);
+  btn.disabled=true; try{ await gas('setOwnerKey',myInfo(),nk); OKEY=nk; try{localStorage.setItem(KEY+'-ok',nk)}catch(e){} const c=$('#evOwnCode'); c.style.display=''; c.innerHTML=`新的建立者碼：<b>${nk}</b><button type="button" id="evOwnCp">複製</button>`; $('#evOwnCp').onclick=()=>{ try{navigator.clipboard.writeText(nk); toast('已複製')}catch(e){} }; toast('已換成新的建立者碼') }
+  catch(err){ toast(err&&err.server?err.message:'連不上網路，請稍後再試') } finally{ btn.disabled=false } };
 $('#evOwn').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); setOwnerKey($('#evOwn').value) } });
 $('#evOwnOff').onclick=()=>{ OKEY=''; OWN=false; try{localStorage.removeItem(KEY+'-ok')}catch(e){} EVENTS=EVENTS.filter(e=>(KNOWN||[]).includes(e.id)||e.id===EID||isMineEv(e)); paintOwn(); renderEvList(); toast('已關閉擁有者模式') };
 $('#evJoin').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); joinEvent(e.target.value) } });
@@ -3878,6 +3918,8 @@ const RG={who:'',s:'',e:'',y:0,m:0,step:0};
 function rgTxt(d){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); if(!m) return '<span class="rg-ph">選日期</span>'; const x=new Date(+m[1],+m[2]-1,+m[3]); return (+m[2])+'/'+(+m[3])+'（'+WK[x.getDay()]+'）' }
 function rgPaintNew(){ document.querySelectorAll('[data-rg="new"]').forEach(b=>{ const v=$(b.dataset.rgk==='s'?'#evNewS':'#evNewE').value; b.innerHTML=rgTxt(v); b.classList.toggle('ph',!v) }) }
 function rgYmd(y,m,d){ return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0') }
+function rgOpenOne(inp){ const v=inp.value||''; const ds=(typeof evDays==='function'&&EID)?evDays():[]; Object.assign(RG,{who:'one',inp,s:v,e:'',e0:'',step:0});
+  const base=v||ds[0]||ymdToday(); const m=/^(\d{4})-(\d{2})/.exec(base); RG.y=+m[1]; RG.m=+m[2]-1; $('#rgModal').classList.add('on'); rgRender() }
 function rgOpen(who,k){ let s='',e='';
   if(who==='new'){ s=$('#evNewS').value; e=$('#evNewE').value } else { const ev=EVENTS.find(x=>x.id===who); if(!ev) return; s=ev.s||''; e=ev.e||'' }
   Object.assign(RG,{who,s,e,e0:e,step:(k==='e'&&s)?1:0}); if(RG.step===0&&k==='s'){ /* 重新選：保留顯示，點第一下就換新的出發日 */ }
@@ -3890,23 +3932,32 @@ function rgRender(){ $('#rgMon').textContent=RG.y+' 年 '+(RG.m+1)+' 月'; const
     if(RG.s&&v===RG.s) c.push('st'); if(RG.e&&v===RG.e&&RG.s) c.push('en'); if(RG.s&&RG.e&&v>RG.s&&v<RG.e) c.push('in'); if(RG.s&&!RG.e&&v===RG.s) c.push('en');
     h+=`<button type="button" class="${c.join(' ')}" data-rgd="${v}"><span>${d}</span></button>` }
   $('#rgGrid').innerHTML=h;
-  $('#rgTip').textContent=RG.step===1?'再點回程日（同一天就再點一次）':'先點出發日，再點回程日';
+  $('#rgTip').textContent=RG.who==='one'?'點一下就選好':RG.step===1?'再點回程日（同一天就再點一次）':'先點出發日，再點回程日';
   const days=RG.s&&RG.e?Math.round((new Date(RG.e)-new Date(RG.s))/864e5)+1:0;
-  $('#rgSum').innerHTML=RG.s?(rgTxt(RG.s)+(RG.e?' → '+rgTxt(RG.e)+'・'+days+' 天':' → ？')):'' }
+  $('#rgSum').innerHTML=RG.who==='one'?(RG.s?rgTxt(RG.s):''):RG.s?(rgTxt(RG.s)+(RG.e?' → '+rgTxt(RG.e)+'・'+days+' 天':' → ？')):'' }
 function rgClose(){ $('#rgModal').classList.remove('on') }
-function rgApply(){ let s=RG.s, e=RG.e||(RG.e0&&RG.s&&RG.e0>=RG.s?RG.e0:RG.s);
+function rgApply(){ if(RG.who==='one'){ const i=RG.inp; if(i){ i.value=RG.s||''; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); rgSync(i) } rgClose(); return }
+  let s=RG.s, e=RG.e||(RG.e0&&RG.s&&RG.e0>=RG.s?RG.e0:RG.s);
   if(RG.who==='new'){ if(s&&!RG.e&&!(RG.e0&&RG.e0>=s)){ const n=daysOfName($('#evNew').value); e=n>1&&n<60?addDays(s,n-1):s } $('#evNewS').value=s; $('#evNewE').value=s?e:''; evEAuto=RG.e?'':e; rgPaintNew() }
   else { const ev=EVENTS.find(x=>x.id===RG.who); if(ev){ ev.s=s||''; ev.e=s?e:''; ev.d=evRange(ev.s,ev.e); put('events/'+ev.id,{s:ev.s,e:ev.e,d:ev.d}); renderEvList(); if(ev.id===EID) renderAll() } }
   rgClose() }
 $('#rgGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-rgd]'); if(!b) return; const v=b.dataset.rgd;
+  if(RG.who==='one'){ RG.s=v; rgRender(); setTimeout(rgApply,200); return }
   if(RG.step===0||!RG.s||v<RG.s){ RG.s=v; RG.e=''; RG.step=1; rgRender(); return }
   RG.e=v; RG.step=0; rgRender(); setTimeout(rgApply,280) });
 $('#rgPrev').onclick=()=>{ RG.m--; if(RG.m<0){RG.m=11;RG.y--} rgRender() };
 $('#rgNext').onclick=()=>{ RG.m++; if(RG.m>11){RG.m=0;RG.y++} rgRender() };
 $('#rgX').onclick=rgClose; $('#rgOk').onclick=rgApply;
-$('#rgClr').onclick=()=>{ RG.s='';RG.e='';RG.step=0; rgRender() };
+$('#rgClr').onclick=()=>{ RG.s='';RG.e='';RG.step=0; if(RG.who==='one'){ rgApply(); return } rgRender() };
 $('#rgModal').addEventListener('click',e=>{ if(e.target.id==='rgModal') rgClose() });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-rg]'); if(!b) return; e.preventDefault(); rgOpen(b.dataset.rg,b.dataset.rgk) });
+// 其他日期欄位（住宿那晚、行程、付款、分組）也改用同一個日曆
+function rgSync(inp){ const b=inp.previousElementSibling; if(b&&b.classList.contains('rg1')){ b.innerHTML=rgTxt(inp.value); b.classList.toggle('ph',!inp.value) } const fb=inp.closest('.fs-body'); if(fb) fb.querySelectorAll('[data-pdq],[data-cdq]').forEach(q=>q.classList.toggle('on',(q.dataset.pdq||q.dataset.cdq)===inp.value)) }
+function rgEnhance(root){ (root||document).querySelectorAll('input[type=date]:not([data-norg])').forEach(inp=>{ const b=document.createElement('button'); b.type='button'; b.className='rgbtn rg1'; inp.type='hidden'; inp.dataset.rgx='1'; inp.parentNode.insertBefore(b,inp); rgSync(inp) }) }
+document.addEventListener('click',e=>{ const b=e.target.closest('.rg1'); if(!b) return; const i=b.nextElementSibling; if(i&&i.dataset.rgx){ e.preventDefault(); rgOpenOne(i) } });
+['input','change'].forEach(t=>document.addEventListener(t,e=>{ const i=e.target; if(i&&i.dataset&&i.dataset.rgx) rgSync(i) },true));
+let rgMoT=0; new MutationObserver(()=>{ if(rgMoT) return; rgMoT=requestAnimationFrame(()=>{ rgMoT=0; if(document.querySelector('input[type=date]:not([data-norg])')) rgEnhance(document) }) }).observe(document.body,{childList:true,subtree:true});
+rgEnhance(document);
 // swipe month
 (()=>{ let x0=null; $('#rgGrid').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true}); $('#rgGrid').addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>50) (dx<0?$('#rgNext'):$('#rgPrev')).click() },{passive:true}) })();
 function evAutoEnd(){ const a=$('#evNewS').value, b=$('#evNewE'); if(!a) return; if(b.value&&b.value!==evEAuto&&b.value>=a) return; const n=daysOfName($('#evNew').value); b.value=n>1&&n<60?addDays(a,n-1):a; evEAuto=b.value; rgPaintNew() }
@@ -3960,7 +4011,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v66・2026.12.15';
+const APP_VER='v67・2026.12.15';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
