@@ -8,6 +8,7 @@ APP_VER 在 index.html，sw.js 的 CACHE 每版都要一起改。
 
 | 版本 | 日期 | 提交 | 重點 |
 |---|---|---|---|
+| v70 | 2026-12-23 | `SHA70` | 加到手機主畫面不再像清空（自動把身分和活動帶過去）；路線圖跨天那段也標交通方式；沒帳目的人不再寫「已結清」 |
 | v69 | 2026-12-15 | `ceb825d` | 可以放進旅遊小幫手裡面用（嵌入模式），給朋友版旅遊＋分帳合一 |
 | v68 | 2026-12-15 | `8ef9c6f` | 深色模式：更多 →「外觀」切換 跟著手機／淺色／深色 |
 | v67 | 2026-12-15 | `08d80a1` | 只有建立的人／擁有者能刪活動；擁有者模式移到「更多」、可自己換建立者碼；帶到新手機；住宿／行程／付款／分組日期也用新日曆；舊網址自動跳新版 |
@@ -65,6 +66,15 @@ APP_VER 在 index.html，sw.js 的 CACHE 每版都要一起改。
 | v15 | 2026-12-05 | `767bcca` | 結算細項收合、清空/載入範本要按兩次、待買分工圖與複製待買文字 |
 | v14 | 2026-12-05 | `8653120` | 第三輪：轉帳列表對齊、分組標題不斷行、修改紀錄標題、電腦版幣別寬度、版本號 |
 | v12.3 | 2026-12-05 | `8a30f20` | 加上路線插畫地圖（行程頁，可存成圖片） |
+
+## v70（2026-12-23）
+
+- 修好：在 Safari 用過之後「加到主畫面」，打開主畫面 App 看不到原本的活動。原因是 iPhone 主畫面 App 跟 Safari 的資料是分開存的。現在加到主畫面時會自動把你的身分、活動清單和名字一起帶過去。
+- 已經加過、還是空的人：主畫面 App 會出現「之前在 Safari 用過？」三個步驟和「貼上」按鈕（Safari 裡 更多 →「帶到新手機」→ 複製連結）。
+- 修好：行程路線圖從前一天最後一站到隔天第一站，填了交通方式（例如開車）卻沒標出來。行程清單和複製文字也一樣補上。旅遊小幫手的地圖也會跟著好。
+- 一張圖總整理／結算圖片、文字：還沒有任何帳目的人顯示「—」（文字是「還沒有帳目」），不再寫「已結清」。
+
+**給開發者**：主畫面帶資料三層：(1) manUpd()（renderEvBtn 時呼叫，300ms 防抖，嵌入模式和 IS_PWA 不做）把 link[rel=manifest] 換成 data: URL，start_url = moveLink({e:EID, ok:OKEY})（#move= 雜湊），id/scope = 目前資料夾；(2) 同時寫 cookie `split-mv`=movePayload({e})（不含建立者碼，path=目前資料夾，max-age 400 天，SameSite=Lax; Secure）— iOS 17.2+ 加到主畫面會複製 cookie；開頁時若 localStorage 沒有 split-uid 就從 cookie moveImport；(3) IS_PWA 且沒有活動時 #evPwa 卡片，pwaPaste() 讀剪貼簿交給 joinEvent。movePayload(x) 從 moveLink 拆出來（格式不變：base64url JSON {u,k,m,n} + 新的 e、ok）；moveImport 會設 split-gas-v3-ev／-ok（本機沒有才設），uid 相同時不再跳「已帶過來」。路線：plrow 與文字匯出不再跳過每天第一站的 leg；drawPlanMap 不再要求同一天；shared/akit-v1.js routeMap 跨天也畫 leg 標籤（相容 v1，只是多畫）。APP_VER v70，sw split-helper-v66。測試：pwa.py（manifest start_url、cookie 匯入、start_url 匯入）、legx.py（跨天標籤截圖）、clip.py 320/375/390＋DARK、tapall2 全狀態、sa2、edge、k14／k17／k18、mp_steps／2／4／5／8／9／11、emb_test。
 
 ## v69（2026-12-15）
 

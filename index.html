@@ -1605,6 +1605,11 @@ body.locked #addItem,body.locked #addCat,body.locked #addMem,body.locked #addNig
 /* v69：放進旅遊小幫手裡（?embed=1） */
 html.embed .topbar .brand,html.embed #evBtn,html.embed #bInstall,html.embed #bOwn,html.embed #bMove,html.embed #bSample,html.embed #bClear,html.embed #travelLink,html.embed #evOwnBox{display:none!important}
 html.embed .tb-right{margin-left:auto}
+
+/* v70 主畫面 App 帶資料 */
+.pwa-mv{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px;background:var(--card)}
+.pwa-mv b{font-size:16px}.pwa-mv ol{margin:8px 0 12px;padding-left:20px;font-size:14px;line-height:1.7;color:var(--mute)}
+.pwa-mv button{width:100%;height:44px}
 /*DARK-EXTRA*/html.dark{--bg:#161214;--ink:#E8E1E4;--mute:#A3989C;color-scheme:dark}html.dark body{background:var(--bg)}html.dark input::placeholder,html.dark textarea::placeholder{color:#857A7E}/*DARK-EXTRA-END*/
 </style>
 </head>
@@ -1754,6 +1759,7 @@ html.embed .tb-right{margin-left:auto}
 </div></div>
 <div class="modal" id="evModal"><div class="box ev-box">
   <div class="ev-h"><b>我的活動</b><button class="x" id="evClose" title="關閉"><i class="i i-x"></i></button></div>
+  <div class="pwa-mv" id="evPwa" style="display:none"><b>之前在 Safari 用過？</b><ol><li>用 Safari 打開分帳小幫手</li><li>右上「更多」→「帶到新手機」→「複製連結」</li><li>回到這裡按「貼上」</li></ol><button type="button" class="pri" id="pwaPaste">貼上</button></div>
   <div class="welc" id="evNoneMsg" style="display:none">
     <b class="welc-t">一起出去玩，錢交給它算</b>
     <div class="welc-l"><span class="welc-i c1"><i class="i i-share"></i></span><span><b>傳一個連結就能一起記</b><small>朋友不用下載、不用註冊，打開就能填</small></span></div>
@@ -1837,7 +1843,8 @@ html.embed .tb-right{margin-left:auto}
 <script>
 const TEMPLATE = {"title": "分帳", "members": [{"n": "聆聆", "a": 3, "k": 1, "w": null, "b": 0, "lw": null}, {"n": "欣潔", "a": 2, "k": 2, "w": null, "b": 0, "lw": null}, {"n": "DIDI", "a": 2, "k": 1, "w": null, "b": 0, "lw": null}, {"n": "安柏", "a": 2, "k": 2, "w": null, "b": 0, "lw": null}, {"n": "Leon", "a": 2, "k": 2, "w": null, "b": 0, "lw": null}, {"n": "B哥", "a": 2, "k": 2, "w": null, "b": 0, "lw": null}, {"n": "阿群", "a": 2, "k": 0, "w": null, "b": 0, "lw": null}, {"n": "BJ", "a": 1, "k": 0, "w": null, "b": 0, "lw": null}, {"n": "企鵝", "a": 1, "k": 0, "w": null, "b": 0, "lw": null}, {"n": "村哥", "a": 1, "k": 0, "w": null, "b": 0, "lw": null}, {"n": "東龍", "a": 1, "k": 0, "w": null, "b": 0, "lw": null}, {"n": "佑全", "a": 1, "k": 0, "w": null, "b": 0, "lw": null}], "cats": [{"name": "烤肉用品採購", "items": [{"n": "木炭", "q": "2", "u": "包", "p": "阿群", "f": "", "s": "賣場", "r": "阿群2小包"}, {"n": "烤網", "q": "6", "u": "個", "p": "聆聆", "f": "", "s": "頭份大全聯", "r": "阿群2小片"}, {"n": "烤肉醬", "q": "1", "u": "罐", "p": "聆聆", "f": "", "s": "金大鑫", "r": "跟11一起"}, {"n": "1.調味料-鹽、海鹽 2.胡椒鹽 3.奶油 4.檸檬5.台糖芥花油2L 6.糖1包", "q": "1", "u": "式", "p": "聆聆", "f": "", "s": "頭份大全聯/自家提供", "r": "奶油120、檸檬50、其他調味料約250"}, {"n": "食物剪(自家提供)、好奇寶寶濕巾3包、舒潔廚房韌易抽(1袋)", "q": "1", "u": "式", "p": "佑全", "f": "", "s": "全聯", "r": ""}, {"n": "廚房紙巾、鋁箔紙", "q": "1", "u": "式", "p": "BJ", "f": "", "s": "全聯", "r": ""}, {"n": "大垃圾袋", "q": "1", "u": "", "p": "__free", "f": "", "s": "", "r": ""}, {"n": "噴槍", "q": "1", "u": "", "p": "__free", "f": "", "s": "", "r": ""}, {"n": "抽取式衛生紙", "q": "3", "u": "包", "p": "BJ", "f": "", "s": "自家提供", "r": ""}, {"n": "夾子", "q": "10", "u": "支", "p": "聆聆", "f": "", "s": "", "r": ""}, {"n": "盤子、筷子、湯匙、竹籤、鋁箔盤、烤肉醬", "q": "1", "u": "式", "p": "聆聆", "f": "", "s": "", "r": "阿群贊助10人份"}, {"n": "免洗杯、免洗碗", "q": "1", "u": "式", "p": "DIDI", "f": "", "s": "", "r": "阿群贊助10人份"}, {"n": "木材(後續控窯用)", "q": "", "u": "", "p": "__free", "f": "", "s": "民宿", "r": ""}]}, {"name": "肉類", "items": [{"n": "豬里肌", "q": "3", "u": "斤", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "牛五花火鍋片", "q": "1", "u": "斤", "p": "DIDI", "f": "", "s": "MOMO超商取貨", "r": ""}, {"n": "雞腿排", "q": "3", "u": "斤", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "雞翅", "q": "2", "u": "斤", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "雞心", "q": "0.5", "u": "斤", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "豬梅花火鍋片", "q": "1", "u": "斤", "p": "DIDI", "f": "", "s": "MOMO超商取貨", "r": ""}, {"n": "牛小排燒烤片", "q": "1", "u": "盤", "p": "阿群", "f": "", "s": "好市多", "r": "預計2200-2500"}, {"n": "台畜香腸", "q": "2", "u": "袋", "p": "阿群", "f": "", "s": "好市多", "r": ""}, {"n": "牛肉麵食材、香魚、秋刀魚等", "q": "1", "u": "式", "p": "聆聆", "f": "", "s": "早市", "r": ""}]}, {"name": "蔬菜", "items": [{"n": "櫛瓜", "q": "4.X", "u": "斤", "p": "阿群", "f": "", "s": "台中建國市場", "r": "櫛瓜 150 75元/斤"}, {"n": "杏包菇", "q": "2", "u": "斤", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "美生菜（萵苣）", "q": "2", "u": "顆", "p": "阿群", "f": "", "s": "好市多", "r": ""}, {"n": "玉米", "q": "6", "u": "包", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "玉米筍", "q": "2", "u": "包", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "茭白筍", "q": "2", "u": "包", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "金針菇", "q": "0", "u": "包", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "絲瓜", "q": "2", "u": "條", "p": "阿群", "f": "", "s": "贊助", "r": ""}, {"n": "韓國奶油櫛瓜", "q": "4", "u": "條", "p": "DIDI", "f": "", "s": "團購", "r": ""}, {"n": "蔥", "q": "1", "u": "把", "p": "阿群", "f": "", "s": "台中建國市場", "r": "捲蔥肉捲"}, {"n": "青椒", "q": "1", "u": "斤", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}]}, {"name": "海鮮", "items": [{"n": "白蝦", "q": "4", "u": "盒", "p": "阿群", "f": "", "s": "台中建國市場", "r": "白蝦 22隻盒 250 220元/盒 "}, {"n": "蛤蜊", "q": "1", "u": "斤", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "吳郭魚", "q": "2", "u": "條", "p": "聆聆", "f": "", "s": "頭份早市", "r": ""}, {"n": "虱目魚丸", "q": "2", "u": "斤", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "海瑞貢丸", "q": "2", "u": "包", "p": "DIDI", "f": "", "s": "頭份大全聯", "r": "2包"}]}, {"name": "熟食", "items": [{"n": "米血", "q": "1", "u": "條", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "糯米腸", "q": "20", "u": "條", "p": "阿群", "f": "", "s": "台中建國市場", "r": "1、2、3、4 一起 365"}, {"n": "甜不辣", "q": "10", "u": "片", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "豆干", "q": "10", "u": "片", "p": "阿群", "f": "", "s": "台中建國市場", "r": ""}, {"n": "烤的棉花糖", "q": "1", "u": "包", "p": "聆聆", "f": "", "s": "自家", "r": ""}, {"n": "切達起司絲", "q": "1", "u": "包", "p": "B哥", "f": "", "s": "已購", "r": ""}, {"n": "脆皮燒肉", "q": "3.685", "u": "斤", "p": "DIDI", "f": "", "s": "", "r": ""}, {"n": "零食", "q": "1", "u": "式", "p": "聆聆", "f": "", "s": "", "r": ""}, {"n": "薯條2KG、雞塊1KG、雞皮1斤、豬耳朵1斤", "q": "1", "u": "式", "p": "DIDI", "f": "", "s": "MOMO超商取貨", "r": ""}, {"n": "布丁", "q": "0", "u": "個", "p": "阿群", "f": "", "s": "好事多", "r": ""}]}, {"name": "飲料、雜支", "items": [{"n": "冰塊", "q": "", "u": "", "p": "DIDI", "f": "", "s": "飲料店", "r": ""}, {"n": "飲料", "q": "30", "u": "杯", "p": "DIDI", "f": "", "s": "飲料店", "r": ""}, {"n": "白酒", "q": "3", "u": "瓶", "p": "聆聆", "f": "", "s": "", "r": ""}, {"n": "美日C：柳橙*2，葡萄*2", "q": "1", "u": "式", "p": "安柏", "f": "", "s": "", "r": ""}, {"n": "冰結", "q": "1", "u": "箱", "p": "安柏", "f": "", "s": "", "r": "佑全贊助兔子酒龐尼維爾檸檬酒一瓶(可用來調酒)"}, {"n": "18天", "q": "12", "u": "罐", "p": "安柏", "f": "", "s": "", "r": ""}, {"n": "可樂", "q": "2", "u": "罐", "p": "安柏", "f": "", "s": "", "r": ""}, {"n": "布丁", "q": "38", "u": "個", "p": "BJ", "f": "", "s": "頭份大全聯", "r": ""}]}, {"name": "第二天鍋碗瓢盆", "items": [{"n": "卡式爐", "q": "2", "u": "", "p": "B哥", "f": "", "s": "自家", "r": ""}, {"n": "鐵盤", "q": "1", "u": "", "p": "B哥", "f": "", "s": "自家", "r": ""}, {"n": "瓦斯罐", "q": "3", "u": "罐", "p": "DIDI", "f": "", "s": "上次剩的", "r": ""}]}], "nights": [{"name": "民宿（10/24–10/25 兩晚）", "rooms": [{"n": "聆聆 家庭房", "f": "", "m": ["聆聆"], "r": ""}, {"n": "欣潔 家庭房", "f": "", "m": ["欣潔"], "r": ""}, {"n": "DIDI 家庭房", "f": "", "m": ["DIDI"], "r": ""}, {"n": "安柏 家庭房", "f": "", "m": ["安柏"], "r": ""}, {"n": "Leon 家庭房", "f": "", "m": ["Leon"], "r": ""}, {"n": "B哥 家庭房", "f": "", "m": ["B哥"], "r": ""}, {"n": "阿群 家庭房", "f": "", "m": ["阿群"], "r": ""}, {"n": "多人房", "f": "", "m": ["BJ", "企鵝", "村哥", "東龍", "佑全"], "r": ""}]}], "kidF": 0.5, "babyF": 0, "kidL": 0.5, "babyL": 0.5, "pays": [{"t": "全額", "f": "", "p": "佑全", "d": "", "r": "民宿房費"}]};
 const KEY='split-gas-v3';
-const EMBED=document.documentElement.classList.contains('embed'); let EMB_THEME='';
+const EMBED=document.documentElement.classList.contains('embed');
+const IS_PWA=(()=>{ try{ return !!navigator.standalone||matchMedia('(display-mode: standalone)').matches }catch(e){ return false } })(); let EMB_THEME='';
 function toParent(m){ if(!EMBED) return; try{ parent.postMessage(Object.assign({src:'split'},m),location.origin) }catch(e){} }
 let EID='', EVENTS=[], APPURL='';
 const gp=p=>p.startsWith('events/')?p:`E${EID}/${p}`;
@@ -2010,11 +2017,13 @@ let polling=false, ME='', PEERS=[], lastPoll=0, FLASH={}, initialLoad=true;
 function moveImport(raw){ const m=/#move=([A-Za-z0-9_-]+)/.exec(String(raw||'')); if(!m) return 0; let o=null;
   try{ const b=m[1].replace(/-/g,'+').replace(/_/g,'/'); o=JSON.parse(decodeURIComponent(escape(atob(b)))) }catch(e){ return -1 }
   if(!o||!/^[A-Za-z0-9_-]{4,40}$/.test(o.u||'')) return -1;
-  try{ localStorage.setItem('split-uid',o.u); let k=[]; try{k=JSON.parse(localStorage.getItem('split-gas-v3-known')||'[]')}catch(e){} (o.k||[]).forEach(id=>{ if(/^[A-Za-z0-9_-]{1,40}$/.test(id)&&!k.includes(id)) k.push(id) }); localStorage.setItem('split-gas-v3-known',JSON.stringify(k)); localStorage.setItem('split-gas-v3-known2','1'); localStorage.setItem('split-gas-v3-known3','1');
+  let same=false; try{ same=localStorage.getItem('split-uid')===o.u }catch(e){}
+  try{ localStorage.setItem('split-uid',o.u); if(o.e&&/^[A-Za-z0-9_-]{1,40}$/.test(o.e)&&!localStorage.getItem('split-gas-v3-ev')) localStorage.setItem('split-gas-v3-ev',o.e); if(o.ok&&!localStorage.getItem('split-gas-v3-ok')) localStorage.setItem('split-gas-v3-ok',String(o.ok).slice(0,40)); let k=[]; try{k=JSON.parse(localStorage.getItem('split-gas-v3-known')||'[]')}catch(e){} (o.k||[]).forEach(id=>{ if(/^[A-Za-z0-9_-]{1,40}$/.test(id)&&!k.includes(id)) k.push(id) }); localStorage.setItem('split-gas-v3-known',JSON.stringify(k)); localStorage.setItem('split-gas-v3-known2','1'); localStorage.setItem('split-gas-v3-known3','1');
     Object.entries(o.m||{}).forEach(([id,v])=>{ if(/^[A-Za-z0-9_-]{1,40}$/.test(id)&&!localStorage.getItem('split-gas-v3-me-'+id)) localStorage.setItem('split-gas-v3-me-'+id,String(v)) }); if(o.n&&!localStorage.getItem('split-gas-v3-nick')) localStorage.setItem('split-gas-v3-nick',String(o.n).slice(0,20));
-    localStorage.setItem('split-gas-v3-moved',String((o.k||[]).length)) }catch(e){ return -1 }
+    if(!same) localStorage.setItem('split-gas-v3-moved',String((o.k||[]).length)) }catch(e){ return -1 }
   return (o.k||[]).length||1 }
-(()=>{ if(/#move=/.test(location.hash)){ moveImport(location.hash); history.replaceState(null,'',location.pathname+location.search) } try{ const mv=localStorage.getItem('split-gas-v3-moved'); if(mv!=null){ localStorage.removeItem('split-gas-v3-moved'); setTimeout(()=>{ try{toast('已帶過來：'+mv+' 個活動')}catch(e){} },3000) } }catch(e){} })();
+(()=>{ if(/#move=/.test(location.hash)){ moveImport(location.hash); history.replaceState(null,'',location.pathname+location.search) }
+  else try{ if(!localStorage.getItem('split-uid')){ const c=/(?:^|;\s*)split-mv=([A-Za-z0-9_-]+)/.exec(document.cookie); if(c) moveImport('#move='+c[1]) } }catch(e){} try{ const mv=localStorage.getItem('split-gas-v3-moved'); if(mv!=null){ localStorage.removeItem('split-gas-v3-moved'); setTimeout(()=>{ try{toast('已帶過來：'+mv+' 個活動')}catch(e){} },3000) } }catch(e){} })();
 let UID=''; try{UID=localStorage.getItem('split-uid')||''}catch(e){} if(!UID){ UID=Date.now().toString(36)+Math.random().toString(36).slice(2,10); try{localStorage.setItem('split-uid',UID)}catch(e){} }
 function myInfo(){ const o={name:NICK, at:FOCUS, ev:EID, uid:UID}; if(OKEY) o.ok=OKEY; return o }
 // v65：建立者碼（只有活動擁有者知道）→ 這台裝置看得到全部活動
@@ -2634,7 +2643,7 @@ function ovlImageSpec(C,K){
   return {title:`${title}｜結算`,sub:`${R.length} 組・${hc.t} 人・全部花費 ${CS()}${fmt(R.reduce((a,r)=>a+r.lodge+r.food,0))}`,w:620,blocks:[
     ...(X.length?[{type:'xfer',title:'誰要轉給誰',hint:`已完成 ${X.filter(x=>x.done).length}／${X.length} 筆`,items:X.map(x=>({from:x.from,to:x.to,amt:CS()+fmt(x.v),sub:NT(x.v),ok:x.done,note:x.note||''}))},...accBlk(X),{type:'gap',h:6}]:[]),...kBlk(C),
     {type:'table',cols:[{w:1.8,a:'l'},{w:1.6,a:'c'},{w:1.5,a:'r'},{w:1.5,a:'r'},{w:1.6,a:'r'},{w:1.6,a:'r'},{w:2.1,a:'r'}],head:['成員','人數','餐費','住宿','應攤','已付','結餘'],
-    rows:[...R.map(r=>{const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',ppl(r.m),fmt(r.food),fmt(r.lodge),{t:fmt(r.food+r.lodge),b:true},fmt(r.pd),b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:'已結清',c:'#8A7D83'}]}}),{cls:'foot',cells:['合計',hc.t+' 人',fmt(R.reduce((a,r)=>a+r.food,0)),fmt(R.reduce((a,r)=>a+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.food+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']},{cls:'foot',cells:['',{t:pplTotAKB(),b:false,c:'#7D7176'},'','','','','']}]}]} }
+    rows:[...R.map(r=>{const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',ppl(r.m),fmt(r.food),fmt(r.lodge),{t:fmt(r.food+r.lodge),b:true},fmt(r.pd),b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:(!Math.round(r.lodge)&&!Math.round(r.food)&&!Math.round(r.pd))?'—':'已結清',c:'#8A7D83'}]}}),{cls:'foot',cells:['合計',hc.t+' 人',fmt(R.reduce((a,r)=>a+r.food,0)),fmt(R.reduce((a,r)=>a+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.food+r.lodge,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']},{cls:'foot',cells:['',{t:pplTotAKB(),b:false,c:'#7D7176'},'','','','','']}]}]} }
 const pplAKB=m=>{const a=num(m.a),k=num(m.k),b=num(m.b); return [a?a+'大':'',k?k+'小':'',b?b+'幼':''].join('')||'0'};
 const pplTotAKB=()=>{const h=headCount(); return `${h.a}大${h.k}小${h.b}幼`};
 // 公費現金：用台幣換的外幣，扣掉公費付的（同幣別）
@@ -2890,7 +2899,7 @@ const mapUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComp
 let LASTPD='';
 const lodgeLbl=g=>{ const rs=roomsOf(g.id).map(r=>r.n||'').filter(Boolean).join('、'); return isDefNight(g.name)?(rs||'還沒排房間'):(g.name+(rs?'・'+rs:'')) };
 function plrow(p,sorting,first){ const meta=[p.loc,p.r].filter(Boolean); const phs=isLk(p)?[]:photosOf(p.id);
-  return `${!first&&hasLeg(p)?`<div class="pl-leg"><span class="pl-legl"></span>${gTag(p)?esc(gTag(p))+'・':''}${esc(legTxt(p))}</div>`:''}<div class="frow plrow${sorting?' sorting':''}" data-plid="${p.id}" role="button" tabindex="0"><span class="pl-t ${p.t?'':'none'}">${p.t?esc(p.t):'—'}</span><span class="fr-n"><b>${gTag(p)?`<span class="pl-g">${esc(gTag(p))}</span>`:''}${isLk(p)?'<i class="i i-lock pl-lk"></i>':''}${p.n?esc(p.n):'<span class="z">(未命名行程)</span>'}</b>${flTxt(p.fl)?`<em class="pl-fl"><i class="i i-up"></i>${esc(flTxt(p.fl))}</em>`:''}${offHit(p)?`<em class="pl-off"><i class="i i-warn"></i>星期${WKN[new Date(p.d+'T00:00').getDay()]}公休</em>`:''}${num(p.nt)>1?`<em class="pl-nt"><i class="i i-bed"></i>住 ${num(p.nt)} 晚${p.d?'・'+fmtD(addDays(p.d,num(p.nt)))+' 退房':''}</em>`:''}${meta.length?`<small>${p.loc?`<i class="i i-pin"></i>${esc(p.loc)}`:''}${p.loc&&p.r?'・':''}${esc(p.r||'')}</small>`:''}${p.al?`<button type="button" class="pl-drv noprint" data-drv="${p.id}"><i class="i i-pin"></i>給司機看</button>`:''}${phs.length?phStrip(phs):''}</span>${sorting?`<span class="pl-mv noprint"><button type="button" data-plmv="-1" aria-label="往上"><i class="i i-up"></i></button><button type="button" data-plmv="1" aria-label="往下"><i class="i i-up dn"></i></button></span>`:p.loc?`<a class="pl-map noprint" href="${mapUrl(p.loc)}" target="_blank" rel="noopener" title="在 Google 地圖打開"><i class="i i-map"></i><span>看地圖</span></a>`:'<span></span>'}</div>` }
+  return `${hasLeg(p)?`<div class="pl-leg"><span class="pl-legl"></span>${gTag(p)?esc(gTag(p))+'・':''}${esc(legTxt(p))}</div>`:''}<div class="frow plrow${sorting?' sorting':''}" data-plid="${p.id}" role="button" tabindex="0"><span class="pl-t ${p.t?'':'none'}">${p.t?esc(p.t):'—'}</span><span class="fr-n"><b>${gTag(p)?`<span class="pl-g">${esc(gTag(p))}</span>`:''}${isLk(p)?'<i class="i i-lock pl-lk"></i>':''}${p.n?esc(p.n):'<span class="z">(未命名行程)</span>'}</b>${flTxt(p.fl)?`<em class="pl-fl"><i class="i i-up"></i>${esc(flTxt(p.fl))}</em>`:''}${offHit(p)?`<em class="pl-off"><i class="i i-warn"></i>星期${WKN[new Date(p.d+'T00:00').getDay()]}公休</em>`:''}${num(p.nt)>1?`<em class="pl-nt"><i class="i i-bed"></i>住 ${num(p.nt)} 晚${p.d?'・'+fmtD(addDays(p.d,num(p.nt)))+' 退房':''}</em>`:''}${meta.length?`<small>${p.loc?`<i class="i i-pin"></i>${esc(p.loc)}`:''}${p.loc&&p.r?'・':''}${esc(p.r||'')}</small>`:''}${p.al?`<button type="button" class="pl-drv noprint" data-drv="${p.id}"><i class="i i-pin"></i>給司機看</button>`:''}${phs.length?phStrip(phs):''}</span>${sorting?`<span class="pl-mv noprint"><button type="button" data-plmv="-1" aria-label="往上"><i class="i i-up"></i></button><button type="button" data-plmv="1" aria-label="往下"><i class="i i-up dn"></i></button></span>`:p.loc?`<a class="pl-map noprint" href="${mapUrl(p.loc)}" target="_blank" rel="noopener" title="在 Google 地圖打開"><i class="i i-map"></i><span>看地圖</span></a>`:'<span></span>'}</div>` }
 function renderPlans(){ const box=$('#plans'); if(!box) return; document.body.classList.toggle('noplans',!(S.plans||[]).length); const days=[...new Set([...evDays(),...tripDays()])].sort(), ps=plansAll(), und=ps.filter(p=>!p.d);
   const dayCard=d=>{ const its=ps.filter(p=>p.d===d); const ng=nights().filter(g=>g.d===d), cs=cats().filter(c=>c.d===d); const n=dayNo(d);
     if(d&&!its.length&&!ng.length&&!cs.length) return `<div class="fcard pday pday-e"><div class="fc-h"><span class="pd-no">Day ${n}</span><b class="pd-d">${fmtD(d)}</b><span class="sp"></span><button type="button" class="pd-add noprint" data-pladd="${d}"><i class="i i-plus"></i>加行程</button></div></div>`;
@@ -2968,7 +2977,7 @@ function qrCanvas(text){ return AKit.qrCanvas(text,{cell:8}) }
 function planText(){ const days=tripDays(), ps=plansAll().map(pubP); let t=`【${S.title||'旅行'}｜行程】\n`;
   const add=d=>{ const its=ps.filter(p=>(p.d||'')===d); const ng=nights().filter(g=>g.d===d); if(!its.length&&!ng.length) return;
     t+=`\n${d?fmtD(d)+'　Day '+dayNo(d):'還沒排日期'}\n`; if(ng.length) t+=`🛏 住：${ng.map(lodgeLbl).join('、')}\n`;
-    its.forEach((p,i)=>{ if(i&&hasLeg(p)) t+=`　　↓ ${legTxt(p)}\n`; t+=`${p.t?p.t+'　':'・'}${gTag(p)?'【'+gTag(p)+'】':''}${p.n||'(未命名)'}${p.r?'（'+p.r+'）':''}\n`; if(flTxt(p.fl)) t+=`　　✈ ${flTxt(p.fl)}\n`; if(p.loc) t+=`　　📍${p.loc}\n　　${mapUrl(p.loc)}\n` }) };
+    its.forEach((p,i)=>{ if(hasLeg(p)) t+=`　　↓ ${legTxt(p)}\n`; t+=`${p.t?p.t+'　':'・'}${gTag(p)?'【'+gTag(p)+'】':''}${p.n||'(未命名)'}${p.r?'（'+p.r+'）':''}\n`; if(flTxt(p.fl)) t+=`　　✈ ${flTxt(p.fl)}\n`; if(p.loc) t+=`　　📍${p.loc}\n　　${mapUrl(p.loc)}\n` }) };
   days.forEach(add); add(''); return t.trim()+'\n' }
 document.addEventListener('click',e=>{ if(e.target.closest('#planTxt')){ copyText(planText(),'已複製行程，地圖連結在 LINE 裡可以直接點開') } });
 
@@ -3042,7 +3051,7 @@ function thReady(phs){ return Promise.all(phs.map(ph=>{ const im=thImg(ph); retu
 function drawPlanMap(bare,journal){ const days=tripDays();
   const stops=mapStops().map((s,i,arr)=>{ const ph=isLk(s.p)?[]:photosOf(s.p.id), prev=arr[i-1];
     return {day:s.di,k:s.k,dayLabel:`Day ${dayNo(s.d)}　${fmtD(s.d)}`,pill:s.p.t||'',name:(gTag(s.p)?'['+gTag(s.p)+'] ':'')+(s.p.n||'(未命名行程)'),sub:s.p.loc||'',
-      leg:prev&&prev.d===s.d&&hasLeg(s.p)?legTxt(s.p):'',photo:ph.length?{img:thImg(ph[0]),n:ph.length}:null} });
+      leg:prev&&hasLeg(s.p)?legTxt(s.p):'',photo:ph.length?{img:thImg(ph[0]),n:ph.length}:null} });
   return AKit.routeMap({W:600,bare,seed:EID||S.title||'map',seed0:7,stops,footer:'分帳小幫手',empty:'還沒有排日期的行程，排好後會畫出路線',
     title:(S.title||'旅行')+(journal?'｜旅遊札記':'｜路線地圖'),sub:days.length?`${fmtD(days[0])} ～ ${fmtD(days[days.length-1])}・共 ${days.length} 天`:''}) }
 // 旅遊小幫手：同一台裝置上如果有連到這個活動的旅程，就提供一鍵打開（兩個 App 在同一個網站底下，可以讀到彼此的資料）
@@ -3141,7 +3150,7 @@ function allImageSpec(C){ const h=headCount(), R=C.rows, X=transfers(R), D=S.don
   if(X.length) blocks.push({type:'xfer',title:'誰要轉給誰',hint:`已完成 ${X.filter(x=>x.done).length}／${X.length} 筆`,items:X.map(x=>({from:x.from,to:x.to,amt:CS()+fmt(x.v),sub:NT(x.v),ok:x.done,note:x.note||''}))},...accBlk(X));
   blocks.push(...kBlk(C));
   blocks.push({type:'gap',h:6},{type:'table',cols:[{w:1.7,a:'l'},{w:2.3,a:'c'},{w:1.7,a:'r'},{w:1.7,a:'r'},{w:2,a:'r'}],head:['成員','人數','應攤','已付','結餘'],
-    rows:[...R.map(r=>{ const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',{t:(num(r.m.a)+num(r.m.k)+num(r.m.b))+' 人',b:false,c:'#7D7176'},{t:fmt(r.lodge+r.food),b:true},{t:fmt(r.pd),b:false},b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:'已結清',c:'#8A7D83',b:false}]} }),
+    rows:[...R.map(r=>{ const b=Math.round(r.bal); return {cells:[r.m.n||'(未命名)',{t:(num(r.m.a)+num(r.m.k)+num(r.m.b))+' 人',b:false,c:'#7D7176'},{t:fmt(r.lodge+r.food),b:true},{t:fmt(r.pd),b:false},b>0?{t:'應付 '+fmt(b),c:'#B2475E',b:true}:b<0?{t:'應收 '+fmt(-b),c:'#4C6B55',b:true}:{t:(!Math.round(r.lodge)&&!Math.round(r.food)&&!Math.round(r.pd))?'—':'已結清',c:'#8A7D83',b:false}]} }),
       {cls:'foot',cells:['合計',h.t+' 人',fmt(R.reduce((a,r)=>a+r.lodge+r.food,0)),fmt(R.reduce((a,r)=>a+r.pd,0)),'']},{cls:'foot',cells:['',{t:pplTotAKB(),b:false,c:'#7D7176'},'','','']}]});
   const st=mapStops(); if(st.length) blocks.push({type:'img',title:'行程路線',cv:drawPlanMap(true)});
   const seen=new Set(), qi=st.filter(s=>s.p.loc&&!seen.has(s.p.loc)&&seen.add(s.p.loc)).map(s=>({cv:qrCanvas('https://maps.google.com/?q='+encodeURIComponent(s.p.loc)),hue:MHX[MAP_HUES[s.di%8]],tag:`Day ${dayNo(s.d)}・${s.k}`,time:s.p.t||'',name:s.p.n||'(未命名行程)',loc:s.p.loc}));
@@ -3578,7 +3587,7 @@ $('#bSample').onclick=()=>openModal('sample');
 function summaryText(){
   const {C,X}=renderSummary();
   let t=`【${S.title}】結算\n${S.ccy?`金額單位：${ccyName(S.ccy)}${S.rate?`（1 ${S.ccy} ≈ ${S.rate} 台幣）`:''}\n`:''}住宿 ${CS()}${fmt(C.lodgeTotal)}＋餐費・採購 ${CS()}${fmt(C.foodPool)}＝${CS()}${fmt(C.lodgeTotal+C.foodPool)}\n\n`;
-  C.rows.forEach(r=>{const b=Math.round(r.bal); t+=`${r.m.n||'(未命名)'}：應攤 ${fmt(r.lodge+r.food)}・已付 ${fmt(r.pd)} → ${b>0?'應付 '+CS()+fmt(b):b<0?'應收 '+CS()+fmt(-b):'已結清'}\n`});
+  C.rows.forEach(r=>{const b=Math.round(r.bal); t+=`${r.m.n||'(未命名)'}：應攤 ${fmt(r.lodge+r.food)}・已付 ${fmt(r.pd)} → ${b>0?'應付 '+CS()+fmt(b):b<0?'應收 '+CS()+fmt(-b):(!Math.round(r.lodge)&&!Math.round(r.food)&&!Math.round(r.pd))?'還沒有帳目':'已結清'}\n`});
   if(C.kon) t+=`\n公費（${mName(C.kh)} 保管）：收 ${CS()}${fmt(C.poolIn)}・用 ${CS()}${fmt(C.poolUsed)}・剩 ${CS()}${fmt(C.poolIn-C.poolUsed)}\n`;
   if(C.lodgePaid) t+=`\n住宿付款：${S.pays.filter(x=>x.p).map(x=>`${mName(x.p)} ${x.t} ${CS()}${fmt(fv(x).v)}`).join('、')}\n`;
   if(X.length){t+='\n轉帳：\n'; X.forEach(x=>t+=`${x.done?'✅':'⬜'} ${x.from} → ${x.to} ${CS()}${fmt(x.v)}${NT(x.v)?'（'+NT(x.v)+'）':''}${x.note?'（'+x.note+'）':''}\n`); const ac=[...new Set(X.filter(x=>!x.done&&payOf(x.to)).map(x=>x.to))]; if(ac.length) t+='\n收款帳號：\n'+ac.map(n=>`${n}：${payOf(n)}`).join('\n')+'\n' }
@@ -3789,7 +3798,7 @@ async function openEvent(id,seed){
 function eventGone(){ EID=''; S=blank(); $('#wrap').classList.add('noev'); renderAll(); openEvModal(true); toast('這個活動已被刪除'); toParent({type:'gone'}) }
 const evSorted=()=>EVENTS.slice().sort((a,b)=>num(b.o)-num(a.o));
 let EMB_LAST=null;
-function renderEvBtn(){ if(EMBED&&EID&&EID!==EMB_LAST&&!initialLoad){ EMB_LAST=EID; const e0=EVENTS.find(e=>e.id===EID); toParent({type:'eid',eid:EID,name:(e0&&e0.name)||S.title||''}) } const b=$('#evBtn'); if(!b) return; $('#bShare').style.display=(MODE==='shared'&&EID)?'':'none'; if(MODE!=='shared'){b.style.display='none';return} b.style.display=''; const ev=EVENTS.find(x=>x.id===EID); $('#evName0').textContent=ev?(ev.name||'(未命名活動)'):'選擇活動'; }
+function renderEvBtn(){ try{ manUpd() }catch(e){} if(EMBED&&EID&&EID!==EMB_LAST&&!initialLoad){ EMB_LAST=EID; const e0=EVENTS.find(e=>e.id===EID); toParent({type:'eid',eid:EID,name:(e0&&e0.name)||S.title||''}) } const b=$('#evBtn'); if(!b) return; $('#bShare').style.display=(MODE==='shared'&&EID)?'':'none'; if(MODE!=='shared'){b.style.display='none';return} b.style.display=''; const ev=EVENTS.find(x=>x.id===EID); $('#evName0').textContent=ev?(ev.name||'(未命名活動)'):'選擇活動'; }
 let EVEDIT='';
 function memSrcList(){ const out=[]; const ok=ms=>(ms||[]).filter(m=>m&&String(m.n||'').trim());
   if(EID&&S.members.length) out.push({id:EID,name:S.title||(curEv()||{}).name||'目前活動',ms:ok(members()),o:Infinity});
@@ -3797,7 +3806,7 @@ function memSrcList(){ const out=[]; const ok=ms=>(ms||[]).filter(m=>m&&String(m
   const seen=new Set(); return out.filter(x=>x.ms.length).sort((a,b)=>b.o-a.o).filter(x=>{ const k=x.ms.map(m=>m.n).sort().join('|'); if(seen.has(k)) return false; seen.add(k); return true }) }
 function evMemFill(){ const sel=$('#evMemSrc'); if(!sel) return; const L=memSrcList(); sel.innerHTML=`<option value="">從頭開始，之後再加</option>`+L.map(x=>`<option value="${esc(x.id)}">沿用「${esc(x.name)}」的 ${x.ms.length} 組：${esc(x.ms.slice(0,4).map(m=>m.n).join('、'))}${x.ms.length>4?'…':''}</option>`).join(''); sel.value=L.length?L[0].id:''; sel.closest('.ev-copy').style.display=L.length?'':'none' }
 function evNewOpen(on){ $('#evNewBox').style.display=on?'':'none'; $('#evAddBtn').style.display=on?'none':''; if(on){ $('#evCancel').style.display=EVENTS.length?'':'none'; evMemFill(); setTimeout(()=>$('#evNew').focus(),50) } }
-function openEvModal(force){ EVEDIT=''; paintOwn(); rgPaintNew(); renderEvList(); evNewOpen(!EVENTS.length); $('#evModal').classList.add('on'); $('#evClose').style.display=(force||!EID)?'none':''; $('#evNoneMsg').style.display=EVENTS.length?'none':''; }
+function openEvModal(force){ EVEDIT=''; paintOwn(); rgPaintNew(); renderEvList(); evNewOpen(!EVENTS.length); $('#evModal').classList.add('on'); $('#evClose').style.display=(force||!EID)?'none':''; $('#evNoneMsg').style.display=EVENTS.length?'none':''; $('#evPwa').style.display=(IS_PWA&&!EVENTS.length&&!EMBED)?'':'none'; }
 // ===== v17: 活動列表只顯示自己建立或打開過的 =====
 // v63: 每支手機只看得到「打開過的分享連結」和「自己建立的」活動（雲端也只回傳這些）
 let KNOWN=null;
@@ -3819,7 +3828,7 @@ function knownInit(want,hasUrl){ try{ KNOWN=JSON.parse(localStorage.getItem(KEY+
   if(hasUrl&&want&&!KNOWN.includes(want)) KNOWN.push(want);
   knownSave() }
 function knownOwn(){ EVENTS.forEach(e=>{ if(isMineEv(e)) knownAdd(e.id) }) }
-function renderEvList(){
+function renderEvList(){ { const pw=$('#evPwa'); if(pw) pw.style.display=(IS_PWA&&!EVENTS.length&&!EMBED)?'':'none' }
   const es=evSorted().filter(e=>OWN||(KNOWN&&KNOWN.includes(e.id))||e.id===EID||isMineEv(e));
   $('#evListT').style.display=es.length?'':'none';
   $('#evList').innerHTML=es.map(e=>{ const cur=e.id===EID, ed=EVEDIT===e.id, nm=e.name||'(未命名活動)';
@@ -3897,9 +3906,23 @@ async function setOwnerKey(k){ k=String(k||'').trim().toUpperCase().replace(/\s+
     return true }
   catch(err){ OKEY=''; try{OKEY=localStorage.getItem(KEY+'-ok')||''}catch(e){} toast('連不上網路，請稍後再試'); return false } finally{ btn.disabled=false } }
 $('#evOwnGo').onclick=()=>setOwnerKey($('#evOwn').value);
-function moveLink(){ const m={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i)||''; if(k.indexOf(KEY+'-me-')===0&&k!==KEY+'-me-local') m[k.slice((KEY+'-me-').length)]=localStorage.getItem(k) } }catch(e){}
-  const ids=[...new Set([...(KNOWN||[]),...EVENTS.filter(isMineEv).map(e=>e.id)])]; const o={u:UID,k:ids,m,n:NICK||''};
-  const b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); return location.origin+location.pathname+'#move='+b }
+function moveLink(x){ return location.origin+location.pathname+'#move='+movePayload(x) }
+function movePayload(x){ const m={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i)||''; if(k.indexOf(KEY+'-me-')===0&&k!==KEY+'-me-local') m[k.slice((KEY+'-me-').length)]=localStorage.getItem(k) } }catch(e){}
+  const ids=[...new Set([...(KNOWN||[]),...EVENTS.filter(isMineEv).map(e=>e.id)])]; const o=Object.assign({u:UID,k:ids,m,n:NICK||''},x||{});
+  const b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); return b }
+// v70：加到主畫面時把身分、活動清單一起帶過去（iPhone 主畫面 App 跟 Safari 的資料是分開的）
+let MAN_T=0, MAN_URL='';
+function manUpd(){ if(EMBED||IS_PWA) return; clearTimeout(MAN_T); MAN_T=setTimeout(()=>{ try{
+  const base=location.origin+location.pathname, ab=f=>new URL(f,base).href; const x={}; if(EID) x.e=EID; if(OKEY) x.ok=OKEY;
+  const man={id:base,name:'分帳小幫手',short_name:'分帳小幫手',lang:'zh-Hant',start_url:moveLink(x),scope:base,display:'standalone',orientation:'portrait',background_color:'#F6F3F2',theme_color:'#3F363A',
+    icons:[{src:ab('icons/icon-192.png'),sizes:'192x192',type:'image/png'},{src:ab('icons/icon-512.png'),sizes:'512x512',type:'image/png'},{src:ab('icons/maskable-512.png'),sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+  const u='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man)); if(u===MAN_URL) return; MAN_URL=u;
+  const l=document.querySelector('link[rel=manifest]'); if(l) l.href=u;
+  // iOS 17.2+ 加到主畫面會把 cookie 複製過去 → 主畫面 App 第一次打開時用它接回身分和活動清單（不含建立者碼）
+  const ck=movePayload(EID?{e:EID}:{}); if(ck.length<3800) document.cookie='split-mv='+ck+';path='+location.pathname.replace(/[^/]*$/,'')+';max-age=34560000;SameSite=Lax;Secure' }catch(e){} },300) }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) manUpd() });
+async function pwaPaste(){ let t=''; try{ t=await navigator.clipboard.readText() }catch(e){} if(t&&/#move=|[?&]e=/.test(t)) return joinEvent(t); const b=$('#evJoinBox'); b.open=true; $('#evJoin').focus(); toast('把剛剛複製的連結貼在這裡') }
+$('#pwaPaste').onclick=pwaPaste;
 $('#bMove').onclick=()=>{ const u=moveLink(); $('#mvUrl').value=u; const q=$('#mvQR'); q.innerHTML=''; try{ const c=AKit.qrCanvas(u,{cell:6,level:'L',margin:0}); if(c) q.appendChild(c) }catch(e){} $('#moveModal').classList.add('on') };
 $('#mvClose').onclick=()=>$('#moveModal').classList.remove('on');
 $('#moveModal').addEventListener('click',e=>{ if(e.target.id==='moveModal') $('#moveModal').classList.remove('on') });
@@ -4037,7 +4060,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v69・2026.12.15';
+const APP_VER='v70・2026.12.23';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
