@@ -8,6 +8,7 @@ APP_VER 在 index.html，sw.js 的 CACHE 每版都要一起改。
 
 | 版本 | 日期 | 提交 | 重點 |
 |---|---|---|---|
+| v71 | 2026-12-23 | `SHA71` | 連到旅遊小幫手旅程的活動：行程、口袋名單、票券在旅遊編輯；外觀跟著旅遊；旅遊的搬家連結也能貼進分帳 |
 | v70 | 2026-12-23 | `1145336` | 加到手機主畫面不再像清空（自動把身分和活動帶過去）；路線圖跨天那段也標交通方式；沒帳目的人不再寫「已結清」 |
 | v69 | 2026-12-15 | `ceb825d` | 可以放進旅遊小幫手裡面用（嵌入模式），給朋友版旅遊＋分帳合一 |
 | v68 | 2026-12-15 | `8ef9c6f` | 深色模式：更多 →「外觀」切換 跟著手機／淺色／深色 |
@@ -66,6 +67,15 @@ APP_VER 在 index.html，sw.js 的 CACHE 每版都要一起改。
 | v15 | 2026-12-05 | `767bcca` | 結算細項收合、清空/載入範本要按兩次、待買分工圖與複製待買文字 |
 | v14 | 2026-12-05 | `8653120` | 第三輪：轉帳列表對齊、分組標題不斷行、修改紀錄標題、電腦版幣別寬度、版本號 |
 | v12.3 | 2026-12-05 | `8a30f20` | 加上路線插畫地圖（行程頁，可存成圖片） |
+
+## v71（2026-12-23）
+
+- 活動有連到旅遊小幫手的旅程時，行程頁上方出現「行程在旅遊小幫手編輯」。行程、口袋名單、票券在分帳這邊只看不改，點了會直接打開旅遊小幫手。在旅遊裡打開的分帳，會切到旅遊的行程頁。
+- 這類活動的時差／緊急電話卡改成只在旅遊顯示。資料都沒有刪，旅遊那邊看得到全部。
+- 外觀：分帳沒有單獨設定時，會跟著旅遊小幫手的外觀。
+- 旅遊小幫手的搬家連結也能直接貼進分帳。
+
+**給開發者**：meta/main 新欄位 tr = {t:旅程id, at} 由旅遊寫入（'' = 取消連結），S.tr。LINKED() = S.tr.t 或同源 travel-helper-v1 有 trip.eid===EID。LINKED 時：body.trlinked 隱藏 #addPlan、[data-pladd]、[data-plsort]、[data-pkadd]、[data-tkadd]、行程說明；capture click 攔下行程列、空白天、口袋名單／票券列與投票 → trEdit()；openSheet 對 plan／pocket／tix 改呼叫 trEdit()；renderTinfo 清空。trEdit()：嵌入時 postMessage {type:'editPlan'}，否則開 ../Travel-Plan/?trip=<tr.t>&e=<EID>。themeGet：split-theme → travel-helper-theme → auto（head 腳本同）。moveImport／joinEvent／開頁接受 [#&]move=<payload>（旅遊連結 #…&move=）。APP_VER v71，sw split-helper-v67。測試：tools/lnk.py（連結前後按鈕、導向網址、openSheet 轉向、主題、旅遊格式搬家碼）、clip 390＋深色、mp_steps2／8、pwa、k17。
 
 ## v70（2026-12-23）
 

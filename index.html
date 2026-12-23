@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3F363A">
-<script>(function(){try{var q=new URLSearchParams(location.search),E=q.has('embed')&&window.parent!==window;if(E)document.documentElement.classList.add('embed');var t=(E&&q.get('theme'))||localStorage.getItem('split-theme')||'auto';var d=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark')}catch(e){}})()</script>
+<script>(function(){try{var q=new URLSearchParams(location.search),E=q.has('embed')&&window.parent!==window;if(E)document.documentElement.classList.add('embed');var t=(E&&q.get('theme'))||localStorage.getItem('split-theme')||localStorage.getItem('travel-helper-theme')||'auto';var d=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark')}catch(e){}})()</script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1610,6 +1610,10 @@ html.embed .tb-right{margin-left:auto}
 .pwa-mv{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px;background:var(--card)}
 .pwa-mv b{font-size:16px}.pwa-mv ol{margin:8px 0 12px;padding-left:20px;font-size:14px;line-height:1.7;color:var(--mute)}
 .pwa-mv button{width:100%;height:44px}
+
+/* v71 連到旅程：這裡只看 */
+body.trlinked #sec-plan #addPlan,body.trlinked #sec-plan [data-pladd],body.trlinked #plans [data-plsort],body.trlinked #pocket [data-pkadd],body.trlinked #tixBox [data-tkadd],body.trlinked #sec-plan .tip{display:none!important}
+button.tvlink{width:100%;font:inherit;text-align:left;cursor:pointer}
 /*DARK-EXTRA*/html.dark{--bg:#161214;--ink:#E8E1E4;--mute:#A3989C;color-scheme:dark}html.dark body{background:var(--bg)}html.dark input::placeholder,html.dark textarea::placeholder{color:#857A7E}/*DARK-EXTRA-END*/
 </style>
 </head>
@@ -2014,7 +2018,7 @@ async function flushAll(){
 }
 let polling=false, ME='', PEERS=[], lastPoll=0, FLASH={}, initialLoad=true;
 // v67：帶到新手機（#move= 連結：同一個身分＋活動清單＋我是誰）
-function moveImport(raw){ const m=/#move=([A-Za-z0-9_-]+)/.exec(String(raw||'')); if(!m) return 0; let o=null;
+function moveImport(raw){ const m=/[#&]move=([A-Za-z0-9_-]+)/.exec(String(raw||'')); if(!m) return 0; let o=null;
   try{ const b=m[1].replace(/-/g,'+').replace(/_/g,'/'); o=JSON.parse(decodeURIComponent(escape(atob(b)))) }catch(e){ return -1 }
   if(!o||!/^[A-Za-z0-9_-]{4,40}$/.test(o.u||'')) return -1;
   let same=false; try{ same=localStorage.getItem('split-uid')===o.u }catch(e){}
@@ -2022,7 +2026,7 @@ function moveImport(raw){ const m=/#move=([A-Za-z0-9_-]+)/.exec(String(raw||''))
     Object.entries(o.m||{}).forEach(([id,v])=>{ if(/^[A-Za-z0-9_-]{1,40}$/.test(id)&&!localStorage.getItem('split-gas-v3-me-'+id)) localStorage.setItem('split-gas-v3-me-'+id,String(v)) }); if(o.n&&!localStorage.getItem('split-gas-v3-nick')) localStorage.setItem('split-gas-v3-nick',String(o.n).slice(0,20));
     if(!same) localStorage.setItem('split-gas-v3-moved',String((o.k||[]).length)) }catch(e){ return -1 }
   return (o.k||[]).length||1 }
-(()=>{ if(/#move=/.test(location.hash)){ moveImport(location.hash); history.replaceState(null,'',location.pathname+location.search) }
+(()=>{ if(/[#&]move=/.test(location.hash)){ moveImport(location.hash); history.replaceState(null,'',location.pathname+location.search) }
   else try{ if(!localStorage.getItem('split-uid')){ const c=/(?:^|;\s*)split-mv=([A-Za-z0-9_-]+)/.exec(document.cookie); if(c) moveImport('#move='+c[1]) } }catch(e){} try{ const mv=localStorage.getItem('split-gas-v3-moved'); if(mv!=null){ localStorage.removeItem('split-gas-v3-moved'); setTimeout(()=>{ try{toast('已帶過來：'+mv+' 個活動')}catch(e){} },3000) } }catch(e){} })();
 let UID=''; try{UID=localStorage.getItem('split-uid')||''}catch(e){} if(!UID){ UID=Date.now().toString(36)+Math.random().toString(36).slice(2,10); try{localStorage.setItem('split-uid',UID)}catch(e){} }
 function myInfo(){ const o={name:NICK, at:FOCUS, ev:EID, uid:UID}; if(OKEY) o.ok=OKEY; return o }
@@ -2056,7 +2060,7 @@ function applyDocs(docs){
     if(!g.startsWith(pre)) return;
     const [col,id]=g.slice(pre.length).split('/');
     const mine=!!(d.be&&ME&&d.be===ME);
-    if(col==='meta'){ if(d.data){ for(const k of ['kidF','babyF','kidL','babyL','done','pso','ccy','rate','xm','xh','kh','kc','ccy2','rate2','d2','kx']) if(d.data[k]!==undefined&&d.data[k]!==null) S[k]=d.data[k]; if(d.data.kid!==undefined&&d.data.kidF===undefined){S.kidF=d.data.kid} changed++ } return }
+    if(col==='meta'){ if(d.data){ for(const k of ['kidF','babyF','kidL','babyL','done','pso','ccy','rate','xm','xh','kh','kc','ccy2','rate2','d2','kx','tr']) if(d.data[k]!==undefined&&d.data[k]!==null) S[k]=d.data[k]; if(d.data.kid!==undefined&&d.data.kidF===undefined){S.kidF=d.data.kid} changed++ } return }
     const arr=S[col]; if(!arr) return; const k=arr.findIndex(x=>x.id===id);
     const nd=d.data?{id,...d.data}:null;
     if(!initialLoad&&!mine&&nd) FLASH[id]=Date.now();
@@ -2322,7 +2326,7 @@ function fsEnsure(){ let s=$('#fsheet'); if(!s){ const bg=document.createElement
 function fsHide(){ const s=$('#fsheet'); if(s) s.classList.remove('on'); const b=$('#fsBg'); if(b) b.classList.remove('on'); document.body.classList.remove('noscroll') }
 // 新增中的表單：「刪除」改叫「取消」
 function fsFix(s){ if(!FS||!FS.isNew) return; s.querySelectorAll('.fs-del').forEach(b=>{ b.innerHTML='<i class="i i-x"></i>取消'; b.classList.add('cancel') }) }
-function openSheet(k,id,isNew){ if(lockGuard()) return; FS={k,id,isNew:!!isNew}; const s=fsEnsure(); s.dataset.k=k; s.innerHTML=sheetHtml(); fsFix(s); $('#fsBg').classList.add('on'); s.classList.add('on'); document.body.classList.add('noscroll'); if(isNew) setTimeout(()=>{ const f=s.querySelector('[data-autofocus]'); if(f){ f.focus(); if(f.value&&f.select) f.select() } },80) }
+function openSheet(k,id,isNew){ if(LINKED()&&['plan','pocket','tix'].includes(k)){ trEdit(); return } if(lockGuard()) return; FS={k,id,isNew:!!isNew}; const s=fsEnsure(); s.dataset.k=k; s.innerHTML=sheetHtml(); fsFix(s); $('#fsBg').classList.add('on'); s.classList.add('on'); document.body.classList.add('noscroll'); if(isNew) setTimeout(()=>{ const f=s.querySelector('[data-autofocus]'); if(f){ f.focus(); if(f.value&&f.select) f.select() } },80) }
 function closeSheet(){ if(!FS) return; const was=FS; FS=null; fsHide();
   if(was.k==='item'){ const it=S.items.find(x=>x.id===was.id); if(it&&was.isNew&&!String(it.n||'').trim()&&!String(it.f||'').trim()&&!it.p){ S.items=S.items.filter(x=>x!==it); remove('items/'+it.id) } }
   if(was.k==='room'){ const r=S.rooms.find(x=>x.id===was.id); if(r&&was.isNew&&!String(r.n||'').trim()&&!String(r.f||'').trim()&&!(r.m||[]).length){ S.rooms=S.rooms.filter(x=>x!==r); remove('rooms/'+r.id) } }
@@ -2775,7 +2779,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-tkdel]')){ offerUndo(`票券「${x.n||''}」`,[snap('tix',x)]); S.tix=S.tix.filter(p=>p!==x); remove('tix/'+x.id); FS=null; fsHide(); renderTix(); return } });
 document.addEventListener('input',e=>{ const t=e.target.closest('[data-tk]'); if(!t||!FS||FS.k!=='tix') return; const x=(S.tix||[]).find(p=>p.id===FS.id); if(!x) return; x[t.dataset.tk]=t.value; put('tix/'+x.id,{[t.dataset.tk]:t.value}); renderTix() });
 // 時差＋緊急電話
-function renderTinfo(){ const b=$('#tinfo'); if(!b) return; const c=ctryOf(); if(!c){ b.innerHTML=''; return } const tz=ctryTz(c);
+function renderTinfo(){ const b=$('#tinfo'); if(!b) return; if(LINKED()){ b.innerHTML=''; return } const c=ctryOf(); if(!c){ b.innerHTML=''; return } const tz=ctryTz(c);
   const tm=z=>{ try{ return new Intl.DateTimeFormat('zh-TW',{timeZone:z,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()) }catch(e){ return '' } };
   const off=z=>{ try{ const d=new Date(); const f=x=>new Date(d.toLocaleString('en-US',{timeZone:x})); return Math.round((f(z)-f('Asia/Taipei'))/36e5*2)/2 }catch(e){ return 0 } };
   const h=off(tz); const tel=(n,l)=>`<a class="ti-tel" href="tel:${n.replace(/[^+\d]/g,'')}"><small>${l}</small><b>${n}</b></a>`;
@@ -3056,7 +3060,15 @@ function drawPlanMap(bare,journal){ const days=tripDays();
     title:(S.title||'旅行')+(journal?'｜旅遊札記':'｜路線地圖'),sub:days.length?`${fmtD(days[0])} ～ ${fmtD(days[days.length-1])}・共 ${days.length} 天`:''}) }
 // 旅遊小幫手：同一台裝置上如果有連到這個活動的旅程，就提供一鍵打開（兩個 App 在同一個網站底下，可以讀到彼此的資料）
 function travelTrip(){ try{ const d=JSON.parse(localStorage.getItem('travel-helper-v1')||'null'); return d&&Array.isArray(d.trips)?d.trips.find(t=>t&&t.eid===EID&&!t.del):null }catch(e){ return null } }
-function renderTravelLink(){ const box=$('#travelLink'); if(!box) return; const t=EID&&travelTrip();
+// v71：連到旅遊小幫手旅程的活動 → 行程、口袋名單、票券、時差緊急電話都在旅遊編輯（資料不動，這裡只看）
+function LINKED(){ return !!(EID&&((S.tr&&S.tr.t)||travelTrip())) }
+function trEdit(){ if(EMBED){ toParent({type:'editPlan'}); return } const t=(S.tr&&S.tr.t)||((travelTrip()||{}).id)||''; location.href='../Travel-Plan/?'+(t?'trip='+encodeURIComponent(t)+'&':'')+'e='+encodeURIComponent(EID) }
+document.addEventListener('click',e=>{ if(!LINKED()) return; const t=e.target; if(t.closest('.pl-map,a[href],[data-trgo]')) return;
+  if(t.closest('#sec-plan #addPlan,#sec-plan [data-pladd],#plans [data-plid],#plans .pday-e,#pocket [data-pkid],#pocket [data-pkadd],#pocket [data-pkday],#pocket [data-pkv],#tixBox [data-tkid],#tixBox [data-tkadd],#tixBox [data-tkd]')){ e.preventDefault(); e.stopPropagation(); trEdit() } },true);
+document.addEventListener('click',e=>{ if(e.target.closest('[data-trgo]')) trEdit() });
+function renderTravelLink(){ const box=$('#travelLink'); if(!box) return; document.body.classList.toggle('trlinked',LINKED());
+  if(LINKED()){ box.innerHTML=`<button type="button" class="tvlink trl noprint" data-trgo><i class="i i-map"></i><span><b>行程在旅遊小幫手編輯</b><small>口袋名單、票券、照片也在那裡</small></span><i class="i i-up rt"></i></button>`; return }
+  const t=EID&&travelTrip();
   box.innerHTML=t?`<a class="tvlink noprint" href="../Travel-Plan/?trip=${encodeURIComponent(t.id)}"><i class="i i-map"></i><span><b>在旅遊小幫手打開「${esc(t.name||S.title||'這趟')}」</b><small>私人預算、行李清單、只有你看得到的行程</small></span><i class="i i-up rt"></i></a>`:'' }
 let MAPSIG='';
 function renderPlanMap(){ const box=$('#planMap'); if(!box) return; const st=mapStops();
@@ -3884,7 +3896,7 @@ $('#evList').addEventListener('click',async e=>{ const row=e.target.closest('[da
       renderEvList(); $('#evNoneMsg').style.display=EVENTS.length?'none':''; if(!EVENTS.length) evNewOpen(true); renderEvBtn(); $('#evClose').style.display=EID?'':'none';
     }catch(err){ toast(err&&err.server?err.message:'刪除失敗，請再試一次') } }
 });
-async function joinEvent(raw){ raw=String(raw||'').trim(); if(/#move=/.test(raw)){ const n=moveImport(raw); if(n>0){ toast('帶過來了，重新整理中…'); setTimeout(()=>location.reload(),600) } else toast('這個連結看不懂'); return } let id=''; try{ id=new URL(raw).searchParams.get('e')||'' }catch(e){} if(!id){ const m=/[?&]e=([A-Za-z0-9_-]+)/.exec(raw)||/^([A-Za-z0-9_-]{4,24})$/.exec(raw); id=m?m[1]:'' }
+async function joinEvent(raw){ raw=String(raw||'').trim(); if(/[#&]move=/.test(raw)){ const n=moveImport(raw); if(n>0){ toast('帶過來了，重新整理中…'); setTimeout(()=>location.reload(),600) } else toast('這個連結看不懂'); return } let id=''; try{ id=new URL(raw).searchParams.get('e')||'' }catch(e){} if(!id){ const m=/[?&]e=([A-Za-z0-9_-]+)/.exec(raw)||/^([A-Za-z0-9_-]{4,24})$/.exec(raw); id=m?m[1]:'' }
   if(!id){ toast('看不懂這個連結，請貼上朋友傳的活動連結'); return }
   if(EVENTS.some(x=>x.id===id)&&(KNOWN||[]).includes(id)){ $('#evModal').classList.remove('on'); if(id!==EID) await openEvent(id); return }
   const btn=$('#evJoinGo'); btn.disabled=true;
@@ -3921,7 +3933,7 @@ function manUpd(){ if(EMBED||IS_PWA) return; clearTimeout(MAN_T); MAN_T=setTimeo
   // iOS 17.2+ 加到主畫面會把 cookie 複製過去 → 主畫面 App 第一次打開時用它接回身分和活動清單（不含建立者碼）
   const ck=movePayload(EID?{e:EID}:{}); if(ck.length<3800) document.cookie='split-mv='+ck+';path='+location.pathname.replace(/[^/]*$/,'')+';max-age=34560000;SameSite=Lax;Secure' }catch(e){} },300) }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) manUpd() });
-async function pwaPaste(){ let t=''; try{ t=await navigator.clipboard.readText() }catch(e){} if(t&&/#move=|[?&]e=/.test(t)) return joinEvent(t); const b=$('#evJoinBox'); b.open=true; $('#evJoin').focus(); toast('把剛剛複製的連結貼在這裡') }
+async function pwaPaste(){ let t=''; try{ t=await navigator.clipboard.readText() }catch(e){} if(t&&/[#&]move=|[?&]e=/.test(t)) return joinEvent(t); const b=$('#evJoinBox'); b.open=true; $('#evJoin').focus(); toast('把剛剛複製的連結貼在這裡') }
 $('#pwaPaste').onclick=pwaPaste;
 $('#bMove').onclick=()=>{ const u=moveLink(); $('#mvUrl').value=u; const q=$('#mvQR'); q.innerHTML=''; try{ const c=AKit.qrCanvas(u,{cell:6,level:'L',margin:0}); if(c) q.appendChild(c) }catch(e){} $('#moveModal').classList.add('on') };
 $('#mvClose').onclick=()=>$('#moveModal').classList.remove('on');
@@ -3929,7 +3941,7 @@ $('#moveModal').addEventListener('click',e=>{ if(e.target.id==='moveModal') $('#
 $('#mvCopy').onclick=async()=>{ const u=$('#mvUrl').value; try{ if(navigator.share&&/iPhone|iPad|Android/.test(navigator.userAgent)) await navigator.share({url:u,title:'帶到新手機'}); else { await navigator.clipboard.writeText(u); toast('已複製，貼到新手機打開') } }catch(e){ try{ $('#mvUrl').select(); document.execCommand('copy'); toast('已複製') }catch(_){} } };
 // v68：深色模式（跟著手機／淺色／深色）
 const THEMES=[['auto','跟著手機'],['light','淺色'],['dark','深色']];
-function themeGet(){ if(EMBED){ const q=EMB_THEME||new URLSearchParams(location.search).get('theme'); if(q) return q } try{ return localStorage.getItem('split-theme')||'auto' }catch(e){ return 'auto' } }
+function themeGet(){ if(EMBED){ const q=EMB_THEME||new URLSearchParams(location.search).get('theme'); if(q) return q } try{ return localStorage.getItem('split-theme')||localStorage.getItem('travel-helper-theme')||'auto' }catch(e){ return 'auto' } }
 function themeApply(){ const t=themeGet(); const d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.classList.toggle('dark',d);
   const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=d?'#1E191B':'#3F363A'; const b=$('#bTheme'); if(b) b.textContent='外觀：'+(THEMES.find(x=>x[0]===t)||THEMES[0])[1] }
 $('#bTheme').onclick=e=>{ e.stopPropagation(); const t=themeGet(); const i=THEMES.findIndex(x=>x[0]===t); const n=THEMES[(i+1)%THEMES.length][0]; try{localStorage.setItem('split-theme',n)}catch(_){} themeApply(); try{renderPlanMap&&renderPlanMap()}catch(_){} };
@@ -4060,7 +4072,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v70・2026.12.23';
+const APP_VER='v71・2026.12.23';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
