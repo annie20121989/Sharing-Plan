@@ -8,6 +8,7 @@ APP_VER 在 index.html，sw.js 的 CACHE 每版都要一起改。
 
 | 版本 | 日期 | 提交 | 重點 |
 |---|---|---|---|
+| v72 | 2026-12-23 | `SHA72` | 算錢的方式抽成共用檔，旅遊小幫手（含朋友版）會用一模一樣的分帳算法；使用上沒有變 |
 | v71 | 2026-12-23 | `fc5e8e0` | 連到旅遊小幫手旅程的活動：行程、口袋名單、票券在旅遊編輯；外觀跟著旅遊；旅遊的搬家連結也能貼進分帳 |
 | v70 | 2026-12-23 | `1145336` | 加到手機主畫面不再像清空（自動把身分和活動帶過去）；路線圖跨天那段也標交通方式；沒帳目的人不再寫「已結清」 |
 | v69 | 2026-12-15 | `ceb825d` | 可以放進旅遊小幫手裡面用（嵌入模式），給朋友版旅遊＋分帳合一 |
@@ -67,6 +68,13 @@ APP_VER 在 index.html，sw.js 的 CACHE 每版都要一起改。
 | v15 | 2026-12-05 | `767bcca` | 結算細項收合、清空/載入範本要按兩次、待買分工圖與複製待買文字 |
 | v14 | 2026-12-05 | `8653120` | 第三輪：轉帳列表對齊、分組標題不斷行、修改紀錄標題、電腦版幣別寬度、版本號 |
 | v12.3 | 2026-12-05 | `8a30f20` | 加上路線插畫地圖（行程頁，可存成圖片） |
+
+## v72（2026-12-23）
+
+- 分帳的算錢方式（分組、各付各的、指定誰分、每晚住宿分房、付款、公費、每人只轉一次）抽成一個共用檔，旅遊小幫手和朋友版接下來會直接用它，兩邊算出來會一模一樣。
+- 分帳本身的用法和結果都沒有變。
+
+**給開發者**：新檔 shared/split-core-v1.js（window.SplitCore：evalFee、norm、calc、transfers、summary、fv、isTW、cyOf、toTW、foodW、lodgeW、itemW、members）＋欄位說明 shared/split-core-v1.md。compute() 改成 SplitCore.calc(S)，transfers(rows) 改成 SplitCore.transfers(S,rows,{cs:CS(),fmt})；evalFee、fv、foodW、lodgeW 都轉呼叫核心。輸入可以是陣列，也可以是 {id:doc}，meta 可放 st.meta。summary(st,opt) 回傳 {rows:[{id,n,food,lodge,owe,paid,bal,kh}],transfers:[{from,to,v,done,note,fromId,toId,key}],tot,full}。v1 只能加、不能改，不相容改動請開 v2。sw CORE 加入 split-core-v1.js。APP_VER v72，sw split-helper-v68。測試：tools/eqv.py（舊版 v71 和新版各跑 330 組隨機資料＋範本，compute／transfers 結果全部一樣）、tools/core_node.js（Node 用 {id:doc} 格式算）、k1／k14／k17／k18、amb2／amb3、mp_steps／2／3／9、emb、clip 390。
 
 ## v71（2026-12-23）
 
