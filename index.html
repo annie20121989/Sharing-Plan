@@ -1614,6 +1614,13 @@ html.embed .tb-right{margin-left:auto}
 /* v71 連到旅程：這裡只看 */
 body.trlinked #sec-plan #addPlan,body.trlinked #sec-plan [data-pladd],body.trlinked #plans [data-plsort],body.trlinked #pocket [data-pkadd],body.trlinked #tixBox [data-tkadd],body.trlinked #sec-plan .tip{display:none!important}
 button.tvlink{width:100%;font:inherit;text-align:left;cursor:pointer}
+
+/* v73 成員計費人數收起來 */
+.fs-adv{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.fs-adv>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:14px;cursor:pointer}
+.fs-adv>summary::-webkit-details-marker{display:none}.fs-adv>summary span{color:var(--mute);font-weight:600;font-size:13px}
+.fs-adv>summary::after{content:"調整";font-size:13px;color:var(--mute);margin-left:auto;padding-left:8px}.fs-adv[open]>summary::after{content:"收起"}
+.fs-adv[open]{padding-bottom:12px}
 /*DARK-EXTRA*/html.dark{--bg:#161214;--ink:#E8E1E4;--mute:#A3989C;color-scheme:dark}html.dark body{background:var(--bg)}html.dark input::placeholder,html.dark textarea::placeholder{color:#857A7E}/*DARK-EXTRA-END*/
 </style>
 </head>
@@ -1796,6 +1803,7 @@ button.tvlink{width:100%;font:inherit;text-align:left;cursor:pointer}
   <div class="ev-h"><b>分享這個活動</b><button class="x" id="shClose" title="關閉"><i class="i i-x"></i></button></div>
   <div class="lbl">朋友點這個連結或掃 QR Code，就會直接打開「<b id="shName"></b>」。</div>
   <div class="sh-row"><input id="shUrl" readonly><button class="pri" id="shCopy">複製連結</button></div>
+  <button class="pri" id="shNative" style="display:none">傳給朋友（LINE、訊息…）</button>
   <button id="shCopyMsg">複製 LINE 訊息（含連結和說明）</button>
   <div class="warn" id="shDev" style="display:none;margin:0"><i class="i i-warn"></i> 這是「測試用網址」（結尾 /dev），只有你自己打得開，別人會看到「無法開啟這個檔案」。請在下面貼上正式網址。</div>
   <details class="sh-fix" id="shFixBox"><summary>網址不對／朋友打不開？設定正式網址</summary>
@@ -2203,7 +2211,7 @@ const MODES=[['head','照人數分','每人一樣多（小孩也算 1 人）'],[
 const PEDIT=new Set();
 function splitHtml(r){
   const occ=members().filter(m=>(r.m||[]).includes(m.id));
-  if(!occ.length) return `<div class="split empty-split"><i class="i i-up"></i>點上面的名字，選住這間的人</div>`;
+  if(!occ.length) return '';
   const mode=r.s||'head', X=r.x||{}, XA=r.xa||{};
   if(occ.length===1){ const m=occ[0]; return `<div class="split one"><span>整間由 <b>${esc(m.n||'(未命名)')}</b> 負擔</span><span class="big" data-oamt="${m.id}"></span></div>`; }
   const seg=`<div class="howto">${MODES.map(([k,t,s])=>`<button type="button" class="opt ${mode===k?'on':''}" data-smode="${k}" data-key="rooms/${r.id}|s"><b>${t}</b><small>${s}</small></button>`).join('')}</div>`;
@@ -2322,7 +2330,7 @@ function fsEnsure(){ let s=$('#fsheet'); if(!s){ const bg=document.createElement
 function fsHide(){ const s=$('#fsheet'); if(s) s.classList.remove('on'); const b=$('#fsBg'); if(b) b.classList.remove('on'); document.body.classList.remove('noscroll') }
 // 新增中的表單：「刪除」改叫「取消」
 function fsFix(s){ if(!FS||!FS.isNew) return; s.querySelectorAll('.fs-del').forEach(b=>{ b.innerHTML='<i class="i i-x"></i>取消'; b.classList.add('cancel') }) }
-function openSheet(k,id,isNew){ if(LINKED()&&['plan','pocket','tix'].includes(k)){ trEdit(); return } if(lockGuard()) return; FS={k,id,isNew:!!isNew}; const s=fsEnsure(); s.dataset.k=k; s.innerHTML=sheetHtml(); fsFix(s); $('#fsBg').classList.add('on'); s.classList.add('on'); document.body.classList.add('noscroll'); if(isNew) setTimeout(()=>{ const f=s.querySelector('[data-autofocus]'); if(f){ f.focus(); if(f.value&&f.select) f.select() } },80) }
+function openSheet(k,id,isNew){ if(LINKED()&&['plan','pocket','tix'].includes(k)){ trEdit(); return } if(lockGuard()) return; MWOPEN=false; FS={k,id,isNew:!!isNew}; const s=fsEnsure(); s.dataset.k=k; s.innerHTML=sheetHtml(); fsFix(s); $('#fsBg').classList.add('on'); s.classList.add('on'); document.body.classList.add('noscroll'); if(isNew) setTimeout(()=>{ const f=s.querySelector('[data-autofocus]'); if(f){ f.focus(); if(f.value&&f.select) f.select() } },80) }
 function closeSheet(){ if(!FS) return; const was=FS; FS=null; fsHide();
   if(was.k==='item'){ const it=S.items.find(x=>x.id===was.id); if(it&&was.isNew&&!String(it.n||'').trim()&&!String(it.f||'').trim()&&!it.p){ S.items=S.items.filter(x=>x!==it); remove('items/'+it.id) } }
   if(was.k==='room'){ const r=S.rooms.find(x=>x.id===was.id); if(r&&was.isNew&&!String(r.n||'').trim()&&!String(r.f||'').trim()&&!(r.m||[]).length){ S.rooms=S.rooms.filter(x=>x!==r); remove('rooms/'+r.id) } }
@@ -2375,7 +2383,7 @@ function groupSheet(){ const c=S.cats.find(x=>x.id===FS.id); if(!c) return ''; c
     <div class="gmodes">${MD.map(([k,t,d,ex])=>`<button type="button" class="gmode ${s===k?'on':''}" data-fmode="${k}" data-key="cats/${c.id}|s"><span class="gm-r">${s===k?'<i class="i i-check"></i>':''}</span><span class="gm-t"><b>${t}</b><small>${d}</small><em>${ex}</em></span></button>`).join('')}</div>
     ${s==='some'?foodSplitHtml(c,true):''}
   </div>
-  <div class="fs-f">${cats().length>1?`<button type="button" class="fs-del" data-cdel><i class="i i-trash"></i>刪除這組</button>`:`<button type="button" class="fs-del" data-cdel><i class="i i-trash"></i>刪除</button>`}${cats().indexOf(c)>0?'<button type="button" class="fs-next" data-up><i class="i i-up"></i>往前移</button>':''}<span class="sp"></span><button type="button" class="pri fs-ok" data-fsx>完成</button></div></div>` }
+  <div class="fs-f">${cats().length>1?`<button type="button" class="fs-del" data-cdel><i class="i i-trash"></i>刪除這組</button>`:`<button type="button" class="fs-del" data-cdel><i class="i i-trash"></i>刪除</button>`}${!FS.isNew&&cats().indexOf(c)>0?'<button type="button" class="fs-next" data-up><i class="i i-up"></i>往前移</button>':''}<span class="sp"></span><button type="button" class="pri fs-ok" data-fsx>完成</button></div></div>` }
 function newItem(cid){
 if(lockGuard()) return;   if(!S.cats.length){ const c={id:nid(),name:'共同採購',s:'all',o:maxO(S.cats)}; S.cats.push(c); put('cats/'+c.id,{},true) }
   if(!cid||!S.cats.some(c=>c.id===cid)){ const isAll=c=>c&&(c.s||'all')==='all'; const lc=S.cats.find(c=>c.id===LASTCAT); let ac=isAll(lc)?lc:cats().find(isAll); if(!ac){ ac={id:nid(),name:'大家一起分',s:'all',o:maxO(S.cats)}; S.cats.push(ac); put('cats/'+ac.id,{},true) } cid=ac.id }
@@ -2443,12 +2451,13 @@ function memSheet(){ const m=S.members.find(x=>x.id===FS.id); if(!m) return ''; 
     <label class="fs-l">名稱／家庭</label><input class="fs-in big" data-mf="n" ${k('n')} value="${esc(m.n)}" placeholder="例：小明家、阿華" data-autofocus autocomplete="off" enterkeyhint="done">
     <label class="fs-l">有幾個人</label>
     <div class="msteps">${step('a','大人','')}${step('k','小孩','3–12 歲')}${step('b','幼兒','未滿 3 歲')}</div>
-    <label class="fs-l">計費人數</label>
+    <details class="fs-adv" data-mwd${(!isAuto(m.w)||!isAuto(m.lw)||MWOPEN)?' open':''}><summary>計費人數<span>吃飯 ${r2(foodW(m))}・住宿 ${r2(lodgeW(m))}${(!isAuto(m.w)||!isAuto(m.lw))?'（自訂）':''}</span></summary>
     <div class="fs-grid2">${wc('w','吃飯',foodW({...m,w:null}),'wf')}${wc('lw','住宿',lodgeW({...m,lw:null}),'wl')}</div>
-    <div class="lbl" style="margin-top:8px">吃飯：小孩 ×${esc(S.kidF)}、幼兒 ×${esc(S.babyF)}；住宿：每人都算 1</div>
+    <div class="lbl" style="margin-top:8px">吃飯：小孩 ×${esc(S.kidF)}、幼兒 ×${esc(S.babyF)}；住宿：每人都算 1</div></details>
     <label class="fs-l">收款方式<span class="lbl">可不填</span></label><input class="fs-in" data-mf="pay" ${k('pay')} value="${esc(m.pay||'')}" placeholder="例：國泰 013-12345678、LINE Pay 0912…" autocomplete="off">
   </div>
   <div class="fs-f"><button type="button" class="fs-del" data-mdel><i class="i i-trash"></i>刪除</button><span class="sp"></span>${FS.isNew?'<button type="button" class="fs-next" data-mnext><i class="i i-plus"></i>再新增一位</button>':''}<button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
+let MWOPEN=false; document.addEventListener('toggle',e=>{ if(e.target&&e.target.matches&&e.target.matches('[data-mwd]')) MWOPEN=e.target.open },true);
 const sheetHtml=()=>({item:itemSheet,mem:memSheet,group:groupSheet,room:roomSheet,night:nightSheet,pay:paySheet,plan:planSheet,pocket:pocketSheet,tix:tixSheet}[FS.k]||(()=>''))();
 function memChanged(){ renderMembers(); renderNightsKeep() }
 document.addEventListener('click',e=>{ const c=e.target.closest('[data-medit]'); if(c){ openSheet('mem',c.dataset.medit); return } if(e.target.closest('[data-madd]')) newMember() });
@@ -2935,7 +2944,7 @@ function planSheet(){ const p=(S.plans||[]).find(x=>x.id===FS.id); if(!p) return
     ${MODE==='shared'&&!isLk(p)?`<label class="fs-l">照片</label>${phGrid(p)}`:''}
     <div class="cal-row" data-calrow>${calRow(p)}</div>
   </div>
-  <div class="fs-f fs-f4${isLk(p)?' lkf':''}"><button type="button" class="fs-del" data-pldel><i class="i i-trash"></i>刪除</button><span class="sp"></span>${isLk(p)?'':'<button type="button" class="fs-next" data-pldup><i class="i i-copy"></i>複製一份</button>'}<button type="button" class="fs-next" data-plnext><i class="i i-plus"></i>再加一個</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
+  <div class="fs-f${FS.isNew?'':' fs-f4'}${isLk(p)?' lkf':''}"><button type="button" class="fs-del" data-pldel><i class="i i-trash"></i>刪除</button><span class="sp"></span>${isLk(p)||FS.isNew?'':'<button type="button" class="fs-next" data-pldup><i class="i i-copy"></i>複製一份</button>'}<button type="button" class="fs-next" data-plnext><i class="i i-plus"></i>再加一個</button><button type="button" class="pri fs-ok" data-fsx>完成</button></div>` }
 function newPlan(d){ if(lockGuard()) return; if(d===undefined){ const td=todayISO(), ds=[...new Set([...tripDays(),...evDays()])].sort(); d=(ds.length&&td>=ds[0]&&td<=ds[ds.length-1])?td:(LASTPD||ds[0]||'') } const p={id:nid(),d,t:'',n:'',loc:'',r:'',o:maxO(S.plans||[])}; S.plans=S.plans||[]; S.plans.push(p); put('plans/'+p.id,{},true); renderPlans(); openSheet('plan',p.id,true) }
 function bindSheet3(s){
   const onIn=e=>{ if(!FS) return; const t=e.target;
@@ -3286,7 +3295,7 @@ function renderMe(C,X){
   box.innerHTML=`<div class="me-top"><span class="me-hi">嗨，${esc(nm)}</span><span class="sp"></span><span class="lbl">我是</span><select id="meSel">${opts}</select></div>
   <div class="me-main"><div class="me-big ${cls}"><span class="lbl">${b>0?'你還要付':b<0?'你可以收回':'目前'}</span><span class="v">${none?'還沒有帳目':b===0?'已結清 <i class="i i-check"></i>':CS()+fmt(Math.abs(b))}</span>
     ${none?'<div class="me-eq">還沒有人記帳</div>':''}<div class="me-eq" ${none?'style="display:none"':''}><span class="nw">住宿 <b>${fmt(r.lodge)}</b></span> ＋ <span class="nw">餐費 <b>${fmt(r.food)}</b></span> － <span class="nw">你已先付 <b>${fmt(r.pd)}</b></span>${r.rooms.length?`<br>住：${r.rooms.map(x=>esc(x.n)).join('、')}`:''}</div></div>
-    <div class="me-x">${mine.length?`<span class="t">${mine.some(x=>x.from===nm)?'請轉帳給':'會收到'}</span>`+mine.slice().sort((a,c)=>(a.from===nm)-(c.from===nm)).map(x=>{const k=x.from+'>'+x.to; const ok=x.done; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${x.done?1:''}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給你'}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}${x.note?`<em class="xnote">${esc(x.note)}</em>`:''}</button>${accHtml(x)}`}).join(''):none?'':'<span class="lbl">目前沒有需要轉帳的款項。</span>'}</div></div>`;
+    <div class="me-x">${mine.length?`<span class="t">${mine.some(x=>x.from===nm)?'請轉帳給':'會收到'}</span>`+mine.slice().sort((a,c)=>(a.from===nm)-(c.from===nm)).map(x=>{const k=x.from+'>'+x.to; const ok=x.done; return `<button type="button" class="xf ${ok?'done':''}" data-xk="${esc(k)}" data-xv="${x.v}" data-xd="${x.done?1:''}"><span class="ck">${ok?'<i class="i i-check"></i>':''}</span><span class="xf-n">${x.from===nm?'轉給 '+esc(x.to):esc(x.from)+' 轉給你'}</span><b>${CS()}${fmt(x.v)}</b>${ok?'<small>已轉</small>':''}${x.note?`<em class="xnote">${esc(x.note)}</em>`:''}</button>${accHtml(x)}`}).join(''):none?'':b?'<span class="lbl">還有帳沒分完，分好就會算出要轉給誰</span>':'<span class="lbl">目前沒有需要轉帳的款項。</span>'}</div></div>`;
 }
 const pplText=m=>{const a=num(m.a),k=num(m.k),b=num(m.b); return [a?a+' 大':'',k?k+' 小':'',b?b+' 幼':''].filter(Boolean).join(' ')||'0 人'};
 // ===== v25: 新活動的起步步驟（全部完成或按 ✕ 就不再顯示）=====
@@ -3564,7 +3573,7 @@ const SHARE_TXT='👉 點開直接用，不用登入。手機可以「加入主�
 let qrLoaded=null;
 function loadQR(){ return Promise.resolve() } // QR Code 已內建在 shared/akit-v1.js，沒網路也能用
 async function showShare(){ const u=shareUrl(); $('#shUrl').value=u||'（還沒有網址，請在下方設定正式網址）'; $('#shName').textContent=S.title||''; $('#shareModal').classList.add('on'); $('#shQR').innerHTML=''; $('#shQR').style.display='';
-  const dev=!APPURL; $('#shDev').style.display=dev?'':'none'; $('#shFixBox').open=dev; $('#shCopy').disabled=dev; $('#shCopyMsg').disabled=dev; if(dev) return;
+  const dev=!APPURL; $('#shDev').style.display=dev?'':'none'; $('#shFixBox').open=dev; $('#shCopy').disabled=dev; $('#shCopyMsg').disabled=dev; $('#shNative').disabled=dev; if(dev) return;
   const qc=AKit.qrCanvas(u,{cell:8,level:'M',margin:0}); if(qc){ qc.style.width=qc.style.height='168px'; $('#shQR').appendChild(qc) } else $('#shQR').style.display='none' }
 $('#bShare').onclick=showShare;
 $('#shFixSave').onclick=async()=>{ const v=$('#shFix').value.trim(); if(!v){ $('#shFix').focus(); return } try{ APPURL=await gas('setAppUrl',v); toast('已儲存正式網址'); $('#shFix').value=''; showShare() }catch(e){ toast((e&&e.message)||'網址格式不對') } };
@@ -3572,6 +3581,9 @@ $('#shClose').onclick=()=>$('#shareModal').classList.remove('on');
 $('#shareModal').addEventListener('click',e=>{ if(e.target.id==='shareModal') $('#shareModal').classList.remove('on') });
 async function copyText(t,okMsg){ try{ await navigator.clipboard.writeText(t); toast(okMsg) }catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand('copy')}catch(_){}; ta.remove(); toast(ok?okMsg:'請長按連結手動複製') } }
 $('#shCopy').onclick=()=>startMark('shared')||copyText($('#shUrl').value,'已複製連結');
+const shMsg=()=>`【${S.title}】分帳表\n${$('#shUrl').value}\n\n👉 點開直接用，不用登入\n👉 第一次打開選「你是哪一位」，就能看到自己要付多少、轉給誰\n👉 手機可以按「分享 → 加入主畫面」，變成「分帳小幫手」App`;
+if(navigator.share&&/iPhone|iPad|Android/i.test(navigator.userAgent)) $('#shNative').style.display='';
+$('#shNative').onclick=async()=>{ startMark('shared'); const u=$('#shUrl').value; try{ await navigator.share({title:S.title||'分帳小幫手',text:shMsg().replace(u+'\n',''),url:u}) }catch(e){} };
 $('#shCopyMsg').onclick=()=>startMark('shared')||copyText(`【${S.title}】分帳表\n${$('#shUrl').value}\n\n👉 點開直接用，不用登入\n👉 第一次打開選「你是哪一位」，就能看到自己要付多少、轉給誰\n👉 手機可以按「分享 → 加入主畫面」，變成「分帳小幫手」App`,'已複製 LINE 訊息');
 // Enter → 下一列同一欄；最後一列就新增一列
 document.getElementById('wrap').addEventListener('keydown',e=>{
@@ -3971,7 +3983,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-ovimg]')){ if(
 $('#bCopyImg').onclick=()=>openImg('mem');
 
 // ---------- PWA ----------
-const APP_VER='v72・2026.12.23';
+const APP_VER='v73・2026.12.23';
 try{ $('#verTxt').textContent='分帳小幫手 '+APP_VER }catch(e){}
 // 手機 App 從背景回來時檢查有沒有新版本（iPhone 主畫面 App 不會自己重新整理）
 let updAt=Date.now();
